@@ -805,7 +805,7 @@ export class App {
     const c = this.client;
     const m = c?.round;
     if (!c || !m) return;
-    this.intro.show(m, this.variantInfo(), c.roundSlot, m.seats.map((s) => ({ name: s.name, look: s.look, bot: s.bot })), this.touch.enabled, ms, m.gameId);
+    this.intro.show(m, this.variantInfo(), c.roundSlot, m.seats.map((s) => ({ name: s.name, look: s.look, bot: s.bot })), this.touch.enabled, ms);
     this.hud.setPillText(m.modifier ? m.modifier.name : 'MINI-GAME', m.gameName.toUpperCase());
   }
 
