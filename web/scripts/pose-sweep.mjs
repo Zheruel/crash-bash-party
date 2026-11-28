@@ -4,7 +4,7 @@
 //   cd web && node scripts/pose-sweep.mjs [--port 5480] [--out DIR] [--stages pushOff:polar,ringDing] [--conc 3] [--cap 45]
 //
 // Starts its own `vite` on --port (default 5480) unless --no-vite. playwright-core comes from tools/emu/node_modules
-// (or set PLAYWRIGHT_CORE to a playwright-core dir: `npm i --prefix /some/dir playwright-core`; Chromium comes from ~/Library/Caches/ms-playwright). Exits non-zero if any record of kind "bind" is found.
+// (or set PLAYWRIGHT_CORE to a playwright-core dir: `npm i --prefix /some/dir playwright-core`; Chromium comes from ~/Library/Caches/ms-playwright). Exits non-zero if any record of kind "bind" or "stray" is found.
 import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -120,7 +120,7 @@ fs.writeFileSync(path.join(out, 'tposes.json'), JSON.stringify(results, null, 1)
 let bad = 0;
 for (const r of results.sort((a, b) => a.stage.localeCompare(b.stage))) {
   for (const t of r.tposes) {
-    if (t.kind === 'bind') bad++;
+    if (t.kind === 'bind' || t.kind === 'stray') bad++;
     console.log(`${t.kind.padEnd(9)} ${r.stage.padEnd(18)} model ${t.model} role=${t.role || '-'} word=${t.word == null ? '-' : '0x' + t.word.toString(16)} x${t.count}`);
   }
   for (const e of r.errors) console.log(`pageerror ${r.stage}: ${e}`);
