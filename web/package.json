@@ -12,7 +12,8 @@
     "start": "tsx server/index.ts",
     "test:e2e": "node scripts/e2e.mjs",
     "test:loopback": "tsx scripts/e2e-loopback.ts",
-    "test:disc": "tsx scripts/test-disc.ts"
+    "test:disc": "tsx scripts/test-disc.ts",
+    "test:pogo-predict": "tsx scripts/test-pogo-predict.ts"
   },
   "dependencies": {
     "fflate": "0.8.3",

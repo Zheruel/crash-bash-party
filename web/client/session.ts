@@ -202,7 +202,7 @@ export class GameClient {
         this.results = null;
         this.roundSlot = this.mySlot();
         const game = getGame(m.gameId);
-        this.predictor = game ? new Predictor(game, this.roundSlot) : null;
+        this.predictor = game ? new Predictor(game, this.roundSlot, m.seats.map((seat) => !!seat.bot)) : null;
         this.snaps = [];
         this.lastEv = 0;
         this.h.round?.(m);
