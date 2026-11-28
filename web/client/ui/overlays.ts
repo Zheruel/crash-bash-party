@@ -6,7 +6,7 @@ import { announceStage, preloadStageCall } from '../shell/voice';
 import { ASSET_BASE, ModelInstance, ready } from '../crash';
 import { div, esc, face, icon, MENU_PLAYERS, pop } from './dom';
 import type { SeatView } from './hud';
-import { padLayout, PAD_LABEL, type Button } from '../pad';
+import { padKind, padLayout, padName, padTint, type Button } from '../pad';
 import { keyLabels } from '../input';
 import './round-screens.css';
 
@@ -30,15 +30,17 @@ const movement: Record<string, [string, string]> = {
 /** Render the current stage's actual bindings in the rules and the game menu. */
 export function controlsHtml(text: string, touch: boolean, game = '', variant?: string, slot: number | null = null): string {
   const layout = padLayout(game, variant);
+  // Touch shows the on-screen PlayStation buttons; a connected controller shows its own button names.
+  const kind = touch ? 'ps' : padKind();
   const key = (token: string) => {
     const direction = token === 'move' && game === 'ballDefence' && slot !== null
       ? movement[ballistixSlidesHorizontally(slot) ? 'lr' : 'ud']
       : movement[token];
-    if (direction) return touch ? `<kbd class="pad">${direction[1]}</kbd>` : direction[0];
+    if (direction) return kind ? `<kbd class="pad">${direction[1]}</kbd>` : direction[0];
     const button = token as Button;
     // Earlier Ballistix hosts label the standard boost as {b}. The touch shoulder drives the same action.
     const pad = layout[button] ?? (game === 'ballDefence' && button === 'b' ? layout.r : undefined);
-    if (touch && pad !== undefined) return `<kbd class="pad">${PAD_LABEL[pad]}</kbd>`;
+    if (kind && pad !== undefined) return `<kbd class="pad ${padTint(pad, kind)}">${esc(padName(pad, kind))}</kbd>`;
     if (!['a', 'b', 'c', 'd', 'l', 'r'].includes(token)) return esc(token);
     const keys = keyLabels(button);
     return kbd(keys[0], keys.slice(1));

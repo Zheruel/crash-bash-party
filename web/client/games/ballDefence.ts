@@ -4,7 +4,7 @@
 import { playerPose } from './playerPose';
 import * as THREE from 'three';
 import { BALLISTIX_OPENING_TICKS, ballistixFloor, ballistixGoalLight, ballistixLauncherFrame, BD_BALL_R, BD_HALF, BD_TRAIL_LENGTH, BD_POST_AT, BD_U, ballistixOpeningFrame, type BallistixData } from '../../shared/games/ballDefence';
-import type { Body } from '../../shared/types';
+import type { Body, GameEvent } from '../../shared/types';
 import type { BlobShadow } from '../fx';
 import { ASSET_BASE, getCatalog, type ModelInstance, type ModelRef } from '../crash';
 import { createCharacter } from '../characters';
@@ -510,6 +510,14 @@ export function createBallDefenceView(): ClientMiniGame {
   let machine: ReturnType<typeof catalogInstance> = null;
   const spectatorSounds = new Map<number, string>();
   let audio: BallistixAudio | undefined;
+  /** 'gone' (knockout burst, pack 0762 script 0) and 'machine' (N. Gin rise / retract) events held until their frame shows. */
+  let pendingBursts: GameEvent[] = [];
+  const playBurst = (e: GameEvent) => {
+    if (!kit) return;
+    // The overlay never shakes the camera (mode 7 is fixed). A knockout rumbles the pad (FUN_80028018).
+    if (e.k === 'gone') kit.real.play(FX_PACK, 0, e.x, e.v, e.z);
+    else if (e.s === 1 || e.s === 5) kit.real.play(MACH_PACK, 0, 0, 0, 0); // rise / retract: script 0 at the machine
+  };
   let shieldMaterial: THREE.MeshBasicMaterial | undefined;
   const flashes: THREE.Object3D[] = [];
   let loaded = false;
@@ -1180,6 +1188,11 @@ export function createBallDefenceView(): ClientMiniGame {
         const visible = blocked && (pl.st !== 0x24 || wallTick - pl.stateAt >= 5);
         stage.barriers?.[slot].forEach((frame, part) => { frame.visible = visible && part === (wallTick & 7); });
       });
+      // Bursts and sound follow the same frame as the picture (the rule of BallistixAudio.flush).
+      if (pendingBursts.length) {
+        const due = pendingBursts.filter(e => e.t < wallTick || e.t > wallTick + 12);
+        if (due.length) { pendingBursts = pendingBursts.filter(e => !due.includes(e)); due.forEach(playBurst); }
+      }
       // Sound follows the same frame as the picture: queued effects first, then the voices owned by objects.
       const soundCamera = result?.camera ?? LEVEL_CAMS[LEVEL[variant]];
       if (audio && soundCamera) {
@@ -1213,23 +1226,22 @@ export function createBallDefenceView(): ClientMiniGame {
           if (audio && camera) charVoice('a2', ctx.seats[e.s]?.look.char, 2, 0, BD_FULL, e.o, audio.voiceAt(camera, e));
           break;
         case 'gone':
-          // The overlay never shakes the camera (mode 7 is fixed). A knockout rumbles the pad (FUN_80028018).
-          kit.real.play(FX_PACK, 0, e.x, e.v, e.z);
-          break;
         case 'machine':
-          if (e.s === 1 || e.s === 5) kit.real.play(MACH_PACK, 0, 0, 0, 0); // rise / retract: script 0 at the machine
+          // Like the sound, a burst waits for the frame that produced it: snapshot events arrive ahead of the picture.
+          if (result) playBurst(e); else pendingBursts.push(e);
           break;
       }
     },
 
     // the original HUD: four faces across the top (native x 32/128/320/416, y 20) with the score under each in the big
-    // orange digits (measured on a native 512x240 frame of the real game)
+    // orange digits
     ps1Hud(w, ctx) {
       const out: HudSprite[] = [];
       SLOT_X.forEach((x, slot) => {
         const f = faceSprite(ctx.seats, slot);
         if (!f) return;
-        out.push(f, ...bigNumber(Math.max(0, w.data.pl?.[slot]?.score ?? 0), x + 10, 38));
+        // Measured on USA L14 frames: glyph cells 22.4 wide, 18 apart, 14 right of the face, top at line 36.
+        out.push(f, ...bigNumber(Math.max(0, w.data.pl?.[slot]?.score ?? 0), x + 14, 36, 2, 18, 22.4));
       });
       return out;
     },
@@ -1244,6 +1256,7 @@ export function createBallDefenceView(): ClientMiniGame {
       audio?.dispose();
       audio = undefined;
       flashes.length = 0;
+      pendingBursts = [];
       clearShipExtras();
       shieldMaterial?.dispose();
       shieldMaterial = undefined;

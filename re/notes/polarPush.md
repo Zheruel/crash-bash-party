@@ -360,6 +360,6 @@ Corrections to earlier sections:
 Remaining todo (for a follow-up pass):
 1. The hit voice has its own handle in the original (a new take cuts the last); ours overlap. Needs a per-player voice handle in `client/shell/voice.ts` (audio agent).
 2. `preloadRoundVoices` (`client/shell/voice.ts`) does not warm the family b ids n 0x14-0x1c, so the first dash / throw / step voice of a round can land late.
-3. HUD bar placement: `FUN_8007cc80` builds every bar from `*(short *)0x8009925c` + 0x10..0x50 (x) and 0x37..0x43 (y) in HUD units (about 0.8 x / 0.5 y of our 512x240 frame, as Crate Crush's measured bar). The node's own offset is set elsewhere; the position (x + 16, y 39) is the Crate Crush one and was not re-measured.
+3. HUD bar placement: done. Measured on USA L18 (`re/dumps/g18.png` and a live capture): bar x + 6 .. x + 56 at y 39 (h 6), arrow texture 33 drawn 1:1 (32x16) at x - 19, y 38; faces are the 64x32 texture 1:1 at y 12 in every versus HUD (template-matched on L17 and L18).
 4. Emulator A/B (not run: the playwright-core in `tools/emu/node_modules` has no package entry in this checkout): the dash mesh's first frame (spawned at pc 7 / 10, drawn before its first update?), the skid tracks' absence on MANIC (code: the reflection entity never moves there), the sort bias of tracks and the bolt mark.
 5. Not ported: the alternate / adventure rules (`DAT_8005a646 & 0x80`, ids 0x46d / 0x47e-0x482, state 0x5a), the boss level 0x16 objects 0x1617-0x1625, team mode (`DAT_8005a680`). Rows in `polarPush-audit.tsv`.

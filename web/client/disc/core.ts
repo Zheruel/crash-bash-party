@@ -18,12 +18,19 @@ export async function decodeAsset(disc: Disc, kind: AssetKind, index: number): P
   if (kind === 'sound') return parseSoundBank(bytes);
   // model: UVs are normalised by the paired texture set (file index - 1)
   let sizes: ([number, number] | null)[] = [];
+  let bit15: { heads: number[]; swatch: [number, number] | null } | undefined;
   if (index > 0 && (await disc.fileType(index - 1)) === 8) {
     try {
-      sizes = parseT08(await disc.readFile(index - 1)).textures.map((t) => (t.width && t.height ? [t.width, t.height] : null));
+      const set = parseT08(await disc.readFile(index - 1));
+      sizes = set.textures.map((t) => (t.width && t.height ? [t.width, t.height] : null));
+      const alias = set.textures.filter((t) => t.clutIsLastAlias).at(-1);
+      bit15 = {
+        heads: set.textures.filter((t) => t.animHead === null || t.animHead === t.index).map((t) => t.index),
+        swatch: alias && alias.width && alias.height ? [alias.width, alias.height] : null,
+      };
     } catch { /* unreadable texture set: fall back to 256x256 */ }
   }
-  const m = decodeT29(bytes, sizes);
+  const m = decodeT29(bytes, sizes, bit15);
   if (!m) throw new Error(`model ${index} has no meshes`);
   return m;
 }

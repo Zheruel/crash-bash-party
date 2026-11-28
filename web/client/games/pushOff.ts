@@ -682,13 +682,14 @@ export function createPushOffView(): ClientMiniGame {
       SLOT_X.forEach((x, slot) => {
         const seat = ctx.seats[slot];
         if (!seat) return;
-        out.push({ tex: hudFace(seat.look.char), x, y: 10, w: 64, h: 40 });
+        out.push({ tex: hudFace(seat.look.char), x, y: 12, w: 64, h: 32 });
         const m = Math.max(0, Math.min(1, (resultWorld?.data.meter ?? w.data.meter)?.[slot] ?? 0));
-        // FUN_8007ce50: the green quad is gauge >> 2 of the bar's 0x40 HUD units (at most 0x3f), the red one the rest
-        const units = Math.min(0x3f, Math.round(m * 0x100) >> 2), g = Math.round(units * 52 / 0x40);
-        if (units < 0x3f) out.push({ tex: `${ASSET_BASE}hud/barR.png`, x: x + 16 + g, y: 39, w: 52 - g, h: 6 });
-        if (units > 0) out.push({ tex: `${ASSET_BASE}hud/barG.png`, x: x + 16, y: 39, w: g, h: 6 });
-        out.push({ tex: hudTex(33), x: x - 8, y: 33, w: 24, h: 18 });
+        // FUN_8007ce50: the green quad is gauge >> 2 of the bar's 0x40 HUD units (at most 0x3f), the red one the rest.
+        // Measured on USA L18 (re/dumps/g18.png and a live capture): the bar spans x + 6 .. x + 56, the arrow is texture 33 at 1:1.
+        const units = Math.min(0x3f, Math.round(m * 0x100) >> 2), g = Math.round(units * 50 / 0x40);
+        if (units < 0x3f) out.push({ tex: `${ASSET_BASE}hud/barR.png`, x: x + 6 + g, y: 39, w: 50 - g, h: 6 });
+        if (units > 0) out.push({ tex: `${ASSET_BASE}hud/barG.png`, x: x + 6, y: 39, w: g, h: 6 });
+        out.push({ tex: hudTex(33), x: x - 19, y: 38, w: 32, h: 16 });
       });
       out.push(...arenaClockSprites('pushOff', w));
       return out;

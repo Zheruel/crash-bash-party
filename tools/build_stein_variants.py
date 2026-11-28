@@ -1,5 +1,6 @@
 """Fit a custom character rig to the disc animation frames.
 Requires NumPy, SciPy and ImageMagick 7. Outputs share the base model and disc equipment buffers.
+The donor fixes the seat, grips and footrests; custom_rider_roles keys the rider's own acting on top.
 """
 import json
 from pathlib import Path
@@ -66,6 +67,23 @@ def polar_stun_rest_triangles():
 
 def unit(v):
     return v / np.maximum(1e-8, np.linalg.norm(v, axis=-1, keepdims=True))
+
+
+# Cortex wears his rocket pack in the on-foot polar model (0938) and on both polar bears. Its 77 triangles are the
+# whole of 0938's equipment. On the pogo (0970) the same pack is the hopper itself, so it stays there.
+JETPACK_DONORS = (938, 954, 922)
+
+
+def jetpack_vertices(body):
+    doc = load(938)
+    data = (MODELS / '0938.bin').read_bytes()
+    points = []
+    for p in doc['meshes'][0]['primitives']:
+        pos = read(doc, data, p['attributes']['POSITION'])
+        dist, _ = body.query(pos)
+        keep = ~(dist.reshape(-1, 3) < 2).all(axis=1)
+        points.append(pos.reshape(-1, 3, 3)[keep].reshape(-1, 3))
+    return cKDTree(np.concatenate(points))
 
 
 def limb_basis(up, lateral):
@@ -209,7 +227,8 @@ def poses(points, has_legs, on_foot, lengths=None):
     return result
 
 
-def build(donor, number, body, *, base_model=9001, rig_name='BigSteinRig'):
+def build(donor, number, body, *, base_model=9001, rig_name='BigSteinRig', persona=None):
+    """`persona` (custom_rider_roles) keys the rider's performance; without it the rider follows Cortex's vertices."""
     source = load(donor)
     base = load(base_model)
     data = (MODELS / source['buffers'][0]['uri']).read_bytes()
@@ -253,6 +272,8 @@ def build(donor, number, body, *, base_model=9001, rig_name='BigSteinRig'):
     source_parts = (0, 1) if polar_mount else (0,)
     offset = np.array([0,-82,-4.5]) if polar_mount else np.zeros(3)
     rest = polar_stun_rest_triangles() if polar_mount else {}
+    jetpack = jetpack_vertices(body) if donor in JETPACK_DONORS else None
+    equipment_points = {}
     for part in source_parts:
         original = source['meshes'][part]
         equipment, tracks = [], {}
@@ -264,7 +285,12 @@ def build(donor, number, body, *, base_model=9001, rig_name='BigSteinRig'):
             for j in np.flatnonzero(dist < 2):
                 tracks[tuple(body.data[nearest[j]])] = pos[j]*[1,-1,-1], deltas[:,j]*[1,-1,-1]
             keep = ~(dist.reshape(-1,3) < 2).all(axis=1)
+            if jetpack is not None:
+                pack, _ = jetpack.query((match-offset).reshape(-1,3))
+                keep &= ~(pack.reshape(-1,3) < 2).all(axis=1)
             if keep.any():
+                kept = np.unique(np.arange(len(pos)).reshape(-1,3)[keep])[::3]
+                equipment_points.setdefault(part, []).append((pos[kept]*[1,-1,-1], deltas[:,kept]*[1,-1,-1]))
                 indices = np.arange(len(pos)).reshape(-1,3)[keep].flatten()
                 equipment.append(dict(p, indices=append(indices,'SCALAR',True)))
         vertex_tracks[part] = tracks, len(original['weights'])
@@ -346,7 +372,20 @@ def build(donor, number, body, *, base_model=9001, rig_name='BigSteinRig'):
     print(number, 'segment stretch', {k: round(v / REST[k], 2) for k, v in lengths.items()})
 
     def add_clip(source_clip, part, sampler, weights):
-        pose = poses(points(part, weights), has_legs, on_foot, lengths)
+        if persona is None:
+            pose = poses(points(part, weights), has_legs, on_foot, lengths)
+        else:
+            from custom_rider_motion import anchors, hand_contact, perform
+            anchor = anchors(points(part, weights), has_legs, on_foot)
+            frames = read(source, data, sampler['input'])[:, 0] * 30
+            perf = persona(donor, source_clip['name'], source_clip.get('extras', {}).get('frames', len(frames)), frames)
+            equipment = None
+            if part in equipment_points:
+                rest_points = np.concatenate([r for r, _ in equipment_points[part]])
+                deltas = np.concatenate([d for _, d in equipment_points[part]], axis=1)
+                equipment = rest_points + np.einsum('fk,kvc->fvc', weights, deltas)
+            contact = hand_contact(anchor['hand'], equipment, loop=perf['loop'])
+            pose = perform(anchor, perf, lengths, contact, set(parts))
         anim = dict(name=source_clip['name'],channels=[],samplers=[])
         if 'extras' in source_clip:
             # The frame count tells nativePose when a word runs past the group's table.
@@ -392,9 +431,11 @@ def build(donor, number, body, *, base_model=9001, rig_name='BigSteinRig'):
 
 if __name__ == '__main__':
     from big_stein_equipment import paint_variants
+    from custom_rider_roles import persona_for
 
     reference = body_vertices()
+    stein = persona_for('stein')
     for i, donor in enumerate(DONORS, 9002):
-        build(donor, i, reference)
-    build(922, 9013, reference)
+        build(donor, i, reference, persona=stein)
+    build(922, 9013, reference, persona=stein)
     paint_variants()

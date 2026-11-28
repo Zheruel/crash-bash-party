@@ -1244,6 +1244,58 @@
    }
   ]
  },
+ "extra_swatches": null,
+ "texture_anims": [
+  {
+   "tex": 10,
+   "frames": 8,
+   "speed": 128,
+   "phase": 0,
+   "png": [
+    "tex010_f0.png",
+    "tex010_f1.png",
+    "tex010_f2.png",
+    "tex010_f3.png",
+    "tex010_f4.png",
+    "tex010_f5.png",
+    "tex010_f6.png",
+    "tex010_f7.png"
+   ]
+  },
+  {
+   "tex": 11,
+   "frames": 8,
+   "speed": 128,
+   "phase": 0,
+   "png": [
+    "tex011_f0.png",
+    "tex011_f1.png",
+    "tex011_f2.png",
+    "tex011_f3.png",
+    "tex011_f4.png",
+    "tex011_f5.png",
+    "tex011_f6.png",
+    "tex011_f7.png"
+   ]
+  },
+  {
+   "tex": 12,
+   "frames": 8,
+   "speed": 64,
+   "phase": 0,
+   "png": [
+    "tex012_f0.png",
+    "tex012_f1.png",
+    "tex012_f2.png",
+    "tex012_f3.png",
+    "tex012_f4.png",
+    "tex012_f5.png",
+    "tex012_f6.png",
+    "tex012_f7.png"
+   ]
+  }
+ ],
+ "texture_scrolls": null,
  "vram_placement": null,
  "notes": "No VRAM x/y in this format: textures are packed into VRAM by the engine at load time. Polygons reference a texture by block index; palette = textures[i].clut."
 }

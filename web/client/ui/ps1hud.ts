@@ -38,8 +38,9 @@ export class Ps1Hud {
   private forceSlide = 0;
   private forceKey = document.createElement('kbd');
   private forceLabel = document.createElement('span');
-  private pool: HTMLImageElement[] = [];
-  private addPool: HTMLImageElement[] = [];
+  /** The HUD is drawn into its own 512x240 frame with point sampling, as the PS1 GPU draws scaled sprites. */
+  private canvas = document.createElement('canvas');
+  private addCanvas = document.createElement('canvas');
   private textures = new Map<string, HTMLImageElement>();
 
   constructor(parent: HTMLElement) {
@@ -52,7 +53,9 @@ export class Ps1Hud {
     this.forceVictory.hidden = true;
     this.forceLabel.append('Press ', this.forceKey, ' to force victory');
     this.forceVictory.append(this.forceLabel);
-    this.el.append(this.forceVictory);
+    for (const c of [this.canvas, this.addCanvas]) { c.width = 512; c.height = 240; c.className = 'ps1hud-frame'; }
+    this.el.append(this.canvas, this.forceVictory);
+    this.addEl.append(this.addCanvas);
     parent.append(this.addEl, this.el);
   }
 
@@ -77,18 +80,23 @@ export class Ps1Hud {
 
   preloadRound(chars: number[]) {
     const glyphs = [...'0123456789c'].map(c => `${ASSET_BASE}hud/big${c}.png`);
-    for (const url of [...glyphs, ...chars.map(hudFace)]) {
-      if (this.textures.has(url)) continue;
-      const image = new Image();
+    for (const url of [...glyphs, ...chars.map(hudFace)]) this.texture(url);
+  }
+
+  private texture(url: string) {
+    let image = this.textures.get(url);
+    if (!image) {
+      image = new Image();
       this.textures.set(url, image);
       image.src = url;
       void image.decode().catch(() => this.textures.delete(url));
     }
+    return image;
   }
 
-  /** Draw this frame's sprites (pooled <img>, positions in % of the 512x240 frame). */
+  /** Draw this frame's sprites at whole native pixels into the 512x240 HUD frames. */
   draw(list: HudSprite[]) {
-    this.fill(this.el, this.pool, list.filter((s) => !s.add));
+    this.fill(this.canvas, list.filter((s) => !s.add));
     const add = list.filter(s => s.add);
     if (!this.forceVictory.hidden) {
       const tex = ASSET_BASE + 'hud/stripEdge.png', y = 188 + this.forceSlide;
@@ -97,25 +105,24 @@ export class Ps1Hud {
         { tex, x: 54, y: y + 2, w: 3, h: 20 }, { tex, x: 455, y: y + 2, w: 3, h: 20 },
       );
     }
-    this.fill(this.addEl, this.addPool, add);
+    this.fill(this.addCanvas, add);
   }
 
-  private fill(el: HTMLDivElement, pool: HTMLImageElement[], list: HudSprite[]) {
-    for (let i = 0; i < list.length; i++) {
-      const s = list[i];
-      let img = pool[i];
-      if (!img) { img = document.createElement('img'); img.draggable = false; el.appendChild(img); pool[i] = img; }
-      if (img.dataset.src !== s.tex) { img.src = s.tex; img.dataset.src = s.tex; }
-      const st = img.style;
-      st.display = '';
-      st.left = `${(s.x / 512) * 100}%`;
-      st.top = `${((s.y + PIC_Y) / 240) * 100}%`;
-      st.width = `${(s.w / 512) * 100}%`;
-      st.height = `${(s.h / 240) * 100}%`;
-      st.transform = s.flip ? 'scaleX(-1)' : '';
-      st.opacity = s.alpha == null ? '' : String(s.alpha);
+  private fill(canvas: HTMLCanvasElement, list: HudSprite[]) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = false;
+    for (const s of list) {
+      const image = this.texture(s.tex);
+      if (!image.complete || !image.naturalWidth) continue; // drawn from the next frame once decoded
+      const x = Math.round(s.x), y = Math.round(s.y + PIC_Y), w = Math.round(s.w), h = Math.round(s.h);
+      if (w <= 0 || h <= 0) continue;
+      ctx.globalAlpha = s.alpha ?? 1;
+      if (s.flip) { ctx.save(); ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(image, 0, 0, w, h); ctx.restore(); }
+      else ctx.drawImage(image, x, y, w, h);
     }
-    for (let i = list.length; i < pool.length; i++) pool[i].style.display = 'none';
+    ctx.globalAlpha = 1;
   }
 }
 
@@ -144,11 +151,11 @@ export function bigClock(sec: number, hideColon = false): HudSprite[] {
   return out;
 }
 
-/** Face of the player in a HUD slot (the in-play size: 64x40 at y 10, measured on native frames). */
+/** Face of the player in a HUD slot: the 64x32 texture at 1:1, y 12 (template-matched on USA L17 and L18 captures). */
 export function faceSprite(seats: ({ look: { char: number } } | null | undefined)[], slot: number): HudSprite | null {
   const seat = seats[slot];
   if (!seat) return null;
-  return { tex: hudFace(seat.look.char), x: SLOT_X[slot], y: 10, w: 64, h: 40 };
+  return { tex: hudFace(seat.look.char), x: SLOT_X[slot], y: 12, w: 64, h: 32 };
 }
 
 /** The timer draws its three BCD digits before subtracting two of 60 subframes. */

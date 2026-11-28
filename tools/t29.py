@@ -143,8 +143,24 @@ def parse_model(d):
         if m:
             info['meshes'].append(m)
     info['nparts'] = n
-    # meshes outside the part table (reached through the 0x1c table at run time): strict scan
+    # meshes outside the part table, reached through the 0x1c table at run time: its 12-byte records hold the mesh
+    # offset - 8 in their second word (all 1,640 records on the disc land on a mesh header)
     have = {m.entry for m in info['meshes']}
+    t = rel(d, 0x1C)
+    for k in range(4096 if t else 0):
+        if t + 12 * k + 12 > len(d):
+            break
+        e = u32(d, t + 12 * k + 4) + 8
+        if not 0x60 <= e < len(d) - 0x30 or (u32(d, e) >> 12) not in (0x40, 0x50, 0x60, 0x70):
+            break
+        if e in have:
+            continue
+        m = parse_mesh(d, e, colours, uvs, n + len(info['meshes']))
+        if m and m.ntri == m.flags & 0xFFF:
+            m.extra = True
+            info['meshes'].append(m)
+            have.add(e)
+    # then a strict scan for the rest
     for e in range(0x60, len(d) - 0x30, 4):
         if e in have or (u32(d, e) >> 12) not in (0x40, 0x50, 0x60, 0x70):
             continue
@@ -264,11 +280,33 @@ def tex_lookup(texroot, outdir, stem, idx):
     if not texroot or not stem.isdigit():
         return None
     d = os.path.join(texroot, '%04d' % (int(stem) - 1))
-    p = os.path.join(d, 'tex%03d.png' % idx)
+    p = os.path.join(d, idx if isinstance(idx, str) else 'tex%03d.png' % idx)
     sz = png_size(p)
     if not sz:
         return None
     return os.path.relpath(os.path.realpath(p), os.path.realpath(outdir)).replace(os.sep, '/'), sz[0], sz[1]
+
+
+def bit15_index(texroot, stem, idx):
+    """Bit-15 texture ids count only the first frame of each animated texture group.
+
+    The t08's animation frames after a group head are skipped, so on stages with animated textures
+    these ids land on the 16x16 swatch (e.g. Sky Balls' fan housings: id 86 -> tex096, red).
+    Ids past the compacted list are the swatch drawn with the extra palette of that number (t08.py writes them as
+    xtexNNN.png): every such use on the disc samples a swatch cell. A swatch with more than 16 colours is split over
+    its own palette and these (e.g. the Melt Panic riders 0914-0926: Crash's jeans and shoes in one, fur and the
+    white bear in the other)."""
+    if not texroot or not stem.isdigit():
+        return idx
+    try:
+        with open(os.path.join(texroot, '%04d' % (int(stem) - 1), 'meta.json')) as f:
+            tex = json.load(f)['textures']
+    except (OSError, ValueError, KeyError):
+        return idx
+    heads = [t['index'] for t in tex if t.get('anim_head') is None or t['anim_head'] == t['index']]
+    if idx < len(heads):
+        return heads[idx]
+    return 'xtex%03d.png' % idx
 
 
 def bind_menu_preview_swatches(info, source_dir):
@@ -306,9 +344,9 @@ def build_gltf(info, stem, texroot=None, outdir='.'):
                        doubleSided=True,
                        extras=dict(textured=key[0], texture_index=key[1], texture_table=key[2],
                                    semi_transparent=key[3], abr=key[4]))
-            # texture-run bit 15 does not select another table: ids resolve in the paired t08 either way;
-            # ids past its end (only seen with bit 15) have no texture here
-            ti = tex_lookup(texroot, outdir, key[5], key[1]) if key[0] else None
+            # texture-run bit 15 does not select another file: ids resolve in the paired t08, skipping
+            # animation frames (bit15_index); ids past its end (only seen with bit 15) have no texture here
+            ti = tex_lookup(texroot, outdir, key[5], bit15_index(texroot, key[5], key[1]) if key[2] else key[1]) if key[0] else None
             if ti:
                 images.append(dict(uri=ti[0]))
                 textures.append(dict(source=len(images) - 1, sampler=0))

@@ -2723,7 +2723,7 @@
    "width": 16,
    "height": 16,
    "bpp": 4,
-   "clut": 60,
+   "clut": 59,
    "clut_ref_raw": 65534,
    "clut_is_last_alias": true,
    "flags": 0,
@@ -3109,6 +3109,13 @@
   }
  },
  "extra": null,
+ "extra_swatches": {
+  "60": {
+   "png": "xtex060.png",
+   "texture": 59,
+   "clut": 60
+  }
+ },
  "vram_placement": null,
  "notes": "No VRAM x/y in this format: textures are packed into VRAM by the engine at load time. Polygons reference a texture by block index; palette = textures[i].clut."
 }

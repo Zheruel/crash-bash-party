@@ -9472,7 +9472,7 @@
    "width": 16,
    "height": 16,
    "bpp": 4,
-   "clut": 210,
+   "clut": 209,
    "clut_ref_raw": 65534,
    "clut_is_last_alias": true,
    "flags": 0,
@@ -10805,6 +10805,77 @@
    }
   ]
  },
+ "extra_swatches": {
+  "210": {
+   "png": "xtex210.png",
+   "texture": 209,
+   "clut": 210
+  }
+ },
+ "texture_anims": [
+  {
+   "tex": 124,
+   "frames": 16,
+   "speed": 128,
+   "phase": 0,
+   "png": [
+    "tex124_f0.png",
+    "tex124_f1.png",
+    "tex124_f2.png",
+    "tex124_f3.png",
+    "tex124_f4.png",
+    "tex124_f5.png",
+    "tex124_f6.png",
+    "tex124_f7.png",
+    "tex124_f8.png",
+    "tex124_f9.png",
+    "tex124_f10.png",
+    "tex124_f11.png",
+    "tex124_f12.png",
+    "tex124_f13.png",
+    "tex124_f14.png",
+    "tex124_f15.png"
+   ]
+  }
+ ],
+ "texture_scrolls": [
+  {
+   "tex": 56,
+   "speed": -1512,
+   "phase": 0,
+   "height": 16
+  },
+  {
+   "tex": 57,
+   "speed": -512,
+   "phase": 0,
+   "height": 64
+  },
+  {
+   "tex": 149,
+   "speed": 64,
+   "phase": 0,
+   "height": 32
+  },
+  {
+   "tex": 152,
+   "speed": 84,
+   "phase": 0,
+   "height": 32
+  },
+  {
+   "tex": 156,
+   "speed": -1500,
+   "phase": 0,
+   "height": 64
+  },
+  {
+   "tex": 185,
+   "speed": -96,
+   "phase": 0,
+   "height": 32
+  }
+ ],
  "vram_placement": null,
  "notes": "No VRAM x/y in this format: textures are packed into VRAM by the engine at load time. Polygons reference a texture by block index; palette = textures[i].clut."
 }

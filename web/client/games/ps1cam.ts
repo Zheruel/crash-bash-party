@@ -6,6 +6,7 @@
 // so the same mapping places the camera.
 import * as THREE from 'three';
 import type { ModelRef } from '../crash';
+import { registerStageTextures } from './stageTexAnim';
 
 import { FitCam, trackBox, type PS1Cam } from '../../shared/fitCamera';
 export { FitCam, trackBox, type PS1Cam, type TrackBox } from '../../shared/fitCamera';
@@ -211,6 +212,7 @@ export function levelStage(ref: ModelRef, pl: Placements | null, make: (r: Model
   g.add(objs);
   if (opts.backdrop?.length) for (const h of objs.children) if (opts.backdrop.some((b) => h.name.endsWith(':' + b))) asBackdrop(h);
   if (opts.decals?.length) for (const h of objs.children) if (opts.decals.some((b) => h.name.endsWith(':' + b))) asDecal(h);
+  registerStageTextures(g, ref.model);
   return g;
 }
 
@@ -234,6 +236,8 @@ export const TRACK_CAMS: Record<number, PS1Cam> = {
   1: { x: 1185, y: -790, z: 5227, pitch: 403, H: 512 },
   2: { x: 294, y: -606, z: 4842, pitch: 428, H: 512 },
   3: { x: 1144, y: -871, z: 4969, pitch: 402, H: 512 },
+  // TIE-BREAKER (level 0x20): mode 1, pitch 428, H 512 (USA RAM 0x80051640.., 10 s into a round)
+  32: { x: 312, y: -758, z: 4658, pitch: 428, H: 512 },
   // Polar Push
   18: { x: 172, y: -573, z: 4580, pitch: 227, H: 512 },
   19: { x: 430, y: -605, z: 4679, pitch: 227, H: 512 },

@@ -9,7 +9,7 @@ import { charVoice, hitVoice, winnerVoice } from '../shell/voice';
 import { FX_PACKS } from './fxScripts';
 import type { ActorParts } from './kit';
 import { catalogInstance, disposeTree, Kit, preloadCatalogFor } from './kit';
-import { applyPose, LEVEL_CAMS, levelStage, loadPlacements, ps1Pose, type Placements } from './ps1cam';
+import { applyPose, FitCam, LEVEL_CAMS, levelStage, loadPlacements, ps1Pose, worldToPs1, type Placements } from './ps1cam';
 import { POGO_HOP } from './playerPoseData';
 import { playerPose, poseTicks } from './playerPose';
 import { POGO_ITEM_MARKER, POGO_JET_MARKER } from './pogoMarkerData';
@@ -41,6 +41,8 @@ interface PogoResult {
   at: number;
   entered: number[];
   lastFrame: number;
+  /** Engine camera mode 1, set with the verdict flags (overlay 0725 at 800b44c4 / 800b4744). */
+  camera: FitCam;
 }
 
 // VM cues from L10.ram's script 0x32. Frames are relative to the first rendered pose.
@@ -253,6 +255,15 @@ export function createTilePainterView(): ClientMiniGame {
       }
     }
     tickPogoResultObjects(w);
+    // FUN_80096f98 eases toward the box fit of the tracked players: the winner, and anyone who has not entered the lose
+    // spin yet (a draw keeps all four). FUN_80078dd4 halves the radius, drops the z extent and keeps 3/4 height on results.
+    const ref = getCatalog().arenas[lv.arena], at = new THREE.Vector3();
+    const tracked = w.bodies.flatMap((p) => {
+      if (p.kind !== 'player' || (!draw && !kit.over.winners.has(p.slot) && entered[p.slot] >= 0)) return [];
+      const [x, y, z] = worldToPs1(ref, at.set(p.x, p.y, p.z));
+      return [{ x, y, z, xl: 256, xr: 256, zn: 0, zf: 0, h: 960 }];
+    });
+    state.camera.update(tracked, false, false);
   }
 
   function build() {
@@ -335,7 +346,7 @@ export function createTilePainterView(): ClientMiniGame {
   /** FUN_800c3148 sets the fixed versus camera. */
   function setCamera(ctx: Parameters<ClientMiniGame['render']>[0]) {
     const c = ctx.camera;
-    const real = LEVEL_CAMS[lv.level], ref = getCatalog().arenas[lv.arena];
+    const real = result?.camera.c ?? LEVEL_CAMS[lv.level], ref = getCatalog().arenas[lv.arena];
     if (real && ref) { applyPose(c, ps1Pose(real, ref)); return; } // the real camera
     c.position.set(...lv.pos);
     c.rotation.set(-(lv.pitch * Math.PI) / 180, 0, 0, 'YXZ');
@@ -388,7 +399,7 @@ export function createTilePainterView(): ClientMiniGame {
         if (kit.over.done) {
           const winner = kit.over.winners.values().next().value;
           const lastFrame = pogoResultWindowTicks(undefined, winner, winner === undefined ? 0 : kit.look(winner).char);
-          result = { world: createPogoResult(w), at: ctx.resultReplayAt ?? ctx.time, entered: [-1, -1, -1, -1], lastFrame };
+          result = { world: createPogoResult(w), at: ctx.resultReplayAt ?? ctx.time, entered: [-1, -1, -1, -1], lastFrame, camera: new FitCam(LEVEL_CAMS[lv.level]) };
         }
       }
       if (result) {
@@ -407,7 +418,8 @@ export function createTilePainterView(): ClientMiniGame {
       setCamera(ctx);
       const d = w.data;
       const arenaTick = result ? w.tick : Math.max(w.tick, Math.floor(w.time * 30 + 1e-6));
-      board?.update(d, arenaTick);
+      const mine = ctx.mySlot, pw = result ? undefined : w.predicted;
+      board?.update(d, arenaTick, pw && mine != null && mine >= 0 ? { d: pw.data, tick: Math.max(pw.tick, Math.floor(pw.time * 30 + 1e-6)), slot: mine } : undefined);
       const seen = new Set<number>();
       const seenO = new Set<number>();
       for (const b of beams) b.begin();

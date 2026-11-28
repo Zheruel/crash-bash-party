@@ -95,3 +95,6 @@ While a barging rider moves at pose 13 or later, object `0x1902` stamps model 06
 ## Fidelity audit (sound levels and handles)
 
 Per-function status is in `re/notes/dragonDrop-audit.tsv`. The level 27/28 decompiles are swapped: `re/out_ringDing` holds this overlay. Every Dragon Drop cue calls `FUN_80022660` at volume 0x1000 and pitch 0x1e00, so the view plays them all at the full effect level. Only the skid cue `0x6ac + slot` (`FUN_800bc1bc`) passes a handle and a position. It pans with the rider, and idle entry `FUN_800bcac0` stops it. Rider scripts 0x4d to 0x50 contain no sound commands. `FUN_800b7300` and the other ranking routines (`800b55e8`, `800b5dcc`, `800b69f4`) run only under the variant option flags 0x20, 0x40 and 0x80 or in team mode.
+
+## Floor labels
+The zone labels are untextured flats at floor height: x1 = placement 0x5013 (extra_569c), x2 extra_4d90, x3 extra_4f50, x5 extra_5148. The ordering table draws them over the zone layers (extra_132c, 4c04, 4948, 4ac8) and under everything standing on the floor. The web view draws the zone layers first (renderOrder -2, increasing polygon offset), then the labels without depth test or depth write (renderOrder -1). Fixed 2026-11-28: x1 and x5 were missing, and the yellow zone (extra_4948) never got its layer offset because the sub-mesh suffix regex also stripped its own hex id.

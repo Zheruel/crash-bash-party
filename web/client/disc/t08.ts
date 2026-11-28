@@ -140,5 +140,13 @@ export function parseT08(d: Uint8Array): TextureSetData {
     }
     i++;
   }
+  // Palettes follow the textures in order with animation frames folded into their head; the 0xfffe alias swatch
+  // takes the next one in that order, not the last (tools/t08.py). Later palettes belong to bit-15 swatch ids.
+  const order = textures.filter((t) => t.animHead === null || t.animHead === t.index).map((t) => t.index);
+  for (const t of textures) {
+    if (!t.clutIsLastAlias) continue;
+    const k = order.indexOf(t.index);
+    if (k >= 0 && k < nclut && cluts[k].length === (t.bpp === 8 ? 256 : 16)) t.clut = k;
+  }
   return { numTextures: ntex, numCluts: nclut, cluts, textures, extra, extraKind };
 }

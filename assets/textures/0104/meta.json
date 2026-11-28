@@ -1297,7 +1297,7 @@
    "width": 16,
    "height": 16,
    "bpp": 4,
-   "clut": 23,
+   "clut": 22,
    "clut_ref_raw": 65534,
    "clut_is_last_alias": true,
    "flags": 0,
@@ -1515,6 +1515,56 @@
    }
   ]
  },
+ "extra_swatches": {
+  "23": {
+   "png": "xtex023.png",
+   "texture": 22,
+   "clut": 23
+  }
+ },
+ "texture_anims": [
+  {
+   "tex": 14,
+   "frames": 12,
+   "speed": 128,
+   "phase": 0,
+   "png": [
+    "tex014_f0.png",
+    "tex014_f1.png",
+    "tex014_f2.png",
+    "tex014_f3.png",
+    "tex014_f4.png",
+    "tex014_f5.png",
+    "tex014_f6.png",
+    "tex014_f7.png",
+    "tex014_f8.png",
+    "tex014_f9.png",
+    "tex014_f10.png",
+    "tex014_f11.png"
+   ]
+  },
+  {
+   "tex": 15,
+   "frames": 12,
+   "speed": 128,
+   "phase": 0,
+   "png": [
+    "tex015_f0.png",
+    "tex015_f1.png",
+    "tex015_f2.png",
+    "tex015_f3.png",
+    "tex015_f4.png",
+    "tex015_f5.png",
+    "tex015_f6.png",
+    "tex015_f7.png",
+    "tex015_f8.png",
+    "tex015_f9.png",
+    "tex015_f10.png",
+    "tex015_f11.png"
+   ]
+  }
+ ],
+ "texture_scrolls": null,
  "vram_placement": null,
  "notes": "No VRAM x/y in this format: textures are packed into VRAM by the engine at load time. Polygons reference a texture by block index; palette = textures[i].clut."
 }

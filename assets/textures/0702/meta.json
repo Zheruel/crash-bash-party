@@ -2038,6 +2038,121 @@
    }
   ]
  },
+ "extra_swatches": null,
+ "texture_anims": [
+  {
+   "tex": 4,
+   "frames": 32,
+   "speed": 64,
+   "phase": 0,
+   "png": [
+    "tex004_f0.png",
+    "tex004_f1.png",
+    "tex004_f2.png",
+    "tex004_f3.png",
+    "tex004_f4.png",
+    "tex004_f5.png",
+    "tex004_f6.png",
+    "tex004_f7.png",
+    "tex004_f8.png",
+    "tex004_f9.png",
+    "tex004_f10.png",
+    "tex004_f11.png",
+    "tex004_f12.png",
+    "tex004_f13.png",
+    "tex004_f14.png",
+    "tex004_f15.png",
+    "tex004_f16.png",
+    "tex004_f17.png",
+    "tex004_f18.png",
+    "tex004_f19.png",
+    "tex004_f20.png",
+    "tex004_f21.png",
+    "tex004_f22.png",
+    "tex004_f23.png",
+    "tex004_f24.png",
+    "tex004_f25.png",
+    "tex004_f26.png",
+    "tex004_f27.png",
+    "tex004_f28.png",
+    "tex004_f29.png",
+    "tex004_f30.png",
+    "tex004_f31.png"
+   ]
+  },
+  {
+   "tex": 25,
+   "frames": 8,
+   "speed": 96,
+   "phase": 0,
+   "png": [
+    "tex025_f0.png",
+    "tex025_f1.png",
+    "tex025_f2.png",
+    "tex025_f3.png",
+    "tex025_f4.png",
+    "tex025_f5.png",
+    "tex025_f6.png",
+    "tex025_f7.png"
+   ]
+  },
+  {
+   "tex": 26,
+   "frames": 8,
+   "speed": 96,
+   "phase": 0,
+   "png": [
+    "tex026_f0.png",
+    "tex026_f1.png",
+    "tex026_f2.png",
+    "tex026_f3.png",
+    "tex026_f4.png",
+    "tex026_f5.png",
+    "tex026_f6.png",
+    "tex026_f7.png"
+   ]
+  },
+  {
+   "tex": 27,
+   "frames": 8,
+   "speed": 96,
+   "phase": 0,
+   "png": [
+    "tex027_f0.png",
+    "tex027_f1.png",
+    "tex027_f2.png",
+    "tex027_f3.png",
+    "tex027_f4.png",
+    "tex027_f5.png",
+    "tex027_f6.png",
+    "tex027_f7.png"
+   ]
+  },
+  {
+   "tex": 28,
+   "frames": 8,
+   "speed": 64,
+   "phase": 0,
+   "png": [
+    "tex028_f0.png",
+    "tex028_f1.png",
+    "tex028_f2.png",
+    "tex028_f3.png",
+    "tex028_f4.png",
+    "tex028_f5.png",
+    "tex028_f6.png",
+    "tex028_f7.png"
+   ]
+  }
+ ],
+ "texture_scrolls": [
+  {
+   "tex": 16,
+   "speed": 64,
+   "phase": 0,
+   "height": 64
+  }
+ ],
  "vram_placement": null,
  "notes": "No VRAM x/y in this format: textures are packed into VRAM by the engine at load time. Polygons reference a texture by block index; palette = textures[i].clut."
 }

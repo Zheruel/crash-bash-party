@@ -39,7 +39,8 @@ class EmitterTrack {
   readonly obj: THREE.Group;
   private mats: THREE.MeshBasicMaterial[] = [];
 
-  constructor(parent: THREE.Group, model: number, private track: FxTrack, order: number, floor = false) {
+  /** `bias`: PS1 units the depth moves toward the camera (the ordering-table priority of the effect). */
+  constructor(parent: THREE.Group, model: number, private track: FxTrack, order: number, bias = 0) {
     this.obj = mesh(model, track.part!);
     this.obj.visible = false;
     this.obj.traverse(o => {
@@ -47,16 +48,16 @@ class EmitterTrack {
       if (!m.isMesh) return;
       const own = (mat: THREE.Material) => {
         const copy = mat.clone() as THREE.MeshBasicMaterial;
-        if (floor) {
-          // Replicate the floor effect's priority over the ice while keeping its projected position.
-          // Keep depth testing against the opaque scene.
-          const compile = copy.onBeforeCompile, bias = (0x200 * U).toFixed(3);
+        if (bias) {
+          // Replicate the effect's ordering-table priority (the floor target over the ice, the halo under the mask)
+          // while keeping its projected position and the depth test against the rest of the scene.
+          const compile = copy.onBeforeCompile, b = (bias * U).toFixed(3);
           copy.onBeforeCompile = (shader, renderer) => {
             compile.call(copy, shader, renderer);
             shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
-              gl_Position.z += projectionMatrix[3][2] * ${bias} / max(0.01, gl_Position.w - ${bias});`);
+              gl_Position.z += projectionMatrix[3][2] * ${b} / max(0.01, gl_Position.w - ${b});`);
           };
-          copy.customProgramCacheKey = () => `${mat.customProgramCacheKey()}-polar-target`;
+          copy.customProgramCacheKey = () => `${mat.customProgramCacheKey()}-polar-bias${b}`;
         }
         this.mats.push(copy);
         return copy;
@@ -144,14 +145,15 @@ export class PolarItemEmitter {
     this.model = mesh(variant === 'melt' ? model : 403, variant === 'melt' ? 11 : 18);
     this.model.name = 'polarItemEmitterModel';
     this.root.add(this.model);
-    const attach = (name: string, pack: number, script: number, order: number, floor = false) => {
-      const track = new EmitterTrack(this.root, pack, FX_PACKS[pack].scripts[script].tracks[0], order, floor);
+    const attach = (name: string, pack: number, script: number, order: number, bias = 0) => {
+      const track = new EmitterTrack(this.root, pack, FX_PACKS[pack].scripts[script].tracks[0], order, bias);
       track.obj.name = name;
       return track;
     };
-    this.target = attach('polarItemTarget', 403, target, 4, true);
+    this.target = attach('polarItemTarget', 403, target, 4, 0x200);
     this.beam = attach('polarItemBeam', model, beam, 5);
-    this.halo = halo === null ? null : attach('polarItemHalo', 403, halo, 6);
+    // the disc never draws the halo over the mask: it sits behind the mask's whole depth (about 0x100 of radius)
+    this.halo = halo === null ? null : attach('polarItemHalo', 403, halo, 6, -0x180);
     this.pickup = new RealFx(this.root, S);
   }
 

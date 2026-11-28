@@ -12,12 +12,12 @@ import { poseTicks } from './playerPose';
 import { createCharacter } from '../characters';
 import { catalogInstance, Kit, nativeCharScale, preloadCatalogFor } from './kit';
 import type { ClientMiniGame } from './types';
-import { applyPose, levelStage, loadPlacements, Ps1Follow, TRACK_CAMS, type Placements, type Tracked } from './ps1cam';
+import { applyPose, asBackdrop, levelStage, loadPlacements, Ps1Follow, TRACK_CAMS, type Placements, type Tracked } from './ps1cam';
 import type { ModelInstance, ModelRef } from '../crash';
 import { arenaClockSprites, hudFace, SLOT_X, type HudSprite } from '../ui/ps1hud';
 import { knockoutGhostRef, makeKnockoutGhost } from './knockoutGhost';
 import { CrateTossResult } from './crateTossResult';
-import { fxPartTemplate, preloadFx } from './realFx';
+import { fxPartTemplate, pickupShadow, preloadFx } from './realFx';
 import { ON_FOOT_FLASH_GLOW, onFootGlowMarker, onFootSpinGlow } from '../../shared/games/onFoot';
 import { CHARACTERS } from '../../shared/look';
 
@@ -25,8 +25,8 @@ const S = 3.6;
 const CRATE_GHOST = knockoutGhostRef(S);
 
 /** Real level ids (DAT_8005a648) and stage models; the sim's raw units map 1:1 onto PS1 units (z mirrored, see ps1ToWorld). */
-const LEVEL_ID: Record<string, number> = { jungle: 0, space: 1, snow: 2, drain: 3 };
-const LEVEL_MODEL: Record<string, number> = { jungle: 715, space: 711, snow: 707, drain: 703 };
+const LEVEL_ID: Record<string, number> = { jungle: 0, space: 1, snow: 2, drain: 3, tie: 32 };
+const LEVEL_MODEL: Record<string, number> = { jungle: 715, space: 711, snow: 707, drain: 703, tie: 699 };
 const simRef = (v: string): ModelRef => ({ model: LEVEL_MODEL[v] ?? 715, scale: S, offset: [0, 0, 0], yaw: 0 });
 const placements = new Map<string, Placements | null>();
 
@@ -37,7 +37,22 @@ const LEVELS: Record<string, Level> = {
   space: { arena: 'crateToss:spaceBash', bg: 0x2a1a4a, pos: [0, 3.2 * S, 5.2 * S], pitch: 28, fov: 50, bank: '0166' },
   snow: { arena: 'crateToss:snowBash', bg: 0x0a1a48, pos: [0, 3.2 * S, 5.2 * S], pitch: 28, fov: 50, bank: '0165' },
   drain: { arena: 'crateToss:drainBash', bg: 0x0a1020, pos: [0, 3.2 * S, 5.2 * S], pitch: 28, fov: 50, bank: '0164' },
+  // TIE-BREAKER reuses Space Bash's SFX bank (sound record 32 at exe 0x80058b88, docs/formats/arenas.md)
+  tie: { arena: 'crateToss:tieBreaker', bg: 0x000000, pos: [0, 3.2 * S, 5.2 * S], pitch: 28, fov: 50, bank: '0166' },
 };
+/**
+ * TIE-BREAKER sky: the level hook FUN_800bac10 draws two far objects of the stage pack (FUN_8009440c, list 0x800a0c10):
+ * part 0 (vertex-coloured dome) and part 1 (additive nebula and stars), both at the origin. Each frame their rotation
+ * is (frame * speed) >> 12 per axis with frame = the global counter 0x8004e0d8 (L32 RAM).
+ */
+const TIE_SKY: { part: string; speed: [number, number, number] }[] = [
+  { part: 'part0', speed: [2043, 8131, 4000] },
+  { part: 'part1', speed: [8131, 4000, 2020] },
+];
+/** 0x8004e0d8 counts frames since boot; in the USA reference capture it read about 3876 at GO. */
+const TIE_SKY_GO = 3876;
+/** Two-player HUD faces (template-matched on the native TIE-BREAKER frame; mirrored about the 512-pixel width). */
+const DUEL_X = [80, 368];
 /**
  * Sound id -> sample of each level bank, read from the VAB tones (each tone carries its id, FUN_8002aca0 fills
  * table 0x80064508 from them). An id the bank does not declare is silent on the disc.
@@ -102,7 +117,7 @@ export function createCrateTossView(): ClientMiniGame {
   let lv: Level = LEVELS.jungle;
   const crates = new Map<number, Vis>();
   let lastOpeningFrame: number | undefined;
-  const items = new Map<number, { obj: THREE.Group; frames: THREE.Object3D[] }>();
+  const items = new Map<number, { obj: THREE.Group; frames: THREE.Object3D[]; shadow?: THREE.Object3D }>();
   const shots = new Map<number, ShotVis>();
   const weaponIcons = new Map<number, { kind: number; obj: THREE.Object3D }>();
   const ghosts = new Map<number, NonNullable<ReturnType<typeof makeKnockoutGhost>>>();
@@ -110,6 +125,8 @@ export function createCrateTossView(): ClientMiniGame {
   const tileRims: THREE.Object3D[] = [];
   let arena: THREE.Group | null = null;
   let penguin: { obj: THREE.Group; inst: ReturnType<typeof catalogInstance> } | null = null;
+  const sky: { obj: THREE.Object3D; speed: [number, number, number] }[] = [];
+  let skyFrame = 0;
   /** Object 0x1102 render words: script entries 0 (sleep), 1 (wake) and 2 (return) of 0x800c3654, mesh 0x2002 while sliding. */
   function penguinWord(pg: CtPenguin | undefined, opening?: number) {
     if (!pg) return 0x4015;
@@ -192,6 +209,15 @@ export function createCrateTossView(): ClientMiniGame {
     builtArena = true;
     arena = lvl;
     kit.root.add(arena);
+    if (variant === 'tie') {
+      TIE_SKY.forEach(({ part, speed }, i) => {
+        const obj = catalogInstance({ model: 699, scale: S, parts: [part] })?.root;
+        if (!obj) return;
+        asBackdrop(obj, -12 + i);
+        kit.root.add(obj);
+        sky.push({ obj, speed });
+      });
+    }
     if (variant === 'space') {
       for (const pg of lvl.children) for (const h of pg.children) {
         // Model 0711 uses 0x5002 for the caution skirt and 0x5001, 0x5003–0x5041 for the tile tops.
@@ -408,7 +434,7 @@ export function createCrateTossView(): ClientMiniGame {
     obj.position.set(x, Math.max(0, 4096 - 256 * age) * CT_U, z);
   }
 
-  function itemObj(kind: string, b: { slot: number }): { obj: THREE.Group; frames: THREE.Object3D[] } {
+  function itemObj(kind: string, b: { slot: number }, floorShadow = false): { obj: THREE.Group; frames: THREE.Object3D[]; shadow?: THREE.Object3D } {
     const obj = new THREE.Group();
     let frames: THREE.Object3D[] = [];
     if (kind === 'fruit') {
@@ -416,7 +442,11 @@ export function createCrateTossView(): ClientMiniGame {
       billboards.add(obj);
     } else obj.add(kind === 'weapon' ? weaponIcon(b.slot) : propClone(ITEM[kind] ?? 'ctGem'));
     kit.root.add(obj);
-    return { obj, frames };
+    // Wumpa (FUN_8008d824) and sky-dropped power-ups (FUN_800be1d0.. -> FUN_8008ddc0) own a child node drawing pack 0736
+    // part 0 at neutral brightness (+0x76 = 0x800); FUN_8008d6c8 keeps it on the floor under the item.
+    let shadow: THREE.Object3D | undefined;
+    if (floorShadow) { shadow = pickupShadow(736, 0, S, { depthBias: 2 }); kit.root.add(shadow); }
+    return { obj, frames, shadow };
   }
 
   function shotObj(kind: string): ShotVis {
@@ -474,7 +504,7 @@ export function createCrateTossView(): ClientMiniGame {
 
   function spatialCue(e: GameEvent) {
     const camera = follow?.camera;
-    const stereo = camera && discStereo(camera, Math.round(e.x / CT_U), (variant === 'drain' ? 0 : -16) - Math.round((e.y ?? 0) / CT_U), -Math.round(e.z / CT_U));
+    const stereo = camera && discStereo(camera, Math.round(e.x / CT_U), (variant === 'drain' || variant === 'tie' ? 0 : -16) - Math.round((e.y ?? 0) / CT_U), -Math.round(e.z / CT_U));
     return (file: string, volume: number, rate: number) => { sfx.startSample(file, null, volume, rate, 0, stereo); };
   }
 
@@ -548,7 +578,7 @@ export function createCrateTossView(): ClientMiniGame {
   return {
     id: 'crateToss',
     async preload() {
-      await Promise.all([bankIndexReady, preloadCatalogFor('crateToss', ['ctWood', 'ctFruit0', 'ctPenguin'], [CRATE_GHOST]), preloadFx([986, 984]), ...Object.entries(LEVEL_ID).map(async ([v, l]) => placements.set(v, await loadPlacements('L' + l)))]);
+      await Promise.all([bankIndexReady, preloadCatalogFor('crateToss', ['ctWood', 'ctFruit0', 'ctPenguin'], [CRATE_GHOST]), preloadFx([986, 984, 736, 699]), ...Object.entries(LEVEL_ID).map(async ([v, l]) => placements.set(v, await loadPlacements('L' + l)))]);
       loaded = true;
     },
 
@@ -558,7 +588,7 @@ export function createCrateTossView(): ClientMiniGame {
       void bankIndexReady.then(preloadSfx);
       kit = new Kit(ctx, 'crateToss', { bg: lv.bg, hemi: [0xffffff, 0xaaaaaa, 1.5] });
       weightDrops.clear(); spiritCue.clear();
-      crates.clear(); items.clear(); shots.clear(); weaponIcons.clear(); glows.clear(); tiles.length = 0; tileRims.length = 0; pieces.length = 0; billboards.clear(); arena = null; penguin = null; builtArena = false;
+      crates.clear(); items.clear(); shots.clear(); weaponIcons.clear(); glows.clear(); tiles.length = 0; tileRims.length = 0; pieces.length = 0; billboards.clear(); arena = null; sky.length = 0; skyFrame = TIE_SKY_GO - CT_OPENING_TICKS; penguin = null; builtArena = false;
       follow = null;
       result = undefined;
       ghosts.clear();
@@ -598,6 +628,16 @@ export function createCrateTossView(): ClientMiniGame {
         setCamera(ctx, dt, w);
       }
       const d = w.data;
+      if (sky.length) {
+        // follow the countdown so GO lands on the captured counter, then run freely (results included)
+        skyFrame = w.tick === 0 && ctx.countdownTicksLeft !== undefined ? TIE_SKY_GO - ctx.countdownTicksLeft : skyFrame + dt * 30;
+        const frame = Math.floor(skyFrame);
+        for (const { obj, speed } of sky) {
+          const [rx, ry, rz] = speed.map((v) => (Math.floor((frame * v) / 4096) % 4096) * (Math.PI * 2 / 4096));
+          // FUN_800142d4 mode 0 -> FUN_8003278c: M = Rx·Ry·Rz in PS1 space; y and z flip into ours
+          obj.rotation.set(rx, -ry, -rz, 'XYZ');
+        }
+      }
       const seen = new Set<number>();
       const seenC = new Set<number>();
       const seenI = new Set<number>();
@@ -762,11 +802,15 @@ export function createCrateTossView(): ClientMiniGame {
           seenI.add(b.id);
           let o = items.get(b.id);
           if (!o) {
-            o = reward ? itemObj(state.item ? 'weapon' : 'fruit', { slot: state.item }) : itemObj(b.kind, b);
+            o = reward ? itemObj(state.item ? 'weapon' : 'fruit', { slot: state.item }) : itemObj(b.kind, b, b.kind !== 'weapon');
             items.set(b.id, o);
           }
           const rise = b.kind === 'fruit' && b.y === 0 ? ctFruitRise(openingAge ?? (b.cd - 1)) : 0;
           o.obj.position.set(b.x, b.y + rise, b.z);
+          if (o.shadow) {
+            o.shadow.position.set(b.x, 0, b.z);
+            o.shadow.visible = b.y >= 0 && floorAt(d, b.x, b.z);
+          }
           if (o.frames.length) {
             const f = reward ? state.fruitFrame ?? 0 : Math.floor(((openingFrame ?? (tick + CT_OPENING_TICKS - 1)) + 1) / 2);
             o.frames.forEach((q, i) => (q.visible = i === f % o.frames.length));
@@ -805,7 +849,7 @@ export function createCrateTossView(): ClientMiniGame {
       syncWeightLoop(weightHolder, weightHolder >= 0 ? d.effT?.[weightHolder] ?? 0 : 0);
       kit.prune(seen);
       for (const [id, v] of crates) if (!seenC.has(id)) { kit.root.remove(v.obj); kit.fx.removeShadow(v.shadow); crates.delete(id); }
-      for (const [id, o] of items) if (!seenI.has(id)) { kit.root.remove(o.obj); billboards.delete(o.obj); items.delete(id); }
+      for (const [id, o] of items) if (!seenI.has(id)) { kit.root.remove(o.obj); if (o.shadow) kit.root.remove(o.shadow); billboards.delete(o.obj); items.delete(id); }
       for (const [id, o] of shots) if (!seenS.has(id)) { removeShot(o); shots.delete(id); }
       if (openingFrame !== undefined) lastOpeningFrame = Math.max(lastOpeningFrame ?? -1, openingFrame);
       if (!result) stepPieces(dt);
@@ -869,10 +913,13 @@ export function createCrateTossView(): ClientMiniGame {
     /** Real HUD: face, wumpa icon and health bar per player (52 px = 20 HP), clock in the middle. */
     ps1Hud(w, ctx) {
       const out: HudSprite[] = [];
-      SLOT_X.forEach((x, slot) => {
+      const present = [0, 1, 2, 3].filter((slot) => ctx.seats[slot] && w.bodies.some((b) => b.kind === 'player' && b.slot === slot));
+      const duel = variant === 'tie' && present.length === 2;
+      SLOT_X.forEach((x0, slot) => {
         const seat = ctx.seats[slot];
-        if (!seat) return;
-        out.push({ tex: hudFace(seat.look.char), x, y: 10, w: 64, h: 40 });
+        if (!seat || !present.includes(slot)) return;
+        const x = duel ? DUEL_X[present.indexOf(slot)] : x0;
+        out.push({ tex: hudFace(seat.look.char), x, y: 12, w: 64, h: 32 });
         const hp = Math.max(0, Math.min(CT_HP, (result?.world ?? w).data.hp?.[slot] ?? 0));
         const g = Math.round((52 * hp) / CT_HP);
         out.push({ tex: `${ASSET_BASE}hud/barR.png`, x: x + 16, y: 47 - 8, w: 52, h: 6 });

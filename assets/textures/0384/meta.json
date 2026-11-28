@@ -6501,7 +6501,7 @@
    "width": 16,
    "height": 16,
    "bpp": 4,
-   "clut": 133,
+   "clut": 132,
    "clut_ref_raw": 65534,
    "clut_is_last_alias": true,
    "flags": 0,
@@ -7514,6 +7514,129 @@
    }
   ]
  },
+ "extra_swatches": {
+  "133": {
+   "png": "xtex133.png",
+   "texture": 151,
+   "clut": 133
+  }
+ },
+ "texture_anims": [
+  {
+   "tex": 60,
+   "frames": 8,
+   "speed": 48,
+   "phase": 0,
+   "png": [
+    "tex060_f0.png",
+    "tex060_f1.png",
+    "tex060_f2.png",
+    "tex060_f3.png",
+    "tex060_f4.png",
+    "tex060_f5.png",
+    "tex060_f6.png",
+    "tex060_f7.png"
+   ]
+  },
+  {
+   "tex": 61,
+   "frames": 8,
+   "speed": 64,
+   "phase": 0,
+   "png": [
+    "tex061_f0.png",
+    "tex061_f1.png",
+    "tex061_f2.png",
+    "tex061_f3.png",
+    "tex061_f4.png",
+    "tex061_f5.png",
+    "tex061_f6.png",
+    "tex061_f7.png"
+   ]
+  },
+  {
+   "tex": 110,
+   "frames": 3,
+   "speed": 6,
+   "phase": 0,
+   "png": [
+    "tex110_f0.png",
+    "tex110_f1.png",
+    "tex110_f2.png"
+   ]
+  },
+  {
+   "tex": 111,
+   "frames": 3,
+   "speed": 12,
+   "phase": 0,
+   "png": [
+    "tex111_f0.png",
+    "tex111_f1.png",
+    "tex111_f2.png"
+   ]
+  },
+  {
+   "tex": 112,
+   "frames": 8,
+   "speed": 256,
+   "phase": 0,
+   "png": [
+    "tex112_f0.png",
+    "tex112_f1.png",
+    "tex112_f2.png",
+    "tex112_f3.png",
+    "tex112_f4.png",
+    "tex112_f5.png",
+    "tex112_f6.png",
+    "tex112_f7.png"
+   ]
+  }
+ ],
+ "texture_scrolls": [
+  {
+   "tex": 11,
+   "speed": -256,
+   "phase": 0,
+   "height": 64
+  },
+  {
+   "tex": 27,
+   "speed": -1500,
+   "phase": 0,
+   "height": 64
+  },
+  {
+   "tex": 51,
+   "speed": -96,
+   "phase": 0,
+   "height": 32
+  },
+  {
+   "tex": 99,
+   "speed": 64,
+   "phase": 0,
+   "height": 32
+  },
+  {
+   "tex": 102,
+   "speed": 84,
+   "phase": 0,
+   "height": 64
+  },
+  {
+   "tex": 109,
+   "speed": -256,
+   "phase": 0,
+   "height": 64
+  },
+  {
+   "tex": 113,
+   "speed": -128,
+   "phase": 0,
+   "height": 32
+  }
+ ],
  "vram_placement": null,
  "notes": "No VRAM x/y in this format: textures are packed into VRAM by the engine at load time. Polygons reference a texture by block index; palette = textures[i].clut."
 }
