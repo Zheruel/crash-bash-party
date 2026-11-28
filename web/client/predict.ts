@@ -1,5 +1,6 @@
 import { DT, type Input, type InputState, type MiniGame, type World } from '../shared/types';
 import { cloneWorld, stepWorld } from '../shared/sim';
+import { botInput } from '../shared/bots';
 
 /**
  * Client-side prediction of the local player: keep the last authoritative world,
@@ -12,14 +13,23 @@ export class Predictor {
   seq = 0;
   openingPad?: InputState;
 
-  constructor(private game: MiniGame, public slot: number | null) {}
+  /** `bots` marks the seats the host drives with the game's bot, so the prediction runs them the same way. */
+  constructor(private game: MiniGame, public slot: number | null, private bots: boolean[] = []) {}
 
   private step(i: Input) {
     if (!this.pred) return;
     if (this.pred.tick === 0 && this.slot != null && this.openingPad) {
       this.game.primeCountdownPad?.(this.pred, this.slot, this.openingPad);
     }
-    const arr: (Input | null)[] = [null, null, null, null];
+    const arr: (InputState | null)[] = [null, null, null, null];
+    // Host bots react to the world each tick (Party.tick). Left idle here they would never reserve or take a tile, so the
+    // local rider could be predicted onto a tile the host gives a bot: a mark that appears and then vanishes.
+    for (let s = 0; s < arr.length; s++) {
+      if (s === this.slot || !this.bots[s]) continue;
+      let b = botInput(this.game, this.pred, s);
+      if (this.pred.params.mirror) b = { ...b, x: -b.x, y: -b.y, l: b.r, r: b.l }; // stepWorld flips it back
+      arr[s] = b;
+    }
     if (this.slot != null) arr[this.slot] = i;
     stepWorld(this.pred, this.game, arr, DT);
   }
