@@ -23,7 +23,7 @@ The score HUD normally counts one point per four logic ticks. The online cadence
 - Carry: a player is carried if alive, grounded (`y >= floor`), no hover boots (power-up 0x13), and `0xc4000 < r^2 < 0x640001` (r 896..2560):
   `r' = (sqrt64(r^2)+0x20)>>6`, `a' = atan2 + speed`, `x = r'*T[a'-0x400]>>12`, `z = r'*T[a']>>12`; facing also += speed.
   Same for crates (list `8005aa24`, polar `+0x26/+0x28`). Balloons are airborne: not carried.
-  Verified: 1173/1499 ticks exact, 96% within 2 units for an idle player (`ddCarry`).
+  Verified 2026-11-28 on a fresh PCSX trace (heap-read RAM every update, 1,499 consecutive updates): `ddCarry` predicts the idle human exactly on all 1,451 carried updates without outside force. The other 48 are four 12-update spin-hit knockbacks (52 away, -4.3/tick), which add to the carry. The earlier 1173/1499 figure included those pushes.
 
 ## Players
 - Char id (+0x2a) 1..8: 1 crash, 2 coco, 3 cortex, 4 brio, 5 tiny, 6 rilla, 7 dingodile, 8 koala (NOT the look.ts order: look.ts index -> id is `[1,2,5,7,3,4,8,6]`).

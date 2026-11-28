@@ -390,6 +390,33 @@ clip('taunt', [f/30 for f in (0,5,11,15,20,24,31,39)], {
     elbows[1]: [Z,(-41,0,2),(-108,-6,0),(-122,-5,0),(-105,-6,1),(-122,-5,0),(-64,0,1),Z],
     arms[0]: [Z,(2,0,5),(7,0,9),(8,0,9),(7,0,9),(8,0,9),(3,0,4),Z],
 })
+# Groups authored at Cortex's own frame counts instead of stretching a role clip onto them.
+def group_clip(group, frames, times, poses):
+    clip(f'group{group}_part0', [t/30 for t in times], poses)
+    g['animations'][-1]['extras'] = {'frames': frames}
+
+# Idle (scripts 1 and 0xe loop 32 frames): weight on one hip, hand parked there, the smug head rocking.
+smug = {chest:[(1,-3,1),(-1,2,-1),(1,4,-2),(0,-1,0),(1,-3,1)],
+    head:[(-6,-8,6),(-9,0,9),(-5,9,3),(-8,0,6),(-6,-8,6)],
+    hips:[(0,0,2),(0,0,1),(0,0,2),(0,0,3),(0,0,2)],
+    arms[1]:[(10,-20,38),(11,-20,40),(10,-20,38),(9,-20,37),(10,-20,38)],
+    elbows[1]:[(-82,0,0),(-84,0,0),(-82,0,0),(-80,0,0),(-82,0,0)],
+    arms[0]:[(-6,0,-6),(-8,0,-7),(-6,0,-6),(-5,0,-5),(-6,0,-6)],
+    elbows[0]:[(-18,0,0),(-24,0,0),(-18,0,0),(-14,0,0),(-18,0,0)],
+    'lift':[0,.006,0,.006,0]}
+for group in (1, 9):
+    group_clip(group, 32, [0,8,16,24,31], smug)
+# Run (script 5 loops 22 frames): the role clip's brisk stride at its own pace.
+group_clip(2, 22, [0,5.5,11,16.5,21], run)
+# Win (48 frames): tugs both lapels, then waves the camera off with the back of his hand.
+lapel = (-38,0,-14), (-112,24,0)
+group_clip(12, 48, [0,6,13,20,26,31,36,41,47], {
+    chest:[Z,(-4,0,0),(-9,0,0),(-6,4,0),(-5,-8,0),(-7,-10,0),(-5,-6,0),(-6,-8,0),(-6,-4,0)],
+    head:[Z,(-10,0,6),(-16,0,8),(-12,10,6),(-15,-6,9),(-18,-10,10),(-14,-4,8),(-16,-8,9),(-14,-2,8)],
+    arms[0]:[Z,lapel[0],(-30,0,-12),(-56,0,-24),(-48,0,-62),(-60,0,-30),(-50,0,-66),(-30,0,-20),(-8,0,-6)],
+    elbows[0]:[Z,lapel[1],(-120,24,0),(-70,0,0),(-24,0,0),(-62,0,0),(-20,0,0),(-40,0,0),(-18,0,0)],
+    arms[1]:[Z,(-38,0,14),(-30,0,12),(10,-20,38),(10,-20,38),(10,-20,38),(10,-20,38),(10,-20,38),(10,-20,38)],
+    elbows[1]:[Z,(-112,-24,0),(-120,-24,0),(-82,0,0),(-82,0,0),(-82,0,0),(-82,0,0),(-82,0,0),(-82,0,0)]})
 add_group_clips(g, blob, accessor)
 g['buffers']=[dict(uri='9001.bin',byteLength=len(blob))]
 OUT.mkdir(parents=True,exist_ok=True)

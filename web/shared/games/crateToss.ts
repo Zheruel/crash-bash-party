@@ -110,6 +110,16 @@ export const CT_VARIANTS = [
   { id: 'snow', name: 'SNOW BASH' },
   { id: 'drain', name: 'DRAIN BASH' },
 ];
+/**
+ * TIE-BREAKER (level 0x20, model 0699): the native two-player showdown. `FUN_800b3a9c` / `FUN_800b3dd8` give it Jungle
+ * Bash's crate call `FUN_800b710c(8,8,10,0xc,10,3,3,0,0)`, floor height 0, no power-ups (`FUN_800b7358` only drops
+ * them on levels 1-2) and slots 3-4 empty (`0x8005a666/7 = 9`). Not in the random draw; the party starts it for a
+ * final tie.
+ */
+export const CT_TIE = { id: 'tie', name: 'TIE-BREAKER' };
+/** Rules-screen positions of the two players on level 0x20 (USA RAM, two captures: game (-1546, -9) and (1543, 20)),
+ * stored like SPAWN as (x, -game z). */
+const TIE_SPAWN: [number, number][] = [[-1546, 9], [1543, -20]];
 
 /** Per level: crates to start with (FUN_800b710c arg 1), floor caps by player count 2/3/4, deck counts [wood, tnt, nitro] x4, nitro cap by player count. */
 interface Cfg { start: number; cap: [number, number, number]; deck: [number, number, number]; nitroCap: [number, number, number]; spawnWood: 3 | 4 }
@@ -118,6 +128,7 @@ const CFG: Record<string, Cfg> = {
   space: { start: 10, cap: [14, 12, 10], deck: [10, 4, 2], nitroCap: [2, 2, 2], spawnWood: 4 },
   snow: { start: 8, cap: [12, 10, 8], deck: [10, 3, 3], nitroCap: [3, 2, 2], spawnWood: 4 },
   drain: { start: 6, cap: [6, 6, 6], deck: [14, 2, 0], nitroCap: [1, 1, 1], spawnWood: 3 },
+  tie: { start: 8, cap: [12, 10, 8], deck: [10, 3, 3], nitroCap: [3, 2, 2], spawnWood: 4 },
 };
 const SPAWN: [number, number][] = [[-1600, 1600], [-1600, -1600], [1600, -1600], [1600, 1600]]; // P1 bottom-left (camera side), P2 top-left, P3 top-right, P4 bottom-right
 
@@ -547,6 +558,7 @@ export const crateToss: MiniGame = {
     space: 'Throw crates at rivals. Explosions open holes in the floor. Last standing or most health at the buzzer wins.',
     snow: 'Throw crates at rivals on slippery ice. Avoid waking the penguin. Last standing or most health at the buzzer wins.',
     drain: 'Throw crates at rivals. Break open special crates for weapons. Last standing or most health at the buzzer wins.',
+    tie: 'Sudden death for the tied leaders. Throw crates at your rival. Last standing or most health at the buzzer wins.',
   },
   controls: '{move} walk. {a} pick up or throw. {b} spin to kick crates. {c} jump empty-handed / {d} taunt.',
   variantControls: { drain: '{move} walk. {a} pick up or throw. {b} spin or fire held weapon. {c} jump empty-handed / {d} taunt.' },
@@ -561,7 +573,7 @@ export const crateToss: MiniGame = {
   },
 
   setup(w, slots) {
-    const variant = pickVariant(w, CT_VARIANTS);
+    const variant = w.data?.variant === CT_TIE.id ? CT_TIE.id : pickVariant(w, CT_VARIANTS);
     const cfg = CFG[variant];
     const z4 = () => [0, 0, 0, 0];
     const d: Data = {
@@ -599,13 +611,15 @@ export const crateToss: MiniGame = {
       g.face = -0xe3 * TAU / 4096;
       d.peng = { s: 1, e: 0, f: CT_OPENING_TICKS, t: 0, a: 0 };
     }
-    for (const s of slots) {
+    for (const [order, s] of slots.entries()) {
       d.char[s.slot] = DISC_CHARACTER[s.char ?? s.slot] ?? 1;
-      const [x, z] = SPAWN[s.slot];
+      const [x, z] = variant === CT_TIE.id ? TIE_SPAWN[order] ?? SPAWN[s.slot] : SPAWN[s.slot];
       const b = addBody(w, 'player', s.slot, x * U, z * U, CT_HULL[d.char[s.slot] - 1][0] * U * w.params.playerScale, 3);
       b.face = Math.atan2(-x, -z);
       d.f8[s.slot] = snap8(b.face);
     }
+    // A seat without a player (the tie-breaker seats only the tied players) ranks after everyone.
+    for (let slot = 0; slot < 4; slot++) if (!slots.some((s) => s.slot === slot)) d.hp[slot] = 0;
     // The network clock starts on GO. Run the arena spawner during the 99
     // locked updates and keep birth ticks so a joining client can draw the intro.
     const openingSpawns: Record<number, number> = {};
@@ -1903,8 +1917,9 @@ const newCrushBot = (): CrushBot => ({ state: 1, saved: 0, obj: 0, tgt: -1, t24:
 /** Party skill rows at 0x800c302c / 30a0 / 3114 / 3188 (Easy, Normal, Hard). */
 const CRUSH_SKILLS: Record<string, number[]> = {
   jungle: [1, 16, 32], space: [1, 16, 32], snow: [1, 16, 32], drain: [1, 16, 28],
+  tie: [8, 16, 24], // level 0x20 keeps the exe default row 0x8009d8d0 (PTR_DAT_8009d900 is not redirected)
 };
-const CRUSH_LEVEL: Record<string, number> = { jungle: 0, space: 1, snow: 2, drain: 3 }; // DAT_8005a648
+const CRUSH_LEVEL: Record<string, number> = { jungle: 0, space: 1, snow: 2, drain: 3, tie: 0x20 }; // DAT_8005a648
 const STANDOFF = [0x500, 0x400, 0x400, 0x600]; // 0x800c39f0, by slot
 const FRUIT_INTEREST = [100, 20, 15, 10, 8, 5, 4, 3, 3, 2, 2, 1, 1, 1, 0, 0, -1, -2, -4, -8, -10]; // 0x800c3ac4
 /** Station IDs 7..15 at 0x800c3a58, in game coordinates. */

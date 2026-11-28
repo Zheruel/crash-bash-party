@@ -115,6 +115,7 @@ The sim uses round-tick parity for the square and snapshot-derived random draws 
 ## Animation / camera
 - Player states 0x39 idle, 0x3a hop, 0x3b stun, 0x3c win, 0x3d lose, 0x3e draw, 0x3f tazing. Pickup anim ids 0x200d (item 1), 0x201b (2), 0x2002 (3), 0x2040 (4), 0x200c (speed), 0x2042 (shield).
 - Camera: per level fixed cameras (`FUN_800c3148`) already fitted in the view LEVELS table.
+- Result camera: the verdict code (overlay 0725 around 800b44c4 / 800b4744) sets camera mode 1 (`DAT_800ad12c = 1`), so `FUN_80096f98` eases toward the box fit of the tracked players. The real game cuts to the winner close-up at time-up. The view runs `FitCam` from the result start on the winner plus players not yet in the lose spin (all four on a draw), with the results-size boxes.
 
 ## Individual versus results, levels 10–13
 
@@ -157,6 +158,8 @@ In an L10 replay a ready cash crate was placed on the player’s current tile wi
 The result simulation reuses the port's monster route and padlock occupancy rules. It estimates arrow yaw and settled item bounce phase from crate age. Projectile contact clears held items and transfers steal tiles. The result copy keeps the existing exit-hop behavior. The shared result-music duck is applied when the winner enters the pose or the draw begins (see docs/audio.md).
 
 ## Verified in the emulator
+
+- Capture note (EmulatorJS, HLE BIOS): entering level 10 from the battle menu (cheat `8005A648 000A`) or from `re/dumps/L10.state` leaves the shell paused (`0x8005a624` bits 0x01 and 0x40 set) on the RULES card, so the pad is ignored while the frame loop keeps running. Clearing those bits once (16-bit write `8005A624 0000`, then disable) lets the match run natively. Other stages are unaffected.
 - Hop period 18 frames with a held pad; land at counter 17; stun 4341 -> 4392 (51 frames); mine timer 120 then explode; boss (lvl 12) starts at frame 0, patrol from 18, first action at 186 (ours: 22 + 100..160); mines about 4 per action.
 - USA disc trace in EmulatorJS/PCSX ReARMed. Read the BCD clock at `0x80099178`, game flags at `0x8005a644`, and the active object list at `0x8005aa04` (link +0x10 and type index +0x6c into the table at `0x8005aa6c`). The controlled trials gave the shooter an item and set both the banked and displayed scores (player +0x50 and +0x52) so score counting would leave the native timeout dispatch on its usual tick. The controlled Painter trial sought the clock forward. Normal clock runs were also sampled.
 

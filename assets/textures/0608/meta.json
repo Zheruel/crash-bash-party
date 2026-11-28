@@ -2659,6 +2659,22 @@
    }
   ]
  },
+ "extra_swatches": null,
+ "texture_anims": null,
+ "texture_scrolls": [
+  {
+   "tex": 0,
+   "speed": 256,
+   "phase": 0,
+   "height": 64
+  },
+  {
+   "tex": 10,
+   "speed": -196,
+   "phase": 0,
+   "height": 32
+  }
+ ],
  "vram_placement": null,
  "notes": "No VRAM x/y in this format: textures are packed into VRAM by the engine at load time. Polygons reference a texture by block index; palette = textures[i].clut."
 }

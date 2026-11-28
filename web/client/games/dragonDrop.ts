@@ -28,7 +28,12 @@ const BACKDROP = ['extra_3b94'];
 const JEWEL_COLORS = [0x4fe35a, 0xb060ff, 0xffe14a, 0x4fb8ff];
 const PIECES = ['rdStand', 'rdFace', 'rdArrow', 'rdSpireB'];
 /** Coplanar floor layers, drawn bottom to top (the game relies on draw order; we use polygon offset). */
-const LAYERS = ['extra_132c', 'extra_4c04', 'extra_4948', 'extra_4ac8', 'extra_4d90', 'extra_4f50', 'extra_5148'];
+const LAYERS = ['extra_132c', 'extra_4c04', 'extra_4948', 'extra_4ac8'];
+/**
+ * The zone labels x1 (0x5013 extra_569c), x2 (extra_4d90), x3 (extra_4f50), x5 (extra_5148): the ordering table puts them
+ * over the floor and under everything standing on it. Drawn right after the floor without depth (and without writing it).
+ */
+const LABELS = ['extra_569c', 'extra_4d90', 'extra_4f50', 'extra_5148'];
 /** Archery-range targets ringed outside the wall (x, z): they face the pit. */
 const RIDERS = CHARACTERS.map((c) => 'rdRider_' + c.id);
 
@@ -174,10 +179,20 @@ export function createDragonDropView(): ClientMiniGame {
       R.add(lvl);
       lvl.traverse((o) => {
         const m = o as THREE.Mesh;
-        const k = LAYERS.indexOf(m.name.replace(/_\d+$/, '')) >= 0 ? LAYERS.indexOf(m.name.replace(/_\d+$/, '')) : LAYERS.indexOf(m.parent?.name ?? '');
+        // sub-mesh names are '<part>_<n>'; a bare 'extra_4948' must not lose its own hex suffix
+        const base = m.name.replace(/^(extra_[0-9a-f]+)_\d+$/, '$1');
+        const k = LAYERS.indexOf(base) >= 0 ? LAYERS.indexOf(base) : LAYERS.indexOf(m.parent?.name ?? '');
         if (!m.isMesh || k < 0) return;
         const mat = m.material as THREE.Material;
         mat.polygonOffset = true; mat.polygonOffsetFactor = -k * 2; mat.polygonOffsetUnits = -k * 2;
+        m.renderOrder = -2;
+      });
+      lvl.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh || !LABELS.some((l) => m.name.startsWith(l) || m.parent?.name === l)) return;
+        const own = (q: THREE.Material) => { const c = q.clone(); c.defines = { ...(q as THREE.MeshBasicMaterial).defines }; c.onBeforeCompile = q.onBeforeCompile; c.customProgramCacheKey = q.customProgramCacheKey; c.depthTest = false; c.depthWrite = false; return c; };
+        m.material = Array.isArray(m.material) ? m.material.map(own) : own(m.material);
+        m.renderOrder = -1;
       });
     } else {
       const arena = catalogInstance(ref);

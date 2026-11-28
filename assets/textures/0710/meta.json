@@ -2565,6 +2565,22 @@
    }
   ]
  },
+ "extra_swatches": null,
+ "texture_anims": [
+  {
+   "tex": 40,
+   "frames": 4,
+   "speed": 48,
+   "phase": 0,
+   "png": [
+    "tex040_f0.png",
+    "tex040_f1.png",
+    "tex040_f2.png",
+    "tex040_f3.png"
+   ]
+  }
+ ],
+ "texture_scrolls": null,
  "vram_placement": null,
  "notes": "No VRAM x/y in this format: textures are packed into VRAM by the engine at load time. Polygons reference a texture by block index; palette = textures[i].clut."
 }

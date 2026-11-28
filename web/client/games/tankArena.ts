@@ -101,7 +101,7 @@ function plankTexture(base: string, dark: string): THREE.CanvasTexture {
   }, [1, 1]);
 }
 
-/** Swamp Fox: no stage model was extracted, so build it from the original frames: black water pit, wooden fence, forest wall. */
+/** Swamp Fox fallback only (the level normally builds model 0695 from placements L5): black water pit, wooden fence, forest wall. */
 function buildSwamp(R: THREE.Group, hx: number, hz: number) {
   const pit = new THREE.Mesh(new THREE.PlaneGeometry(hx * 2 + 9, hz * 2 + 9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x010403 }));
   pit.position.y = -0.04;
@@ -285,6 +285,51 @@ function makeTank(hex: number, boat: boolean): THREE.Group {
   return g;
 }
 
+/**
+ * Swamp Fox's level frame calls FUN_80029100(&DAT_80053784) every update: pack 0774's frame animations (t08 0773
+ * `texture_anims`, decoded by tools/t08.py). Each texture steps `speed`/256 frames per update from phase 0 and LoadImage
+ * replaces its VRAM, so every boat, wake (tex 10, part 6) and spray part shows the same frame.
+ */
+// FUN_80029100 frame animations of the tank packs (t08 extra sections, assets/textures/<dir>/meta.json): the L5 overlay
+// animates pack 0774 (&DAT_80053784), L6-8 animate pack 0784 (&DAT_800536a4, when DAT_800536a0 is set).
+interface PackTexAnim { dir: string; tex: number; frames: number; speed: number }
+const PACK_TEX_ANIMS: PackTexAnim[] = [
+  { dir: '0773', tex: 10, frames: 8, speed: 128 }, { dir: '0773', tex: 11, frames: 8, speed: 128 }, { dir: '0773', tex: 12, frames: 8, speed: 64 },
+  // 0784: mine fuse lights (parts 1-4) and the mine-ammo pickup (part 18)
+  { dir: '0783', tex: 11, frames: 2, speed: 152 }, { dir: '0783', tex: 12, frames: 2, speed: 96 }, { dir: '0783', tex: 13, frames: 2, speed: 64 },
+  { dir: '0783', tex: 35, frames: 2, speed: 128 }, { dir: '0783', tex: 36, frames: 12, speed: 64 },
+];
+const packTexFrames = new Map<number, THREE.Texture[]>();
+function packTexAnimFrames(i: number) {
+  let fr = packTexFrames.get(i);
+  if (fr) return fr;
+  const a = PACK_TEX_ANIMS[i], loader = new THREE.TextureLoader();
+  fr = Array.from({ length: a.frames }, (_, f) => {
+    const t = loader.load(`${ASSET_BASE}textures/${a.dir}/tex${String(a.tex).padStart(3, '0')}_f${f}.png`);
+    t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.generateMipmaps = false;
+    t.magFilter = t.minFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    return t;
+  });
+  packTexFrames.set(i, fr);
+  return fr;
+}
+/** Materials of a pack 0774 / 0784 instance that FUN_80029100 animates, keyed by PACK_TEX_ANIMS index. */
+function packAnimMaterials(root: THREE.Object3D, into: Map<THREE.MeshBasicMaterial, number>, dir: '0773' | '0783') {
+  root.traverse(node => {
+    const mats = (node as THREE.Mesh).material;
+    for (const m of (Array.isArray(mats) ? mats : mats ? [mats] : []) as THREE.MeshBasicMaterial[]) {
+      const i = PACK_TEX_ANIMS.findIndex(a => a.dir === dir && m.name === `tex${a.tex}`);
+      if (i >= 0 && m.map) into.set(m, i);
+    }
+  });
+}
+
+/** A pack 0786 HUD sprite (t08 0785), drawn 1:1 with its top row at native line 40. */
+const HUD_TEX_W: Record<number, number> = { 40: 32, 41: 16, 42: 32, 43: 16, 44: 32, 45: 32, 46: 32, 47: 32, 48: 16 };
+function hudTex(tex: number, x: number): HudSprite {
+  return { tex: `${ASSET_BASE}textures/0785/tex${String(tex).padStart(3, '0')}.png`, x, y: 40, w: HUD_TEX_W[tex], h: 16 };
+}
+
 /** The L5 shield (object 0x1321, FUN_800c6f88 / FUN_800c0200) draws pack 0774 part 14 at the origin of each pulse. */
 function boatShield() {
   const root = fxPartTemplate(774, 14, TA_K)?.clone();
@@ -322,6 +367,7 @@ export function createTankArenaView(): ClientMiniGame {
   const shields = new Map<number, NonNullable<ReturnType<typeof boatShield>>>();
   /** Object 0x1320 (FUN_800c7074 / FUN_800c6fb8): pack 0774 part 6 on the water under each boat. */
   const wakes = new Map<number, THREE.Object3D>();
+  const packAnimMats = new Map<THREE.MeshBasicMaterial, number>();
   /** Per-seat looping channels (FUN_800c8090 / FUN_800c8008) and the Swamp Fox ambience (0x50f, FUN_800b5a40). */
   const loops = new Map<string, { id: number; stop: () => void }>();
   function startTankSound(id: number) {
@@ -381,6 +427,7 @@ export function createTankArenaView(): ClientMiniGame {
     else treads = catalogInstance(cat.taTreads);
     if (treads) vis.add(treads.root);
     else vis.add(makeTank(L.tank, variant === 'swamp'));
+    if (treads && variant === 'swamp') packAnimMaterials(treads.root, packAnimMats, '0773');
     const holder = new THREE.Group();
     holder.add(vis);
     // Pack 0774 combines the boat and its gun. Pack 0784 has a separate turret node.
@@ -390,6 +437,7 @@ export function createTankArenaView(): ClientMiniGame {
     if (gun && gun !== treads) holder.add(gun.root);
     const rotor = variant === 'swamp' && cat.taHover ? catalogInstance({ ...cat.taHover, parts: ['part4', 'part5'] }) : null;
     if (rotor) {
+      packAnimMaterials(rotor.root, packAnimMats, '0773');
       rotor.root.position.y = 256 * U;
       vis.add(rotor.root);
     }
@@ -423,6 +471,7 @@ export function createTankArenaView(): ClientMiniGame {
     const inst = ref && catalogInstance({ ...ref, parts: ['part1', 'part2', 'part3', 'part4'] });
     if (!inst) return makeMine(kit.hex(slot));
     inst.root.userData.inst = inst;
+    packAnimMaterials(inst.root, packAnimMats, '0783');
     return inst.root;
   }
   function aim(ctx: { camera: THREE.PerspectiveCamera }, w?: RenderWorld) {
@@ -464,7 +513,7 @@ export function createTankArenaView(): ClientMiniGame {
       kit.realFx(TA_K);
       for (const n of [23, 24]) sfx.preloadFile('sfx/0154/' + n + '.mp3');
       for (const file of new Set(Object.values(TANK_SFX[variant] ?? {}))) sfx.preloadFile(file);
-      tanks.clear(); shells.clear(); objs.clear(); wakes.clear(); lastHp.fill(TA_HP);
+      tanks.clear(); shells.clear(); objs.clear(); wakes.clear(); packAnimMats.clear(); lastHp.fill(TA_HP);
       build(world);
       statues = variant === 'jungle' ? new JungleStatueView(kit.root, {
         sound: id => {
@@ -487,6 +536,10 @@ export function createTankArenaView(): ClientMiniGame {
     render(ctx, w, dt) {
       let nativeResult = w.data.result;
       kit.checkOver(w, !nativeResult, 120 * 1000 / 30);
+      if (packAnimMats.size) { // FUN_80029100: frame = (phase >> 8) with phase += speed per level update
+        const n = w.data.f + (kit.over.done ? kit.over.frame : 0);
+        for (const [m, i] of packAnimMats) m.map = packTexAnimFrames(i)[((n * PACK_TEX_ANIMS[i].speed) >> 8) % PACK_TEX_ANIMS[i].frames];
+      }
       const betweenSnaps = Math.max(0, Math.floor(w.time * 30 + 1e-6) - w.tick);
       if (nativeResult && (kit.over.done || betweenSnaps > 0)) {
         const elapsed = kit.over.done
@@ -582,6 +635,7 @@ export function createTankArenaView(): ClientMiniGame {
               const ref = getCatalog().props.taHover;
               wake = (ref && catalogInstance({ ...ref, parts: ['part6'] })?.root) || new THREE.Group();
               wakes.set(b.slot, wake);
+              packAnimMaterials(wake, packAnimMats, '0773');
               kit.root.add(wake);
             }
             // It copies the boat's position and heading and is deleted once the health mirror reaches zero.
@@ -640,6 +694,7 @@ export function createTankArenaView(): ClientMiniGame {
             o = b.kind === 'mine' ? mineModel(b.slot) : b.kind === 'bomb' ? makeBomb() : b.kind === 'flame' ? makeFlame() : b.kind === 'dropper' ? dropper() : new TankSupplyPickup(Math.round(b.cd), variant === 'metal', () => makePickup(Math.round(b.cd)));
             kit.root.add(o);
             objs.set(b.id, o);
+            if (o instanceof TankSupplyPickup && variant !== 'swamp') packAnimMaterials(o, packAnimMats, '0783');
             if (b.kind === 'bomb') o.userData.sh = kit.fx.shadow(0.4, 0.45);
           }
           if (b.kind === 'bomb') {
@@ -775,8 +830,14 @@ export function createTankArenaView(): ClientMiniGame {
         const t = w.data.tk?.[slot];
         if (!f || !t) continue;
         out.push(f, ...barRow(slot, t.hp / TA_HP, FRUIT_ICON));
-        const m = Math.max(0, Math.min(3, t.mines ?? 0));
-        if (m > 0) out.push({ tex: `${ASSET_BASE}hud/mines${m}.png`, x: SLOT_X[slot] + 8, y: 41, w: m === 3 ? 32 : 11 * m, h: 16 });
+        // FUN_8007d2f4 (main exe): two billboard nodes per seat show pack 0786 sprites (render word 0x3000 | texture).
+        // Mines left: 1 -> tex 43, 2 -> tex 42, 0 -> hidden, otherwise tex 40. Weapon 2 (double): 1 -> 48, 2 -> 47,
+        // 0 -> hidden, otherwise 46. Weapon 3 (bomb): 1 -> 41, 2 -> 45, otherwise 44. Placed 1:1 as matched on native frames.
+        const mines = t.mines ?? 0;
+        if (mines !== 0) out.push(hudTex(mines === 1 ? 43 : mines === 2 ? 42 : 40, SLOT_X[slot] + 8));
+        const ammo = t.ammo ?? 0;
+        if (t.wpn === 2 && ammo !== 0) out.push(hudTex(ammo === 1 ? 48 : ammo === 2 ? 47 : 46, SLOT_X[slot] + 36));
+        else if (t.wpn === 3) out.push(hudTex(ammo === 1 ? 41 : ammo === 2 ? 45 : 44, SLOT_X[slot] + 36));
       }
       out.push(...arenaClockSprites('tankArena', w));
       return out;
@@ -801,6 +862,7 @@ export function createTankArenaView(): ClientMiniGame {
       shields.clear();
       for (const wake of wakes.values()) kit.root.remove(wake);
       wakes.clear();
+      packAnimMats.clear();
       for (const o of objs.values()) { kit.root.remove(o); if (o.userData.sh) kit.fx.removeShadow(o.userData.sh); }
       objs.clear();
       tanks.clear();

@@ -2,7 +2,7 @@
 // it only needs "connections" that can send strings. It runs inside a Web Worker in the
 // host's browser (PeerJS mode) or inside the Node ws server (LAN mode).
 import { getGame, GAMES } from './registry';
-import { CT_OPENING_TICKS } from './games/crateToss';
+import { CT_OPENING_TICKS, CT_TIE } from './games/crateToss';
 import { BALLISTIX_OPENING_TICKS } from './games/ballDefence';
 import { POLAR_WIN_TALLY_TICKS } from './games/pushOff';
 import { dragonResultFrames } from './games/dragonDrop';
@@ -114,6 +114,11 @@ export class Party {
   /** Stages already played this party: the draw leaves them out until every stage has had a turn. */
   private played: StageOption[] = [];
   private next: { game: MiniGame; mod: Modifier | null; showdown: boolean; variant: { id: string; name: string } | null } | null = null;
+  /**
+   * Seats still level after the last Party round on points and mini-game wins. They play the TIE-BREAKER (level
+   * 0x20, Crate Crush family) until one of them wins it; the native game picks the same level for its own showdown.
+   */
+  private tieBreak: number[] | null = null;
   private lastWheel: WheelMsg | null = null;
   private lastRound: RoundMsg | null = null;
   private lastResults: ResultsMsg | null = null;
@@ -129,7 +134,9 @@ export class Party {
     this.pool = opts.games ?? GAMES;
     this.stages = this.pool.flatMap<StageOption>((game) => {
       const variants = game.variants ?? [];
-      const forced = variants.find((v) => v.id === opts.variants?.[game.id]);
+      // The TIE-BREAKER is not a stage of the draw; a dev link may still force it (seats 1-2 play).
+      const forced = variants.find((v) => v.id === opts.variants?.[game.id])
+        ?? (game.id === 'crateToss' && opts.variants?.[game.id] === CT_TIE.id ? CT_TIE : undefined);
       return variants.length
         ? (forced ? [forced] : variants).map((v) => ({ id: `${game.id}:${v.id}`, gameId: game.id, variantId: v.id, name: v.name }))
         : [{ id: game.id, gameId: game.id, variantId: null, name: game.name }];
@@ -491,6 +498,7 @@ export class Party {
   }
 
   private startParty(now: number) {
+    this.tieBreak = null;
     this.scores = [0, 0, 0, 0];
     this.stats = [newStats(), newStats(), newStats(), newStats()];
     this.round = 0;
@@ -506,6 +514,12 @@ export class Party {
   /** Pick a round for Party, or reuse the opening stage throughout a cups battle. */
   private queueNext(now: number) {
     this.round++;
+    if (this.tieBreak) {
+      const game = this.pool.find((g) => g.id === 'crateToss') ?? getGame('crateToss')!;
+      this.next = { game, mod: null, showdown: false, variant: { ...CT_TIE } };
+      this.startRound(now);
+      return;
+    }
     const cupsToWin = this.cupTarget;
     if (cupsToWin !== undefined && this.round > 1) {
       this.startRound(now);
@@ -580,7 +594,10 @@ export class Party {
       return { name: m && !dev?.bots ? m.name : CHARACTERS[looks[i].char].name, bot: !m || !!dev?.bots, look: looks[i] };
     });
     this.game = game;
-    this.world = createWorld(game, this.frozen.map((f, slot) => ({ slot, name: f.name, bot: f.bot, char: f.look.char, level: this.botLevel })), mod ? [mod] : [], (Math.random() * 2 ** 32) >>> 0, variant?.id);
+    const duel = variant?.id === CT_TIE.id ? this.tieBreak ?? [0, 1] : null;
+    const players = this.frozen.map((f, slot) => ({ slot, name: f.name, bot: f.bot, char: f.look.char, level: this.botLevel }))
+      .filter((p) => !duel || duel.includes(p.slot));
+    this.world = createWorld(game, players, mod ? [mod] : [], (Math.random() * 2 ** 32) >>> 0, variant?.id);
     this.lastEv = 0;
     for (const m of this.members.values()) { m.queue = []; m.cur = IDLE; m.lastRecv = 0; m.applied = 0; m.idleTicks = 0; }
     this.lastRound = {
@@ -647,10 +664,14 @@ export class Party {
     const winner = order[0];
     const cupsToWin = this.cupTarget;
     const showdown = this.next?.showdown ?? false;
+    const tieRound = this.next?.variant?.id === CT_TIE.id;
     const prev = [...this.scores];
     const gained = [0, 0, 0, 0], bonus = [0, 0, 0, 0];
     const draw = game.isDraw?.(world, order) ?? false;
-    if (!draw) {
+    if (!draw && tieRound) {
+      // The TIE-BREAKER decides the champion. It awards no points.
+      this.stats[winner].wins++;
+    } else if (!draw) {
       if (cupsToWin !== undefined) {
         gained[winner] = 1;
         this.scores[winner]++;
@@ -664,15 +685,26 @@ export class Party {
       this.stats[winner].wins++;
       this.wins[winner]++;
     }
-    const final = cupsToWin === undefined ? this.round >= this.totalRounds : this.scores[winner] >= cupsToWin;
+    let final = cupsToWin === undefined ? this.round >= this.totalRounds : this.scores[winner] >= cupsToWin;
     const best = Math.max(...this.scores);
-    // ties broken by mini-game wins
+    // ties broken by mini-game wins, then by the TIE-BREAKER
     const tied = this.scores.map((v, i) => (v === best ? i : -1)).filter((i) => i >= 0);
     const bw = Math.max(...tied.map((i) => this.wins[i]));
+    let winners = final ? tied.filter((i) => this.wins[i] === bw) : [];
+    if (tieRound) {
+      final = !draw;
+      winners = draw ? [] : [winner];
+      if (!draw) this.tieBreak = null;
+    } else if (final && cupsToWin === undefined && winners.length === 2) {
+      // The native TIE-BREAKER is a duel (slots 3-4 emptied); three or four level leaders still share the win.
+      this.tieBreak = winners;
+      final = false;
+      winners = [];
+    }
     this.lastResults = {
       t: 'results', round: this.round, total: this.totalRounds, cupsToWin, showdown, draw, placements: order, gained, bonus, prev, scores: [...this.scores],
       stars: [...this.wins], final,
-      winners: final ? tied.filter((i) => this.wins[i] === bw) : [],
+      winners, ...(this.tieBreak ? { tieBreak: [...this.tieBreak] } : {}),
       awards: final && cupsToWin === undefined ? this.awards() : [],
     };
     this.broadcast(this.lastResults);

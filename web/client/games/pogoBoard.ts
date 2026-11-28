@@ -80,10 +80,15 @@ export class PogoBoard {
     }
   }
 
-  update(d: World['data'], tick: number) {
+  /**
+   * `pred` is the local player's predicted world. The rider is drawn from it, so tiles that are or were that player's come
+   * from it too; otherwise their own paint shows up a few ticks late, under the next hop.
+   */
+  update(d: World['data'], tick: number, pred?: { d: World['data']; tick: number; slot: number }) {
     let dirty = false;
     for (let i = 0; i < 64; i++) {
-      const cell = pogoBoardCell(this.level, d, i, tick);
+      const own = pred && (pred.d.tiles[i] === pred.slot || d.tiles[i] === pred.slot);
+      const cell = own ? pogoBoardCell(this.level, pred.d, i, pred.tick) : pogoBoardCell(this.level, d, i, tick);
       if (cell === this.cells[i]) continue;
       const x = cell % 16 * 64, y = (cell >> 4) * 64;
       const edge = cell >= 75 && cell <= 78 ? 31 : 63;

@@ -111,7 +111,7 @@ interface Tk {
   elim: number; hpAt: number; ai: Ai; body: number; bot: number;
 
 }
-interface Sh { id: number; o: number; x: number; z: number; y: number; vx: number; vz: number; vy: number; life: number; flag: number; w: number; spin: number; yaw?: number; born?: number }
+interface Sh { id: number; o: number; x: number; z: number; y: number; vx: number; vz: number; vy: number; life: number; flag: number; w: number; spin: number; yaw?: number; born?: number; life0?: number; rb?: number }
 interface Mn { rack?: number; id: number; o: number; x: number; z: number; n: number; born?: number; drift?: { angle: number; age: number; y: number; armed: boolean } }
 interface Fl { id: number; o: number; x: number; z: number; dx: number; dz: number }
 interface Bm { id: number; o: number; x: number; z: number; y: number; vx: number; vz: number; vy: number }
@@ -345,7 +345,7 @@ function spawnShell(w: World, d: Data, p: number, t: Tk, wpn: number, offset: nu
   d.shells.push({
     id, o: p, x: sx, z: sz, y: SHELL_HEIGHT[wpn] + t.hy,
     vx: boatShot ? Math.trunc(vx * 3 / 2) : vx, vz: boatShot ? Math.trunc(vz * 3 / 2) : vz,
-    vy: wpn === 10 ? -30 : 0, life: boatShot ? Math.trunc(life * 2 / 3) : life, flag: 1, w: wpn, spin: 0, yaw: t.yaw, born: d.f,
+    vy: wpn === 10 ? -30 : 0, life: boatShot ? Math.trunc(life * 2 / 3) : life, life0: boatShot ? Math.trunc(life * 2 / 3) : life, flag: 1, w: wpn, spin: 0, yaw: t.yaw, born: d.f,
   });
   const L = L_(d);
   if (double) emit(w, 'sfx', px(L, t.x), pz(L, t.z), p, 0x522, id);
@@ -506,6 +506,9 @@ function shellStep(w: World, d: Data, s: Sh): number {
     if (reflectX) { s.x = fromX; s.vx = -s.vx; } else { s.z = fromZ; s.vz = -s.vz; }
     ricochet = true;
   }
+  // Port modifier Super Bounce (params.bounces above the default 2): each of that many extra wall bounces refills the
+  // shell's range, so it keeps going after the wall. Disc rules (default params) never take this branch.
+  if (ricochet && (s.rb ?? 0) < w.params.bounces - 2) { s.life = s.life0 ?? s.life; s.rb = (s.rb ?? 0) + 1; }
   if (s.yaw !== undefined) {
     if (s.vx !== initialVx) s.yaw = (-s.yaw) & 0xfff;
     if (s.vz !== initialVz) s.yaw = (0x800 - s.yaw) & 0xfff;

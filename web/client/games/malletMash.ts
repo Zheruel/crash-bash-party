@@ -251,19 +251,19 @@ export function createMalletMashView(): ClientMiniGame {
       for (const id of charge.keys()) if (!seen.has(id)) charge.delete(id);
 
       d.mu.forEach((m, i) => { const v = mush[i]; if (v) mushPose(v, m); });
-      // crates: scale 0 -> 1 in 17 frames while rising (state 10), fixed yaw
+      // crates: node scale 0 -> 0x1000 in 17 frames while rising (state 10), fixed yaw (L29 RAM: 0x1000 at rest)
       for (let i = 0; i < d.cr.length; i++) {
         const c = d.cr[i];
         let o = crates[i];
         if (!c || !(c.st === 10 || c.st === 0xc)) { if (o) o.visible = false; continue; }
         if (!o) {
-          o = prop('mmCrate', 1.5) ?? new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), new THREE.MeshStandardMaterial({ color: 0x8a3fd6 }));
+          o = prop('mmCrate') ?? new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), new THREE.MeshStandardMaterial({ color: 0x8a3fd6 }));
           kit.root.add(o); crates[i] = o;
         }
         o.visible = true;
         o.position.set(mmX(c.x), 0, mmZ(c.z));
         o.rotation.y = -(c.yaw * Math.PI * 2) / 4096;
-        o.scale.setScalar(Math.max(0.001, (c.st === 10 ? c.s : 0x1000) / 0x1000) * 1.5);
+        o.scale.setScalar(Math.max(0.001, (c.st === 10 ? c.s : 0x1000) / 0x1000));
       }
       // shock rings (object 0x1a03, FUN_800b6380): x/z scale s += (target - (s - 0x800)) >> 1 per tick until it passes the target, yaw += 0x71
       for (let i = waves.length - 1; i >= 0; i--) {

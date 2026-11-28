@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { tickStageTextures } from './games/stageTexAnim';
 import type { GameEvent } from '../shared/types';
 import { nativeRaster } from './crash';
 import { HttpAssetSource } from './assets';
@@ -202,6 +203,7 @@ export class Stage {
           this.lastClock = seconds;
         }
         try { this.game.render(this.ctx, w, dt); } catch (e) { console.error('mini-game render failed', e); }
+        tickStageTextures(dt);
       }
     } else if (this.mode) {
       this.mode.update(dt, t, this);

@@ -136,7 +136,7 @@ const drawFamilies: [string, Finish][] = [
   ['dashRace', (w, laps) => { w.data.lap = [...laps]; }],
 ];
 
-async function playFinishes(game: MiniGame, finish: Finish, scores: number[][], resumeRound?: number, resultWindow?: number) {
+async function playFinishes(game: MiniGame, finish: Finish, scores: number[][], resumeRound?: number, resultWindow?: number, tieGame?: MiniGame) {
   let round = 0;
   const fixture: MiniGame = {
     ...game,
@@ -151,9 +151,12 @@ async function playFinishes(game: MiniGame, finish: Finish, scores: number[][], 
   };
   const timing = { ...FAST_TIMING, playCap: 2 * DT };
   if (resultWindow !== undefined) timing.results = NORMAL_TIMING.results;
+  const tieRounds = tieGame ? 1 : 0;
   const host = new InlineHostCore('SCORE', {
-    auto: false, rounds: scores.length, games: [fixture], timing,
+    auto: false, rounds: scores.length - tieRounds, games: [fixture], timing,
   });
+  // The TIE-BREAKER is not a stage of the draw; the party finds it in its pool.
+  if (tieGame) (host.party as unknown as { pool: MiniGame[] }).pool.push(tieGame);
   const sentFastTicks = new Set<number>();
   const open = host.open.bind(host);
   host.open = (id, send) => open(id, (raw, unreliable) => {
@@ -177,7 +180,7 @@ async function playFinishes(game: MiniGame, finish: Finish, scores: number[][], 
     const snap = client.snaps[0];
     ok(`${game.id} round ${result.round}: only terminal snapshot survived loss and preceded results`,
       sentFastTicks.has(result.round) && client.snaps.length === 1 && snap?.tick === 2 && snap.w.tick === 2
-      && isDeepStrictEqual(game.placements(snap.w), result.placements));
+      && isDeepStrictEqual((client.round?.gameId === tieGame?.id && tieGame ? tieGame : game).placements(snap.w), result.placements));
     results.push(result);
   };
   try {
@@ -411,11 +414,17 @@ ok('party final: trophies break a tie for most coins', trophyBreak.final && trop
   && isDeepStrictEqual(trophyBreak.gained, [6, 8, 4, 2]) && isDeepStrictEqual(trophyBreak.bonus, [0, 0, 0, 1])
   && isDeepStrictEqual(trophyBreak.scores, [14, 14, 8, 6]) && isDeepStrictEqual(trophyBreak.stars, [2, 1, 0, 0])
   && isDeepStrictEqual(trophyBreak.winners, [0]));
-const [, intermission, sharedWin] = await playFinishes(pogo, setScore, [firstWins, [9, 9, 3, 2], [8, 3, 9, 2]], 2);
+// Leaders still level on coins and trophies play the TIE-BREAKER (Crate Crush level 0x20); its winner is champion.
+const crush = getGame('crateToss')!;
+const tieFixture: MiniGame = { ...crush, step(w, inputs, dt) { crush.step(w, inputs, dt); if (w.tick === 1) w.data.hp[0] = 5; } };
+const [, intermission, tiedFinal, tieBreak] = await playFinishes(pogo, setScore, [firstWins, [9, 9, 3, 2], [8, 3, 9, 2], [0, 0, 0, 0]], 2, undefined, tieFixture);
 ok('results reconnect: replay covered a drawn round', intermission.draw === true && !intermission.final);
-ok('party final: leaders tied on coins and trophies share the win', sharedWin.final && sharedWin.draw === false
-  && isDeepStrictEqual(sharedWin.scores, [10, 7, 10, 4]) && isDeepStrictEqual(sharedWin.stars, [1, 0, 1, 0])
-  && isDeepStrictEqual(sharedWin.winners, [0, 2]));
+ok('party final: leaders tied on coins and trophies go to the TIE-BREAKER', !tiedFinal.final && tiedFinal.draw === false
+  && isDeepStrictEqual(tiedFinal.scores, [10, 7, 10, 4]) && isDeepStrictEqual(tiedFinal.stars, [1, 0, 1, 0])
+  && isDeepStrictEqual(tiedFinal.tieBreak, [0, 2]) && isDeepStrictEqual(tiedFinal.winners, []));
+ok('TIE-BREAKER: only the tied seats play, the winner takes the party and no points change', tieBreak.final
+  && isDeepStrictEqual(tieBreak.winners, [2]) && isDeepStrictEqual(tieBreak.scores, [10, 7, 10, 4])
+  && isDeepStrictEqual(tieBreak.placements.slice(0, 2), [2, 0]) && tieBreak.tieBreak === undefined);
 
 // ---------- 1d. first-to-cups battles through the real party and loopback ----------
 ok('USA cup settings accept 2–7 and default to 3', DEFAULT_CUPS_TO_WIN === 3

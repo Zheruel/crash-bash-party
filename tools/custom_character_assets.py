@@ -48,11 +48,15 @@ MOTION_END = {'lose': 20 / 30}
 def add_group_clips(doc, data, accessor):
     """Name each Cortex group after the role clip with its motion, so his render words resolve on the custom rig.
 
+    Groups the rig already authors at their native length (idle, run and others) are left as they are.
+
     A group clip shares the role clip's keys on a timeline stretched to the group's frame count. `data` holds every
     accessor of the role clips. `accessor(values, width)` appends one float accessor and returns its index.
     """
     clips = {clip['name']: clip for clip in doc['animations']}
     for group, role, frames in ON_FOOT_GROUPS:
+        if f'group{group}_part0' in clips:
+            continue  # Authored at the group's own length.
         clip = clips[role]
         inputs = {}
         for sampler in clip['samplers']:
@@ -234,7 +238,9 @@ def replace_kart(number, kart, finish):
 
 def tint_equipment(number, paints, coverage=None):
     doc = load(number)
-    equipment = next(n for n in doc['nodes'] if n['name'] == 'Equipment')
+    equipment = next((n for n in doc['nodes'] if n['name'] == 'Equipment'), None)
+    if equipment is None:
+        return  # Nothing of the disc's equipment remains, as on foot in Polar Push.
     stock = (MODELS / doc['buffers'][0]['uri']).read_bytes()
     output = GltfBuffer(doc, (MODELS / doc['buffers'].pop()['uri']).read_bytes())
     for part in doc['meshes'][equipment['mesh']]['primitives']:

@@ -263,7 +263,11 @@ const partName = (m: Mesh) => (m.extra ? `extra_${m.entry.toString(16)}` : `part
  * texSizes[i] = [w,h] of texture block i of the paired t08 (null if unavailable); used to normalise UVs
  * (256x256 is assumed when a texture is missing, as in the Python exporter).
  */
-export function decodeT29(d: Uint8Array, texSizes: ([number, number] | null)[] = []): ModelData | null {
+export function decodeT29(d: Uint8Array, texSizes: ([number, number] | null)[] = [], bit15?: { heads: number[]; swatch: [number, number] | null }): ModelData | null {
+  // Texture-run bit 15 ids count only animation heads; ids past them are the alias swatch with an extra palette
+  // (tools/t29.py bit15_index).
+  const sizeOf = (tex: number, tsel: number) => !tsel || !bit15 ? texSizes[tex]
+    : tex < bit15.heads.length ? texSizes[bit15.heads[tex]] : bit15.swatch;
   const info = parseT29(d);
   if (!info.meshes.length) return null;
   const materials: MaterialData[] = [];
@@ -276,7 +280,7 @@ export function decodeT29(d: Uint8Array, texSizes: ([number, number] | null)[] =
       i = materials.length;
       matIdx.set(key, i);
       materials.push({ textured: t.textured, textureIndex: t.textured ? t.tex : -1, textureTable: t.textured ? t.tsel : 0, semiTransparent: t.semi, abr: t.semi ? t.abr : 0 });
-      matTex[i] = t.textured ? (texSizes[t.tex] ?? undefined) : undefined;
+      matTex[i] = t.textured ? (sizeOf(t.tex, t.tsel) ?? undefined) : undefined;
     }
     return i;
   };

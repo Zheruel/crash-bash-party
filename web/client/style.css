@@ -25,6 +25,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #02090c; col
 h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; letter-spacing: 0; line-height: 1.05; }
 button { font-family: inherit; }
 :focus-visible { outline: 3px dashed var(--cream); outline-offset: 2px; }
+#c:focus, #c:focus-visible { outline: none; }
 
 /* ---------- vortex backdrop (the swirling green/blue menu background) ---------- */
 #vortex { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 55%, #052a2e, #02090c 75%); }
@@ -292,6 +293,7 @@ input[type=text]:focus { border-color: #fff; box-shadow: 0 0 0 2px #000, 0 0 12p
   background: linear-gradient(#fffdf4, #f2d98a); border: 2px solid #000; border-radius: 5px; box-shadow: 0 3px 0 #000, inset 0 -3px 0 #c9a24a; transform: translateY(-1px); }
 .keys kbd.pad { border-radius: 999px; background: linear-gradient(#5a5a66, #2a2a33); color: #fff; box-shadow: 0 3px 0 #000; }
 .keys kbd.pad.x { color: #8fb8ff; } .keys kbd.pad.o { color: #ff7a7a; } .keys kbd.pad.t { color: #6fe6b8; }
+.keys kbd.pad.s { color: #ff9ad8; } .keys kbd.pad.xa { color: #7fe05a; } .keys kbd.pad.xb { color: #ff6a5a; } .keys kbd.pad.xx { color: #6ab4ff; } .keys kbd.pad.xy { color: #ffd23a; }
 .rules .twist { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 2px solid #ff5a1a88; padding-top: 6px; }
 .rules .twist img { width: 30px; }
 .fuse { width: min(420px, 80%); display: grid; gap: 4px; justify-items: center; margin-top: 4px; }
@@ -438,6 +440,7 @@ body.playing .pc-bar { height: 10px; }
 /* real game HUD: native 512x240 layout over the centred 4:3 picture (hor+ wide, 320 columns narrow) */
 .ps1hud { position: fixed; left: 50%; top: 50%; width: min(100vw, 133.333vh); height: min(75vw, 100vh); transform: translate(-50%, -50%); pointer-events: none; z-index: 5; }
 .ps1hud img { position: absolute; image-rendering: pixelated; }
+.ps1hud-frame { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .ps1hud-add { mix-blend-mode: plus-lighter; }
 body.realhud .hudtop { display: none; }
 

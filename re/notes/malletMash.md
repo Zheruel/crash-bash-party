@@ -117,3 +117,6 @@ Body radii are extracted from shape 0x40 of each mallet model. The versus skill 
 Pack 0343 (db 0x80053c7c): script 0 = bomb blast, 1 = smash (also the loser vanishing), 2 = crate break, 3 = gold sparkle (13 frames after the
 rise). Shock wave = ring object 0x1a03 (part 19, 128 u up, `s += (target - (s - 0x800)) >> 1` to 0x4000 / 0x8000, yaw += 0x71). Smash score =
 floating number (0x1409). Held icons: boots, shock (0736 part 11), spinning 0x38 / tick.
+
+## Object scale (2026-11-28)
+L29 RAM node scales (+0x2c/+0x30/+0x34): mushrooms 0xc00 on all three axes once risen (rise and shake only write +0x30), crates 0x1000. The port drew mushrooms at 0.70 of the level scale and crates at 1.5, so crates looked twice the native size. Catalog `mmMushroom`/`mmGold` are now 3.398 × 0.75 = 2.5485 with Y = ys/0xc00, and crates use the plain catalog scale times the growth value. The power-wave rumble (`FUN_80028018(owner, 5)`, only when the ring object spawns) was already in `shell/rumble.ts`.

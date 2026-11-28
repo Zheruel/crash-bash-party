@@ -84,6 +84,7 @@ Sets S+0x130 = 1 (blocks pickup collection). The object starts its ring and soun
 
 ### Toxic (FUN_800b5f04 barrels, FUN_800c4774/2e10 monster, FUN_800c3738/3934 blobs)
 - 11 barrels (array 0x800c6f88, positions read from the emulator): (-1577,2173) (-1142,2253) (1529,2189) (1158,2446) (-2493,-719) (-2155,-1053) (-2173,-1572) (-2618,-230) (-2618,236) (-321,-2639) (-257,-1428). Contact d^2 < 0x24000: kart pushed to 384, FUN_800be7b4 exchanges velocity at kart/barrel masses 256/128. Kart enters 0x5d unless already falling or hit. The destroyed barrel stores 180+rand(60) in state 0 and stays hidden for the round. Measured on the emulator (medium CPU, 18 s): 9 barrel hits, CPUs 3-4 hit entries each.
+- Monster anim scripts (component table at `0x800c6e68`, scripts `0x800c6e38/44/5c/50`): rise `8011 111 4007` (group 0 from frame 7), attack `8011 43 4080`, hidden `8011 1 4200` + loop (group 4 = part59, the goo pool, stays drawn between attacks), sink `8011 32 4180`. One frame per update; PCSX RAM samples matched the words. The web view draws these words.
 - Monster 0x170b at (0,0xc4,0) starts hidden with timer rand(90)+240. Once the old timer is negative and the race is live, the next hidden delay is set to rand(150)+450. The USA versus capture measured 111 updates rising, 43 attacking and 32 sinking. Attack update 22 plays sound 0x668 and spawns three blobs and level effect script 10 at (-512,-668,-512). The script's emitter consumes 16 RNG draws on each of the next three updates as it fills its 12 slots.
 - Blobs 0x170d launch at speed 64 with gravity 16 towards (T(a+0x600)*7>>4, 0, T(a+0xa00)*7>>4), where a = -0x200*k and k cycles through 0, 1 and 2. FUN_8008c5c4 uses the Q6 square root and FUN_8001463c heading. The three blobs reach Y=0 after 17, 22 and 31 movement updates. A landed or crawling blob touching a kart within 256 units in X/Z enters the kart's hit state and removes the blob. This also applies to a falling kart. After 92 calls on the ground, the blob consumes rand(4096) and starts crawling. Its next update replaces that heading with a tangent to the hub. It turns in quarter steps towards the tangent until the polar angle wraps into [0xc00,0xfff], then moves along +Z at 32 units per update until r² exceeds 0x790000.
 
@@ -101,7 +102,7 @@ Dot (963,560) (1463,248) (1835,-120) (2336,-455); Toxic (1020,1000) (1520,687) (
 ## Estimated / not decoded (flag if the emulator disagrees)
 - Controls mapping (stick x = L/R, up = R1 run, a = Square boost, b = Circle item / Splash hop); the 0x5c square hop is dead code (its entry test `FUN_800c55a4`, square press -> 0x5c, is referenced nowhere: no pointer to it in the L23 RAM), so there is nothing to port.
 - The generated course polygons include hub group 0 and the Dot/Splash perimeter. Model 0641 supplies all 30 spoke tip positions.
-- Toxic monster rise visual (mon 0..1 over 60 frames) and anim frame counts (+-1), blob/rock visual heights.
+- (Resolved 2026-11-28) Toxic monster visual: exact render words from the anim scripts below. Blob/rock visual heights remain as listed.
 - Each CPU uses the selected course difficulty, including the acceleration table.
 
 ## Course sound banks
@@ -130,6 +131,8 @@ Packs: 0760 (db 0x80054f84), 0403 (0x800546c4); level models 0643 Dot / 0639 Tox
   reaches along the model's -z from the hub (z +573 .. -2294 u), so at yaw a it points (-sin a, -cos a) in game space; the sim's
   collision arm follows that.
 
+- Stage init `FUN_800b5778` clears draw flag 0x8000 on: Dot 0x5001 (extra_7d80) and 0x5003 (extra_9568, a grey ring whose rim shows as a bar across the finish line) in normal rules, or 0x5001 + 0x5002 in the 0x80 alternate rules; Splash 0x5003; Dante 0x5003. The port skips the normal-rules set.
+- Dante floor arrows (object 0x5004, part extra_9948, two copies) are untextured flats at floor height; the ordering table draws them over the floor. The port draws them as decals (one was hidden under the floor before 2026-11-28).
 - Splash start line (object 0x5002, part extra_57e4) sits at y +79 (under the floor); the PS1 ordering table draws it over the floor anyway. The port lifts it to floor level and draws it as a decal. Spoke rotation sense checked on the emulator (pattern 1 turns clockwise seen from above, same as the port).
 
 ## Individual versus result and moving objects (USA PCSX)

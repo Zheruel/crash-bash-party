@@ -18,6 +18,7 @@ import { dragonCupFrame, dragonResultFrames } from '../shared/games/dragonDrop';
 import { malletMashResultHoldMs } from './games/malletMash';
 import type { RenderWorld } from './games/types';
 import { InputManager, keyLabels, watchKeyboardLayout } from './input';
+import { padKind, padName, watchGamepads } from './pad';
 import { createHostCore } from './net/hostCore';
 import { LoopbackTransport } from './net/loopback';
 import { PeerHost, PeerTransport, newRoomCode } from './net/peer';
@@ -124,6 +125,7 @@ export class App {
     initPortraits(this.stage.renderer);
     this.buildUi(root);
     watchKeyboardLayout(() => this.refreshControls());
+    watchGamepads(() => this.refreshControls());
     this.stage.onResize = () => this.layoutTitle();
     this.showSplash(true);
 
@@ -781,6 +783,12 @@ export class App {
     return name ? { id: typeof v === 'string' ? v : '', name } : null;
   }
 
+  /** Spectators force victory with b on the keyboard, or the bottom face button on a controller. */
+  private forceKey() {
+    const kind = padKind();
+    return kind ? padName(0, kind) : keyLabels('b')[0];
+  }
+
   private refreshControls() {
     const round = this.client?.round;
     const controls = $('.round-controls');
@@ -939,6 +947,8 @@ export class App {
       if (this.acc > DT * 5) this.acc = 0;
     } else this.acc = 0;
 
+    // Rules screen: once the arena is up, show it live behind the panel (like the original) instead of the still.
+    document.body.classList.toggle('arena-live', this.stage.gameVisible);
     const inArena = this.stage.gameVisible && (this.phase === 'intro' || this.phase === 'countdown'
       || this.phase === 'play' || this.phase === 'results' || this.phase === 'final');
     const arenaWorld = c && inArena ? c.renderWorld(t) as RenderWorld | null : null;
@@ -957,10 +967,10 @@ export class App {
       const age = ballistix.f - ballistix.spectatorSince - SPECTATOR_WAIT;
       const closing = ballistix.pl.filter(p => p.score > 0).length > 1 ? -1
         : Math.max(0, ballistix.f - Math.max(...ballistix.pl.map(p => p.dead)));
-      this.ps1hud.setForceVictory(age, closing, keyLabels('b')[0], this.touch.enabled);
+      this.ps1hud.setForceVictory(age, closing, this.forceKey(), this.touch.enabled);
     } else if (polar?.skipShown !== undefined && this.input.watchingBallistix && this.canCaptureArenaKeys()) {
       this.ps1hud.setForceVictory(polar.t - polar.skipShown, polar.skipTaken === undefined ? -1 : polar.t - polar.skipTaken,
-        keyLabels('b')[0], this.touch.enabled);
+        this.forceKey(), this.touch.enabled);
     } else this.ps1hud.forceVictory.hidden = true;
 
     // HUD cards: points + trophies (from the room's seats, updated on results)
@@ -970,7 +980,7 @@ export class App {
       let stars = this.trophies;
       if (r && this.phase === 'results' && performance.now() - this.resultsAt < 3400) { coins = r.prev; stars = r.stars.map((x, i) => x - (!r.draw && r.placements[0] === i ? 1 : 0)); }
       let extra: string[] | undefined;
-      const world = this.phase === 'intro' ? null : arenaWorld;
+      const world = arenaWorld; // the rules screen already shows the level's own HUD (faces, scores, clock)
       const g = this.stage.activeGame;
       if (world && g?.hud) extra = [0, 1, 2, 3].map((i) => { try { return g.hud!(world, i); } catch { return ''; } });
       this.hud.update(dt, { coins, stars: this.phase === 'final' && this.final.currentStars.length ? this.final.currentStars : stars, extra });

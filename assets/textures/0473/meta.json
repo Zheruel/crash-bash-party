@@ -3465,7 +3465,7 @@
    "width": 16,
    "height": 16,
    "bpp": 4,
-   "clut": 77,
+   "clut": 75,
    "clut_ref_raw": 65534,
    "clut_is_last_alias": true,
    "flags": 0,
@@ -3989,6 +3989,39 @@
    }
   ]
  },
+ "extra_swatches": {
+  "76": {
+   "png": "xtex076.png",
+   "texture": 75,
+   "clut": 76
+  },
+  "77": {
+   "png": "xtex077.png",
+   "texture": 75,
+   "clut": 77
+  }
+ },
+ "texture_anims": null,
+ "texture_scrolls": [
+  {
+   "tex": 3,
+   "speed": 128,
+   "phase": 0,
+   "height": 32
+  },
+  {
+   "tex": 4,
+   "speed": 256,
+   "phase": 0,
+   "height": 32
+  },
+  {
+   "tex": 5,
+   "speed": 196,
+   "phase": 0,
+   "height": 32
+  }
+ ],
  "vram_placement": null,
  "notes": "No VRAM x/y in this format: textures are packed into VRAM by the engine at load time. Polygons reference a texture by block index; palette = textures[i].clut."
 }

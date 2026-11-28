@@ -71,9 +71,13 @@ class Model(GltfBuffer):
         time = self.accessor([(f / 30,) for f in frames], 1)
         animation = {'name': name, 'channels': [], 'samplers': []}
         for part, angles in rotations.items():
-            output = self.accessor([quaternion(*a) for a in angles], 4)
-            animation['channels'].append({'sampler': len(animation['samplers']),
-                                          'target': {'node': self.nodes[part], 'path': 'rotation'}})
+            if part == 'lift':  # Hip height offsets, as on Big Stein's rig.
+                output = self.accessor([(0, .67 + v, 0) for v in angles], 3)
+                target = {'node': self.nodes['BigStein'], 'path': 'translation'}
+            else:
+                output = self.accessor([quaternion(*a) for a in angles], 4)
+                target = {'node': self.nodes[part], 'path': 'rotation'}
+            animation['channels'].append({'sampler': len(animation['samplers']), 'target': target})
             animation['samplers'].append({'input': time, 'output': output, 'interpolation': 'LINEAR'})
         return animation
 
@@ -278,6 +282,8 @@ def build_character():
         'ElbowR': [Z, (-52,0,-12), (-16,0,0), (-15,0,0), (-48,0,-15), Z],
     })
     copy_clips(model, 9001, {0: idle, 4: win, 13: taunt})
+    for clip in on_foot_groups(model, composure):
+        model.doc['animations'].append(clip)
     add_group_clips(model.doc, model.data, model.accessor)
     model.write(BASE)
 
@@ -294,6 +300,64 @@ def build_character():
     podium_idle = podium.clip('Podium idle', [0, 8, 16, 24, 31], composure)
     copy_clips(podium, 9012, {0: salute, 2: podium_idle})
     podium.write(PODIUM)
+
+
+def on_foot_groups(model, composure):
+    """Cortex groups at their own frame counts, acted as Top G rather than stretched from Big Stein's clips."""
+    def group(number, frames, keys, rotations):
+        clip = model.clip(f'group{number}_part0', keys, rotations)
+        clip['extras'] = {'frames': frames}
+        return clip
+
+    clips = []
+    # Idle (32-frame loop): the fingertip composure, chin up, shoulders rolling.
+    idle = {name: keys for name, keys in composure.items()}
+    idle['Head'] = [(-8,-4,0), (-11,0,2), (-8,4,0), (-11,0,-2), (-8,-4,0)]
+    idle['Jacket'] = [(-4,-3,2), (-5,0,0), (-4,3,-2), (-5,0,0), (-4,-3,2)]
+    for number in (1, 9):
+        clips.append(group(number, 32, [0, 8, 16, 24, 31], idle))
+    # Run (22-frame loop): an upright strut, elbows wide, shoulders swinging.
+    run = {'Jacket': [(3,-12,4), (5,0,0), (3,12,-4), (5,0,0), (3,-12,4)],
+           'Head': [(-10,8,-2), (-12,0,0), (-10,-8,2), (-12,0,0), (-10,8,-2)]}
+    for side, i in (('R', 0), ('L', 1)):
+        s = 1 if side == 'L' else -1
+        def stride(angles, roll=0):
+            return [(angles[(k + 2*i) % 4], 0, roll) for k in range(5)]
+        run['Hip'+side] = stride([-40, 0, 33, -6])
+        run['Knee'+side] = stride([12, 8, 56, 72])
+        run['Shoulder'+side] = stride([30, 0, -34, 0], s*18)
+        run['Elbow'+side] = stride([-70, -82, -92, -78])
+    clips.append(group(2, 22, [0, 5.5, 11, 16.5, 21], run))
+    # Hit (26 frames): rocked back on his heels, a hard head shake, then up into a guard.
+    clips.append(group(0, 26, [0, 3, 7, 11, 15, 19, 25], {
+        'Jacket': [Z, (-34,10,-10), (-20,-6,8), (-8,0,0), (4,0,0), (2,0,0), Z],
+        'Head': [Z, (-30,-14,12), (-6,22,-6), (-4,-22,6), (-2,14,0), (-12,0,0), (-8,0,0)],
+        'ShoulderR': [Z, (-60,0,-70), (-40,0,-40), (-70,0,-20), (-96,0,-12), (-96,0,-12), Z],
+        'ShoulderL': [Z, (-56,0,66), (-36,0,40), (-70,0,20), (-96,0,12), (-96,0,12), Z],
+        'ElbowR': [Z, (-20,0,0), (-40,0,0), (-110,0,0), (-128,0,0), (-128,0,0), Z],
+        'ElbowL': [Z, (-20,0,0), (-40,0,0), (-110,0,0), (-128,0,0), (-128,0,0), Z],
+        'HipR': [Z, (-24,0,0), (-10,0,0), (-6,0,0), Z, Z, Z],
+        'KneeR': [Z, (30,0,0), (14,0,0), (8,0,0), Z, Z, Z],
+        'lift': [0, -.04, -.02, 0, 0, 0, 0],
+    }))
+    # Lose (21 frames, then held): staggers, sinks to a crouch with both hands on his head.
+    hold = {'Jacket': (26,0,0), 'Head': (20,0,0), 'ShoulderR': (-150,0,-30), 'ShoulderL': (-150,0,30),
+            'ElbowR': (-118,0,0), 'ElbowL': (-118,0,0), 'HipR': (-70,0,-6), 'HipL': (-64,0,6),
+            'KneeR': (110,0,0), 'KneeL': (104,0,0)}
+    clips.append(group(11, 21, [0, 6, 12, 20, 90], {
+        'Jacket': [Z, (-14,0,0), (10,0,0), hold['Jacket'], hold['Jacket']],
+        'Head': [Z, (-20,10,0), (6,-10,0), hold['Head'], hold['Head']],
+        'ShoulderR': [Z, (-60,0,-50), (-130,0,-36), hold['ShoulderR'], hold['ShoulderR']],
+        'ShoulderL': [Z, (-60,0,50), (-130,0,36), hold['ShoulderL'], hold['ShoulderL']],
+        'ElbowR': [Z, (-30,0,0), (-100,0,0), hold['ElbowR'], hold['ElbowR']],
+        'ElbowL': [Z, (-30,0,0), (-100,0,0), hold['ElbowL'], hold['ElbowL']],
+        'HipR': [Z, (-8,0,0), (-40,0,-4), hold['HipR'], hold['HipR']],
+        'HipL': [Z, (-4,0,0), (-36,0,4), hold['HipL'], hold['HipL']],
+        'KneeR': [Z, (10,0,0), (70,0,0), hold['KneeR'], hold['KneeR']],
+        'KneeL': [Z, (8,0,0), (64,0,0), hold['KneeL'], hold['KneeL']],
+        'lift': [0, -.02, -.2, -.33, -.33],
+    }))
+    return clips
 
 
 def build_hud():
@@ -409,9 +473,11 @@ def paint_variants():
 if __name__ == '__main__':
     build_character()
     build_hud()
+    from custom_rider_roles import persona_for
     reference = body_vertices()
+    top_g = persona_for('topg')
     for i, donor in enumerate(DONORS, BASE + 1):
-        build(donor, i, reference, base_model=BASE, rig_name='TopGRig')
-    build(922, PODIUM + 1, reference, base_model=BASE, rig_name='TopGRig')
+        build(donor, i, reference, base_model=BASE, rig_name='TopGRig', persona=top_g)
+    build(922, PODIUM + 1, reference, base_model=BASE, rig_name='TopGRig', persona=top_g)
     replace_kart(9105, kart_body(), 'Copper and carbon')
     paint_variants()

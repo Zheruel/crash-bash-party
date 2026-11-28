@@ -126,6 +126,10 @@ def parse(d):
     return hdr, cluts, texs, extra, tex_start, tex_end
 
 
+def nclut_of(cluts):
+    return len(cluts)
+
+
 def decode_indices(d, t):
     """Return list of palette indices, row-major, width*height."""
     raw = d[t['file_offset']:t['file_offset'] + t['w16'] * 2 * t['h']]
@@ -183,6 +187,18 @@ def main(argv):
                 continue
         i += 1
 
+    # Palettes are sequential over the textures with animation frames folded into their head (true for every
+    # non-alias texture on the disc). The 0xfffe "alias" swatch takes the next one in that order, not the last:
+    # palettes past it are extra swatch palettes for the bit-15 texture ids past the list (xtexNNN.png below).
+    order = [t['index'] for t in texs if t['anim_head'] is None or t['anim_head'] == t['index']]
+    for t in texs:
+        if t['clut_is_last_alias'] and t['index'] in order:
+            k = order.index(t['index'])
+            if k < nclut_of(cluts) and cluts[k]['colors'] == (256 if t['bpp'] == 8 else 16):
+                t['clut'] = k
+    alias = [t for t in texs if t['clut_is_last_alias']]
+    extra_swatches = {}
+
     meta_tex = []
     sheet_items = []
     for t in texs:
@@ -205,6 +221,61 @@ def main(argv):
         m['png'] = files.get(t['clut'])
         m['png_all_cluts'] = {str(k): v for k, v in files.items()} if all_cluts else None
         meta_tex.append(m)
+
+    if alias:
+        sw = alias[-1]
+        idx = decode_indices(d, sw)
+        for k in range(len(order), len(cluts)):
+            if cluts[k]['colors'] != (256 if sw['bpp'] == 8 else 16) or not (sw['width'] and sw['height']):
+                continue
+            name = 'xtex%03d.png' % k
+            write_png(os.path.join(outdir, name), sw['width'], sw['height'], render(idx, sw['width'], sw['height'], cluts[k]))
+            extra_swatches[str(k)] = dict(png=name, texture=sw['index'], clut=k)
+
+    # Frame animations in the extra section, as FUN_80029100 plays them (called from a level's frame update, e.g. the
+    # Tank Wars overlay for pack 0774 on Swamp Fox). Word 0 = offset of the list (0 when there is none), word 1 = offset-4
+    # of the UV-scroll list (FUN_80028f28). List: count, then 20-byte entries (table offset relative to the entry, texture
+    # slot, frame count, speed in 1/256 frame per call, phase). The table holds one self-relative offset per frame; each
+    # frame is the texture's raw VRAM rectangle (LoadImage via FUN_8002f014).
+    texture_anims, texture_scrolls = [], []
+    if extra and extra['length'] >= 12:
+        ex = d[extra['offset']:]
+        lst = struct.unpack_from('<I', ex, 0)[0]
+        if lst and lst + 4 <= len(ex):
+            cnt = struct.unpack_from('<I', ex, lst)[0]
+            for k in range(cnt if cnt < 256 else 0):
+                e = lst + 4 + 20 * k
+                if e + 20 > len(ex):
+                    break
+                rel, slot, nfr, speed, phase = struct.unpack_from('<IIIiI', ex, e)
+                tbl = e + rel
+                if slot >= len(texs) or not (0 < nfr < 256) or tbl + 4 * nfr > len(ex):
+                    continue
+                t = texs[slot]
+                size = t['w16'] * 2 * t['h']
+                pngs = []
+                for f in range(nfr):
+                    at = tbl + 4 * f + struct.unpack_from('<I', ex, tbl + 4 * f)[0]
+                    raw = ex[at:at + size].ljust(size, b'\0')
+                    idx = raw if t['bpp'] == 8 else bytes(v for b8 in raw for v in (b8 & 15, b8 >> 4))
+                    name = 'tex%03d_f%d.png' % (slot, f)
+                    if t['width'] and t['height']:
+                        write_png(os.path.join(outdir, name), t['width'], t['height'], render(idx, t['width'], t['height'], cluts[t['clut']]))
+                    pngs.append(name)
+                texture_anims.append(dict(tex=slot, frames=nfr, speed=speed, phase=phase, png=pngs))
+        # FUN_80028f28: scroll list at word 1 + 4 (count, then u32 slot, s32 speed, phase, source rect). Each update adds
+        # `speed` to the phase (wrapping at the texture height * 256) and rebuilds the texture from its pristine copy so
+        # that row y shows source row (y + (phase >> 8)) mod height.
+        sc = struct.unpack_from('<I', ex, 4)[0] + 4 if len(ex) >= 8 else 0
+        if sc > 4 and sc + 4 <= len(ex):
+            cnt = struct.unpack_from('<I', ex, sc)[0]
+            for k in range(cnt if cnt < 256 else 0):
+                e = sc + 4 + 16 * k
+                if e + 16 > len(ex):
+                    break
+                slot, speed, phase, _src = struct.unpack_from('<IiiI', ex, e)
+                if slot < len(texs):
+                    texture_scrolls.append(dict(tex=slot, speed=speed, phase=phase, height=texs[slot]['height']))
 
     # CLUT strip image (one row per CLUT)
     mw = max(c['colors'] for c in cluts)
@@ -246,7 +317,7 @@ def main(argv):
                             rgb555=['%04x' % v for v in c['data']]) for c in cluts],
                 textures=meta_tex, sheet=dict(png='sheet.png' if SH else None, size=[SW, SH],
                                                placements={str(k): v for k, v in sheet_map.items()}),
-                extra=extra,
+                extra=extra, extra_swatches=extra_swatches or None, texture_anims=texture_anims or None, texture_scrolls=texture_scrolls or None,
                 vram_placement=None,
                 notes='No VRAM x/y in this format: textures are packed into VRAM by the engine at load time. '
                       'Polygons reference a texture by block index; palette = textures[i].clut.')

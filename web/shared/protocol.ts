@@ -140,6 +140,7 @@ export interface ResultsMsg {
   stars: number[]; // per slot, mini-game wins (trophies or cups) so far
   final: boolean;
   winners: number[]; // final: cup battle winner or Party leaders after trophy tiebreak
+  tieBreak?: number[]; // seats level on points and wins after the last round: they play the TIE-BREAKER next
   awards: Award[]; // only on the final results
 }
 

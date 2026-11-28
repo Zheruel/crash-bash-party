@@ -149,3 +149,6 @@ Pack 0738 (db 0x80053f8c): keg blast = script 0, shock wave = script 3; powder =
 Nothing for spawns, ignition, stuns or laying powder. The L30 camera has no shake: keg blasts, shock waves and landings leave it still.
 
 State table 0x8009dca0 also maps 0x76 (respawn), 0x77 (knockout) and 0x79 (hole fall, 0x410). Only adventure objects or a missing floor reach them, so the port leaves them out. Generic air-hit scripts 7 and 8 name clip 5 for Rilla Roo, which the five-clip carrier lacks; the view holds the previous key there.
+
+## Windmill sails (2026-11-28)
+The L30 object list holds one type-0x86 effect object (init `FUN_8008b510`, update `FUN_8008bb48`) at PS1 (−3737, −1490, 4459), render word 0x200a. Its script database is the level pack 0609 (RAM bytes match `0609.t29.bin`). It runs script 0 on loop at 0xc4 per frame: part 9 (the white sails) turns a full Z turn over 40 key frames, about 1.74 s per turn. The placement piece `extra_281c` (0x5008) is static; the port used to spin it at 0.6 rad/s and never drew part 9. The view now plays pack 0609 script 0 through `RealFx` at that position.

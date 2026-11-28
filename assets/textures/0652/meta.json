@@ -4952,6 +4952,149 @@
    }
   ]
  },
+ "extra_swatches": null,
+ "texture_anims": [
+  {
+   "tex": 0,
+   "frames": 16,
+   "speed": 128,
+   "phase": 0,
+   "png": [
+    "tex000_f0.png",
+    "tex000_f1.png",
+    "tex000_f2.png",
+    "tex000_f3.png",
+    "tex000_f4.png",
+    "tex000_f5.png",
+    "tex000_f6.png",
+    "tex000_f7.png",
+    "tex000_f8.png",
+    "tex000_f9.png",
+    "tex000_f10.png",
+    "tex000_f11.png",
+    "tex000_f12.png",
+    "tex000_f13.png",
+    "tex000_f14.png",
+    "tex000_f15.png"
+   ]
+  },
+  {
+   "tex": 1,
+   "frames": 16,
+   "speed": 128,
+   "phase": 0,
+   "png": [
+    "tex001_f0.png",
+    "tex001_f1.png",
+    "tex001_f2.png",
+    "tex001_f3.png",
+    "tex001_f4.png",
+    "tex001_f5.png",
+    "tex001_f6.png",
+    "tex001_f7.png",
+    "tex001_f8.png",
+    "tex001_f9.png",
+    "tex001_f10.png",
+    "tex001_f11.png",
+    "tex001_f12.png",
+    "tex001_f13.png",
+    "tex001_f14.png",
+    "tex001_f15.png"
+   ]
+  },
+  {
+   "tex": 2,
+   "frames": 16,
+   "speed": 128,
+   "phase": 0,
+   "png": [
+    "tex002_f0.png",
+    "tex002_f1.png",
+    "tex002_f2.png",
+    "tex002_f3.png",
+    "tex002_f4.png",
+    "tex002_f5.png",
+    "tex002_f6.png",
+    "tex002_f7.png",
+    "tex002_f8.png",
+    "tex002_f9.png",
+    "tex002_f10.png",
+    "tex002_f11.png",
+    "tex002_f12.png",
+    "tex002_f13.png",
+    "tex002_f14.png",
+    "tex002_f15.png"
+   ]
+  },
+  {
+   "tex": 77,
+   "frames": 6,
+   "speed": 128,
+   "phase": 0,
+   "png": [
+    "tex077_f0.png",
+    "tex077_f1.png",
+    "tex077_f2.png",
+    "tex077_f3.png",
+    "tex077_f4.png",
+    "tex077_f5.png"
+   ]
+  },
+  {
+   "tex": 84,
+   "frames": 12,
+   "speed": 128,
+   "phase": 0,
+   "png": [
+    "tex084_f0.png",
+    "tex084_f1.png",
+    "tex084_f2.png",
+    "tex084_f3.png",
+    "tex084_f4.png",
+    "tex084_f5.png",
+    "tex084_f6.png",
+    "tex084_f7.png",
+    "tex084_f8.png",
+    "tex084_f9.png",
+    "tex084_f10.png",
+    "tex084_f11.png"
+   ]
+  },
+  {
+   "tex": 93,
+   "frames": 12,
+   "speed": 128,
+   "phase": 0,
+   "png": [
+    "tex093_f0.png",
+    "tex093_f1.png",
+    "tex093_f2.png",
+    "tex093_f3.png",
+    "tex093_f4.png",
+    "tex093_f5.png",
+    "tex093_f6.png",
+    "tex093_f7.png",
+    "tex093_f8.png",
+    "tex093_f9.png",
+    "tex093_f10.png",
+    "tex093_f11.png"
+   ]
+  }
+ ],
+ "texture_scrolls": [
+  {
+   "tex": 82,
+   "speed": -256,
+   "phase": 0,
+   "height": 64
+  },
+  {
+   "tex": 83,
+   "speed": -256,
+   "phase": 0,
+   "height": 16
+  }
+ ],
  "vram_placement": null,
  "notes": "No VRAM x/y in this format: textures are packed into VRAM by the engine at load time. Polygons reference a texture by block index; palette = textures[i].clut."
 }

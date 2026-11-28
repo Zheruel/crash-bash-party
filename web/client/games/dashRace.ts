@@ -52,12 +52,14 @@ const LEVEL: Record<string, number> = { dot: 23, toxic: 24, splash: 25, dante: 2
 /**
  * Level options: only what the game draws (it keeps alternate pieces such as the grey centre rings hidden), Dante's lava
  * sea from the native mesh table, and Toxic's 11 barrels (extra_aac0) kept for the sim to hide/show.
+ * The stage init FUN_800b5778 clears draw flag 0x8000 on: Dot 0x5001 + 0x5003 (normal rules; the 0x80
+ * alternate rules hide 0x5001 + 0x5002 instead), Splash 0x5003, Dante 0x5003.
  */
 const OPTS: Record<string, LevelStageOpts> = {
-  dot: { skip: ['extra_7d80'] },
+  dot: { skip: ['extra_7d80', 'extra_9568'] },
   toxic: { skip: ['extra_a610'] },
   splash: { skip: ['extra_5890'], decals: ['extra_57e4'] },
-  dante: { skip: ['extra_96cc'] },
+  dante: { skip: ['extra_96cc'], decals: ['extra_9948'] }, // the two floor arrows (0x5004) sit at floor height; the ordering table draws them over it
 };
 /**
  * Real effects (re/notes/crashDash.md "Effects"): the level model carries the effect scripts (9 = respawn burst, 5 = Splash
@@ -280,8 +282,10 @@ export function createDashRaceView(): ClientMiniGame {
           if (best) barrels[i] = best;
         });
       } else DR_BARRELS.forEach(([gx, gz], i) => { const m = place('dashRace.toxic.barrel', gx / 1024, -gz / 1024, { y: 0.6, yaw: i * 1.3, s: 0.8 }); if (m) barrels[i] = m; });
-      monster = catalogInstance(getCatalog().props['dashRace.toxic.monster']);
-      if (monster) { monster.root.position.y = -196 * U; monster.root.visible = false; R.add(monster.root); }
+      // FUN_800c4774: object 0x170b draws level model 0639 group 0/1/3 on part53 and, between attacks, group 4 (part59, the goo pool)
+      const monRef = getCatalog().props['dashRace.toxic.monster'];
+      monster = monRef ? catalogInstance({ ...monRef, parts: ['part53', 'part59'] }) : null;
+      if (monster) { monster.root.position.y = -196 * U; R.add(monster.root); monster.nativePose(0x4200); }
     } else if (variant === 'splash') {
       if (!lvl) place('dashRace.splash.arrow', 0, 0, { y: 0.3 });
       // spokes: level model 0641's animated part24 (anim id 0x4000 + ext = clip 0 posed at frame ext), yaw i*0x2aa + rot
@@ -376,10 +380,12 @@ export function createDashRaceView(): ClientMiniGame {
         ambience?.update(rate, offset);
       }
       for (let i = 0; i < barrels.length; i++) if (barrels[i]) barrels[i].visible = (d.bar?.[i]?.t ?? 0) <= 0;
-      // toxic monster: rises out of the hub
+      // toxic monster (FUN_800c2e10, anim scripts at 0x800c6e38..): rise 111 x 0x4007+, attack 43 x 0x4080+, sink 32 x 0x4180+,
+      // hidden loops 0x4200 (the goo pool stays drawn). One frame per update.
       if (monster) {
-        monster.root.visible = d.monS < 3;
-        if (monster.root.visible) monster.pose(d.monS, d.monT);
+        const t = Math.max(0, d.monT);
+        monster.root.visible = true;
+        monster.nativePose(d.monS === 0 ? 0x4007 + Math.min(t, 110) : d.monS === 1 ? 0x4080 + Math.min(t, 42) : d.monS === 2 ? 0x4180 + Math.min(t, 31) : 0x4200);
       }
       for (const dc of decor) {
         if (dc.kind.startsWith('rod')) {

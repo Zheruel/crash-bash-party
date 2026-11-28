@@ -17,7 +17,7 @@ import { PartBatch, pickupShadow, preloadFx } from './realFx';
  *  The game's own data, quirks included (cortex jumps with tiny's id, dingodile lands with it). */
 const KK_JUMP_VOICE: Record<number, number> = { 1: 0xc, 2: 0x3e, 3: 0x138, 4: 0xa2, 5: 0x138, 6: 0x16a, 7: 0x106, 8: 0xd4 };
 const KK_LAND_VOICE: Record<number, number> = { 1: 0xd, 2: 0x3f, 3: 0x71, 4: 0xa3, 5: 0x139, 6: 0x16b, 7: 0x139, 8: 0xd5 };
-import { applyPose as applyCam, FitCam, LEVEL_CAMS, levelStage, loadPlacements, ps1Pose, type Placements } from './ps1cam';
+import { applyPose as applyCam, FitCam, LEVEL_CAMS, levelStage, loadPlacements, ps1Pose, ps1ToWorld, type Placements } from './ps1cam';
 let placements: Placements | null = null;
 import { arenaClockSprites, scoreHud } from '../ui/ps1hud';
 import type { ClientMiniGame } from './types';
@@ -114,18 +114,6 @@ export function createKegKaboomView(): ClientMiniGame {
     blades.length = 0;
     if (lvl) {
       R.add(lvl);
-      // the windmill sails (extra_281c, a flat cross in the xy plane) turn about their hub at PS1 (-23, -828)
-      const k = (ref?.scale ?? 1) / 1024;
-      lvl.traverse((h) => {
-        if (!h.name.endsWith(':extra_281c') || !h.children[0]) return;
-        const mesh = h.children[0];
-        const pivot = new THREE.Group();
-        pivot.position.set(-23 * k, 828 * k, 100 * k);
-        mesh.position.sub(pivot.position);
-        h.add(pivot);
-        pivot.add(mesh);
-        blades.push(pivot);
-      });
     }
     else {
     const arena = catalogInstance(ref);
@@ -231,13 +219,17 @@ export function createKegKaboomView(): ClientMiniGame {
       for (let n = 3; n <= 14; n++) sfx.preloadFile(BANK(n));
       sfx.preloadFile(BANK(20));
       sfx.preloadFile(BANK(21));
-      [placements] = await Promise.all([loadPlacements('L30'), preloadCatalogFor('kegKaboom', PROPS), preloadFx([PACK, PICKUPS, DIGITS])]);
+      [placements] = await Promise.all([loadPlacements('L30'), preloadCatalogFor('kegKaboom', PROPS), preloadFx([PACK, PICKUPS, DIGITS, 609])]);
       loaded = true;
     },
 
     init(ctx, world) {
       kit = new Kit(ctx, 'kegKaboom', { bg: 0x000000, hemi: [0xfff4e0, 0x8a7a5a, 1.5], sun: [8, 18, 6] });
       kit.realFx(S);
+      // Windmill sails: the level spawns one type-0x86 effect object (FUN_8008b510) running pack 0609 script 0
+      // (part 9, a full Z turn over 40 key frames) on loop at 0xc4 per frame, at PS1 (-3737, -1490, 4459) (L30 RAM).
+      const hub = ps1ToWorld(getCatalog().arenas.kegKaboom, -3737, -1490, 4459);
+      kit.real.play(609, 0, hub.x, hub.y, hub.z, { loop: true, speed: 0xc4 / 0x100 });
       chain.clear();
       build();
       placeCamera(ctx);

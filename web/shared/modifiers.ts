@@ -7,7 +7,7 @@ export const MODIFIERS: Modifier[] = [
   { id: 'slippery', name: 'Ice Rink', desc: 'The floor is slippery. Good luck stopping.', appliesTo: ['pushOff', 'ballDefence', 'crateToss', 'dashRace'], apply: (p) => { p.friction = 0.18; } },
   { id: 'mirrored', name: 'Mirror Mode', desc: 'Controls are mirrored.', appliesTo: ['pushOff', 'ballDefence', 'tilePainter', 'tankArena', 'dashRace', 'crateToss'], apply: (p) => { p.mirror = true; } },
   { id: 'bigPlayers', name: 'Sumo Size', desc: 'Everyone is bigger and heavier.', appliesTo: ['pushOff', 'ballDefence', 'crateToss'], apply: (p) => { p.playerScale = 1.4; } },
-  { id: 'ricochet', name: 'Super Bounce', desc: 'Shells ricochet off walls three times.', appliesTo: ['tankArena'], apply: (p) => { p.bounces = 5; } },
+  { id: 'ricochet', name: 'Super Bounce', desc: 'Shells keep going after three extra wall bounces.', appliesTo: ['tankArena'], apply: (p) => { p.bounces = 5; } },
   { id: 'rapidFire', name: 'Rapid Fire', desc: 'Tanks reload twice as fast.', appliesTo: ['tankArena'], apply: (p) => { p.fireRate = 2; } },
   { id: 'bigBrush', name: 'Big Brush', desc: 'Every landing paints a 3x3 patch.', appliesTo: ['tilePainter'], apply: (p) => { p.brush = 1; } },
   { id: 'crateStorm', name: 'Crate Storm', desc: 'Crates rain down much faster.', appliesTo: ['crateToss'], apply: (p) => { p.spawnRate = 2.5; } },
