@@ -188,11 +188,8 @@
 }
 .round-screen .intro-bg { animation: none; transform: none; filter: brightness(.76); }
 .round-screen .intro-bg::after { background: radial-gradient(ellipse, transparent 40%, #0006); }
-/* Keep the loading still inside the 4:3 game frame, and drop it once the live arena renders behind the rules. */
-.round-screen.introov .intro-bg { inset: 50% auto auto 50%; width: min(100vw,133.333vh); height: min(75vw,100vh); transform: translate(-50%,-50%); filter: none; }
-.round-screen.introov .intro-bg::after { content: none; }
+/* The live arena renders behind the rules once it is up. */
 body.arena-live .round-screen.introov { background: transparent; }
-body.arena-live .round-screen.introov .intro-bg { display: none; }
 .round-screen .intro { width: min(740px,95%); gap: 0; }
 .round-screen .vs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); width: 100%; margin: 0 0 14px; gap: 8px; }
 .round-screen .vsp { min-width: 0; width: 100%; }

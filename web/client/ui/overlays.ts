@@ -224,7 +224,7 @@ export class WheelOverlay {
  */
 export class IntroOverlay {
   readonly el = div('overlay round-screen introov hidden');
-  show(m: RoundMsg, variant: { id: string; name: string } | null, mySlot: number | null, seats: SeatView[], touch: boolean, ms = 4000, gameId = '') {
+  show(m: RoundMsg, variant: { id: string; name: string } | null, mySlot: number | null, seats: SeatView[], touch: boolean, ms = 4000) {
     this.el.classList.remove('hidden');
     const players = [0, 1, 2, 3].map((slot) => {
       const s = seats[slot];
@@ -233,7 +233,6 @@ export class IntroOverlay {
       return `<div class="vsp ${slot === mySlot ? 'me' : ''}" style="--c:${col};--d:${slot * 90}ms">${face(s.look.char, true)}<b class="nm">${esc(s.name.toUpperCase())}</b>${slot === mySlot ? '<i class="badge">YOU</i>' : s.bot ? '<i class="badge bot">CPU</i>' : ''}</div>`;
     });
     this.el.innerHTML = `
-      <div class="intro-bg" style="background-image:url('${thumb(gameId || m.gameId, variant?.id)}')"></div>
       <div class="intro" role="region" aria-label="Minigame rules">
         <div class="vs">${players.join('')}</div>
         <div class="rules">
