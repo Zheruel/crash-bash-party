@@ -215,7 +215,7 @@ function loadModel(id: number) {
 }
 
 // ---- dev-only T-pose detector (stripped from production builds). Read by scripts/pose-sweep.mjs.
-export interface TPoseRecord { model: number; kind: 'bind' | 'role-miss' | 'word-miss' | 'hidden'; role: string; word: number | null; game: string; count: number }
+export interface TPoseRecord { model: number; kind: 'bind' | 'stray' | 'role-miss' | 'word-miss' | 'hidden'; role: string; word: number | null; game: string; count: number }
 let devGameId = '';
 /** Dev only: which mini-game / variant is on screen, stamped on every record. */
 export function devSetGame(id: string) { if (import.meta.env.DEV) devGameId = id; }
@@ -245,9 +245,13 @@ export class ModelInstance {
   /** Dev only: a model with clips that is on screen with nothing playing and no part shown is in bind pose (a T-pose). */
   private devCheck() {
     if (!import.meta.env.DEV || !this.model || !this.clips.length || !this.driven) return;
-    if (this.action || this.activePart !== null || !this.model.visible) return;
+    if (!this.model.visible) return;
     for (let o: THREE.Object3D | null = this.root; o; o = o.parent) if (!o.visible) return;
-    devRecord(this.ref?.model ?? -1, 'bind', this.role, this.lastWord);
+    if (!this.action && this.activePart === null) { devRecord(this.ref?.model ?? -1, 'bind', this.role, this.lastWord); return; }
+    // With no parts filter, a part on screen that the playing clip does not drive is a stray body in bind pose (a T-posing copy).
+    const driven = this.action ? /^group\d+_(part\d+)/.exec(this.action.getClip().name)?.[1] : this.activePart;
+    if (driven && !this.ref?.parts && this.modelParts.some(p => p.name !== driven && p.mesh.visible))
+      devRecord(this.ref?.model ?? -1, 'stray', this.role, this.lastWord);
   }
 
   /** Fill from cache (must be preloaded) or return false so the caller can show a fallback. */
@@ -267,11 +271,18 @@ export class ModelInstance {
       const match = /^group(\d+)_(part\d+)/.exec(clip.name);
       if (match) this.groupClips.set(Number(match[1]), { clip: index, part: match[2] });
     });
-    if (this.ref.parts) inner.traverse((o) => {
+    // A render word draws one part, so every model tracks its parts. An actor (a ref with a role map) with no parts filter
+    // shows only the parts its role clips drive: the others are alternate bodies (a kart's spare driver) in bind pose.
+    const roleParts = !this.ref.parts && this.ref.anims
+      ? new Set(Object.values(this.ref.anims).map(i => /^group\d+_(part\d+)/.exec(this.clips[i]?.name ?? '')?.[1]).filter(Boolean))
+      : null;
+    inner.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
       const name = /^part\d+$/.test(mesh.name) ? mesh.name : mesh.parent?.name ?? '';
-      if (/^part\d+$/.test(name)) this.modelParts.push({ mesh, name, visible: mesh.visible });
+      if (!/^part\d+$/.test(name)) return;
+      if (roleParts?.size) mesh.visible = roleParts.has(name);
+      this.modelParts.push({ mesh, name, visible: mesh.visible });
     });
     if (this.clips.length) this.mixer = new THREE.AnimationMixer(inner);
     return true;
