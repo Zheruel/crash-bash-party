@@ -1,0 +1,178 @@
+{
+  "recordings": {
+    "reuniting": {
+      "title": "Andrew Tate on Reuniting the World",
+      "source": "https://api.substack.com/api/v1/audio/upload/7ca53ae7-b635-4acc-b845-55b95488a95e/src",
+      "page": "https://substack.cobratate.com/p/andrew-tate-on-reuniting-the-world"
+    },
+    "learning": {
+      "title": "Andrew Tate on Learning The Fastest Way",
+      "source": "https://api.substack.com/api/v1/audio/upload/4ec4a11b-16f1-4066-aa5f-0e1058bac05d/src",
+      "page": "https://substack.cobratate.com/p/andrew-tate-on-learning-the-fastest"
+    }
+  },
+  "takes": [
+    {
+      "cue": 2,
+      "file": "sfx/custom/top-g/recordings/bugatti.mp3",
+      "text": "What color is your Bugatti?",
+      "recording": "reuniting",
+      "start": 87.46,
+      "end": 88.82,
+      "level": -13.9
+    },
+    {
+      "cue": 2,
+      "file": "sfx/custom/top-g/recordings/breathe-air.mp3",
+      "text": "Breathe air!",
+      "recording": "reuniting",
+      "start": 839.66,
+      "end": 840.84,
+      "level": -13.9
+    },
+    {
+      "cue": 3,
+      "file": "sfx/custom/top-g/recordings/what.mp3",
+      "text": "What?",
+      "recording": "learning",
+      "start": 227.88,
+      "end": 228.28,
+      "level": -12.2
+    },
+    {
+      "cue": 4,
+      "file": "sfx/custom/top-g/recordings/stop-it.mp3",
+      "text": "Stop it!",
+      "recording": "reuniting",
+      "start": 535.49,
+      "end": 536.09,
+      "level": -12.2
+    },
+    {
+      "cue": 5,
+      "file": "sfx/custom/top-g/recordings/oh.mp3",
+      "text": "Oh!",
+      "recording": "learning",
+      "start": 357.83,
+      "end": 358.15,
+      "level": -12.2
+    },
+    {
+      "cue": 6,
+      "file": "sfx/custom/top-g/recordings/duh.mp3",
+      "text": "Well, duh.",
+      "recording": "learning",
+      "start": 359.9,
+      "end": 360.5,
+      "level": -12.2
+    },
+    {
+      "cue": 7,
+      "file": "sfx/custom/top-g/recordings/flawless.mp3",
+      "text": "Flawless.",
+      "recording": "reuniting",
+      "start": 685.82,
+      "end": 686.66,
+      "level": -14.2
+    },
+    {
+      "cue": 12,
+      "file": "sfx/custom/top-g/recordings/jump.mp3",
+      "text": "Jump.",
+      "recording": "reuniting",
+      "start": 633.07,
+      "end": 633.4,
+      "level": -22
+    },
+    {
+      "cue": 13,
+      "file": "sfx/custom/top-g/recordings/easy.mp3",
+      "text": "Easy.",
+      "recording": "learning",
+      "start": 187.92,
+      "end": 188.35,
+      "level": -21.6
+    },
+    {
+      "cue": 14,
+      "file": "sfx/custom/top-g/recordings/do-it-again.mp3",
+      "text": "Do it again.",
+      "recording": "reuniting",
+      "start": 491.9,
+      "end": 492.38,
+      "level": -16
+    },
+    {
+      "cue": 15,
+      "file": "sfx/custom/top-g/recordings/got-this.mp3",
+      "text": "I got this.",
+      "recording": "reuniting",
+      "start": 542.43,
+      "end": 543.29,
+      "level": -20
+    },
+    {
+      "cue": 16,
+      "file": "sfx/custom/top-g/recordings/welcome.mp3",
+      "text": "You’re welcome.",
+      "recording": "learning",
+      "start": 53.76,
+      "end": 54.57,
+      "level": -19.5
+    },
+    {
+      "cue": 22,
+      "file": "sfx/custom/top-g/recordings/on-it.mp3",
+      "text": "I’m on it.",
+      "recording": "reuniting",
+      "start": 298.24,
+      "end": 299.27,
+      "level": -16.2
+    },
+    {
+      "cue": 23,
+      "file": "sfx/custom/top-g/recordings/hello.mp3",
+      "text": "Hello.",
+      "recording": "reuniting",
+      "start": 165.01,
+      "end": 165.38,
+      "level": -18.9
+    },
+    {
+      "cue": 24,
+      "file": "sfx/custom/top-g/recordings/quickly.mp3",
+      "text": "Quickly!",
+      "recording": "reuniting",
+      "start": 400.47,
+      "end": 401.0,
+      "level": -20.5
+    },
+    {
+      "cue": 25,
+      "file": "sfx/custom/top-g/recordings/brokie.mp3",
+      "text": "You’re a brokie.",
+      "recording": "reuniting",
+      "start": 312.72,
+      "end": 313.4,
+      "level": -21
+    },
+    {
+      "cue": 26,
+      "file": "sfx/custom/top-g/recordings/yes.mp3",
+      "text": "Yes!",
+      "recording": "reuniting",
+      "start": 703.83,
+      "end": 704.45,
+      "level": -21
+    },
+    {
+      "cue": 27,
+      "file": "sfx/custom/top-g/recordings/you-win.mp3",
+      "text": "You win.",
+      "recording": "learning",
+      "start": 246.18,
+      "end": 246.69,
+      "level": -21
+    }
+  ]
+}

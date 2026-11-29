@@ -3,6 +3,8 @@
 // its own sound id (FUN_8002aca0), and ids are block*0x32 + n per character. Hit voice = one of the four ids at
 // 0x8009e080 + engineChar*8 (rand(4)), the same in every level dump. tools/sfx_pitch.py builds
 // assets/audio/voices.json {families, ids} and pitch.json from the VABs. Proofs: docs/audio.md.
+import tateQuotes from '../../../assets/audio/tate-quotes.json';
+import steinQuotes from '../../../assets/audio/stein-quotes.json';
 import { sfx, sfxRate } from './sound';
 import { CHARACTERS, DISC_CHARACTER, WINNER_NAME_FRAME, winnerCheerFrame } from '../../shared/look';
 import { ASSET_BASE } from '../crash';
@@ -34,8 +36,6 @@ function load() {
 const engineOf = (char: number) => ENGINE[((char % CHARACTERS.length) + CHARACTERS.length) % CHARACTERS.length] ?? 1;
 const characterId = (char: number) => CHARACTERS[char]?.id;
 
-const TOP_G = 'sfx/custom/top-g/';
-const STEIN = 'sfx/custom/big-stein/';
 interface CustomVoices {
   announcement: { file: string };
   /** Hit ids 3-6, one take each. */
@@ -46,37 +46,25 @@ interface CustomVoices {
   results: { lose: string[]; draw: string[] };
 }
 
-// Recorded by tools/generate_custom_voices.py and levelled to the stock roster's mean for each cue, so they play at
+// The source recordings are levelled per cue, so they play at
 // gain 1. A custom character has a recording for every cue a stock character voices: 1 name, 2 taunt, 3-6 hit, 7 win,
 // the family c set (0xc jump, 0xd land, 0xe spin, 0xf pick-up, 0x10 throw, which Pogo also asks for) and the family b
 // set (0x16 dash start, 0x17 short call, 0x18 dash, 0x19-0x1b the win cheers; 0x1a also stands in for Cortex's
 // on-foot dash 0x1c). The remaining ids are foley (0xa / 0xb footsteps, 0x11, and the family b on-foot footsteps
 // 0x14 / 0x15) and come from Cortex's bank, whose scripts both characters run.
-const takes = (folder: string, cue: string, count: number) =>
-  Array.from({ length: count }, (_, i) => `${folder}${cue}-${i + 1}.mp3`);
-const voiceSet = (folder: string, announcement: string): CustomVoices => ({
-  announcement: { file: announcement },
-  hits: takes(folder, 'hit', 4),
-  cues: {
-    2: takes(folder, 'taunt', 3),
-    7: takes(folder, 'win', 2),
-    0xc: takes(folder, 'jump', 3),
-    0xd: takes(folder, 'land', 2),
-    0xe: takes(folder, 'spin', 2),
-    0xf: takes(folder, 'pickup', 3),
-    0x10: takes(folder, 'throw', 3),
-    0x16: takes(folder, 'dash-start', 1),
-    0x17: takes(folder, 'call', 1),
-    0x18: takes(folder, 'dash', 3),
-    0x19: takes(folder, 'cheer', 1),
-    0x1a: takes(folder, 'burst', 1),
-    0x1b: takes(folder, 'whoop', 1),
-  },
-  results: { lose: takes(folder, 'lose', 2), draw: takes(folder, 'draw', 1) },
-});
+function recordedVoiceSet(announcement: string, takes: { cue: number; file: string }[]): CustomVoices {
+  const cues: CustomVoices['cues'] = {};
+  for (const take of takes) (cues[take.cue] ??= []).push(take.file);
+  return {
+    announcement: { file: announcement },
+    hits: [3, 4, 5, 6].map(id => cues[id]![0]),
+    cues,
+    results: { lose: [], draw: [] },
+  };
+}
 const CUSTOM_VOICES: Partial<Record<string, CustomVoices>> = {
-  'big-stein': voiceSet(STEIN, 'sfx/custom/big-stein.mp3'),
-  'top-g': voiceSet(TOP_G, TOP_G + 'name.mp3'),
+  'big-stein': recordedVoiceSet('sfx/custom/big-stein.mp3', steinQuotes.takes),
+  'top-g': recordedVoiceSet('sfx/custom/top-g/name.mp3', tateQuotes.takes),
 };
 const customVoices = (char: number) => CUSTOM_VOICES[characterId(char) ?? ''];
 /** The custom recording for cue `n` (block-relative id), its pitch and its level. */

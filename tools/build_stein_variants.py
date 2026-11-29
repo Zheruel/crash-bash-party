@@ -11,10 +11,16 @@ from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
 MODELS = Path(__file__).resolve().parents[1] / 'assets/models'
-# A face atlas the size of a disc texture page: 128 texels, a 256-colour CLUT and 15-bit colour.
-PS1_TEXTURE = ['-filter', 'Lanczos', '-resize', '128x128!', '+dither', '-colors', '256',
-               '-channel', 'RGB', '-fx', 'round(u*31)/31', '+channel', '-strip',
-               '-define', 'png:exclude-chunk=time,date', 'png:-']
+
+
+# Preserve the disc palette and nearest-neighbour sampling at each atlas size.
+def portrait_texture(size=128):
+    resize = ['-filter', 'Lanczos', '-resize', f'{size}x{size}!'] if size else []
+    return [*resize, '+dither', '-colors', '256',
+            '-channel', 'RGB', '-fx', 'round(u*31)/31', '+channel', '-strip',
+            '-define', 'png:exclude-chunk=time,date', 'png:-']
+
+
 # Cortex is the animation and equipment donor for Big Stein.
 DONORS = [970, 954, 890, 828, 812, 844, 938, 858, 874, 906]
 
@@ -309,7 +315,7 @@ def build(donor, number, body, *, base_model=9001, rig_name='BigSteinRig', perso
         start = view.get('byteOffset', 0)
         atlas = subprocess.check_output(['magick','-','-colorspace','Gray','-evaluate','multiply','0.9',
             '-evaluate','add','10%','-colorspace','sRGB','-channel','R','-evaluate','set','0','+channel',
-            *PS1_TEXTURE], input=base_data[start:start+view['byteLength']])
+            *portrait_texture(size=None)], input=base_data[start:start+view['byteLength']])
         frozen_texture = len(doc['textures'])
         doc['textures'].append(dict(source=len(doc['images']), sampler=ns))
         doc['images'].append(dict(name='Frozen portrait atlas', mimeType='image/png', bufferView=add_view(atlas)))

@@ -9,7 +9,7 @@ import struct
 import subprocess
 from collections import defaultdict
 
-from build_stein_variants import PS1_TEXTURE
+from build_stein_variants import portrait_texture
 from custom_character_assets import add_group_clips, gouraud
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -100,35 +100,106 @@ def band(n, a,b,width,color):
 
 hips=node('BigStein',xyz=(0,.67,0)); chest=node('Jacket',hips,(0,.025,0))
 head=node('Head',chest,(0,.577,.012))
-navy='303269'; trim='242548'; piping='515487'; skin='dd8954'; gold='ecc05d'; pants='37384c'
+navy='34346f'; trim='242548'; piping='484879'; skin='dd8954'; gold='ecc05d'; pants='37384c'
 lathe(hips,[(-.075,.184,.113,0,0),(.035,.19,.13,0,0),(.09,.16,.116,0,0)],pants)
-lathe(chest,[(0,.171,.127,0,0),(.06,.208,.148,0,0),(.30,.25,.157,.004,0),
-             (.455,.312,.151,-.004,0),(.515,.265,.133,-.009,0),(.55,.104,.096,0,0)],navy)
-lathe(chest,[(0,.18,.131,0,0),(.033,.199,.143,0,0)],trim)
-lathe(chest,[(.455,.099,.084,.015,0),(.63,.092,.083,.018,0)],skin)
-# Open standing collar, cut low at the throat. Raised outside edge also reads from the back.
-collar=[]
-for i in range(11):
-    a=.40+i*(2*math.pi-.8)/10
-    collar.append(((.16*math.sin(a),.47,.132*math.cos(a)),
-                   (.172*math.sin(a),.597-.083*max(0,math.cos(a))**3,.148*math.cos(a))))
-for (a,b),(c,d) in zip(collar,collar[1:]):
-    poly(chest,[a,c,d,b],trim)
-    poly(chest,[b,d,(d[0]*.85,d[1]-.008,d[2]*.85),(b[0]*.85,b[1]-.008,b[2]*.85)],piping)
-poly(chest,[(-.076,.526,.135),(0,.368,.156),(.076,.526,.135)],skin)
-for s in (-1,1): band(chest,(0,.367,.157),(s*.078,.53,.139),.009,gold)
-band(chest,(0,.344,.157),(0,.377,.157),.016,gold)
-# Portrait's red diamond monogram, registered on the left breast.
-p=[(.099,.34,.151),(.181,.344,.132),(.181,.43,.132),(.099,.426,.151)]
-uv=[(779/1254,1146/1254),(939/1254,1146/1254),(939/1254,968/1254),(779/1254,968/1254)]
-for ii in [(0,1,2),(0,2,3)]: tri(chest,[p[i] for i in ii],'ffffff',[uv[i] for i in ii])
+def portrait_panel(n, points, pixels, tint='ffffff'):
+    uv = [(u/1254, v/1254) for u,v in pixels]
+    for i in range(1, len(points)-1):
+        indices = (0,i,i+1)
+        tri(n, [points[k] for k in indices], tint, [uv[k] for k in indices])
 
+
+# Cut the pullover in panels. The two front panels meet at the brass pull
+# and run up either side of the open collar, following the portrait's placket.
+jacket_rows = [
+    # height, width, depth, center seam, breast, outer seam (portrait pixels)
+    (0,    .177,.126, (672,1242), (872,1228), (1021,1197)),
+    (.14,  .224,.151, (672,1190), (870,1175), (1040,1140)),
+    (.30,  .263,.162, (674,1100), (857,1087), (1054,1080)),
+    (.395, .295,.166, (672,1006),  (860,988),  (1041,979)),
+    (.455, .319,.155, (600,899),  (834,885),  (1003,910)),
+    (.494, .270,.137, (575,850),  (823,851),  (935,857)),
+]
+for side in (-1,1):
+    sections = []
+    for y,w,d,center,breast,seam in jacket_rows:
+        opening = max(0, (y-.395)*.70)
+        sections.append([(side*opening,y,d), (side*w*.53,y,d*.94),
+                         (side*w*.91,y,d*.64), (side*w,y,0),
+                         (side*w*.82,y,-d*.72), (side*w*.46,y,-d*.96),(0,y,-d)])
+    def jacket_uv(row):
+        center, breast, seam = jacket_rows[row][3:]
+        if side < 0:
+            return [center, (1344-breast[0], breast[1]), (1344-seam[0],seam[1])]
+        # The open zipper's right edge climbs towards the raised collar.
+        u,v = center
+        return [(1344-u,v),breast,seam]
+    for i,(low,high) in enumerate(zip(sections,sections[1:])):
+        for k in range(len(low)-1):
+            corners = [low[k],low[k+1],high[k+1],high[k]]
+            if k<2:
+                lo,hi = jacket_uv(i),jacket_uv(i+1)
+                portrait_panel(chest,corners,[lo[k],lo[k+1],hi[k+1],hi[k]])
+            else:
+                poly(chest,corners if side>0 else corners[::-1],navy)
+    poly(chest,sections[0],trim)
+    top=sections[-1]
+    # Slope the shoulders up to the foot of the collar. This ring also
+    # closes the shoulder when the upper arm swings away from the chest.
+    inset=[(side*.070,.513,.133),(side*.124,.527,.091),
+           (side*.145,.537,.047),(side*.152,.537,0),
+           (side*.128,.536,-.080),(side*.068,.534,-.125),(0,.533,-.144)]
+    # Extend the yoke beneath the collar lining to the neck.
+    for a,b in zip(inset[1:],inset[2:]):
+        poly(chest,[a,b,(b[0]*.65,b[1],b[2]*.65),(a[0]*.65,a[1],a[2]*.65)],navy)
+    for k in range(len(top)-1):
+        panel=[top[k],top[k+1],inset[k+1],inset[k]]
+        if k<2:
+            seam=jacket_uv(-1)
+            edge=[(573,841),(531,831),(451,833)] if side<0 else [(771,841),(811,828),(894,817)]
+            portrait_panel(chest,panel,[seam[k],seam[k+1],edge[k+1],edge[k]])
+        else:
+            poly(chest,panel if side>0 else panel[::-1],navy)
+lathe(chest,[(0,.180,.134,0,0),(.026,.195,.140,0,0)],trim)
+# Continue the chest opening into the neck, using the warm shadows under
+# the portrait's chin. Shared edges keep the throat continuous when viewed from above.
+front_neck=[(-.070,.513,.135),(.070,.513,.135),(.087,.650,.048),(-.087,.650,.048)]
+neck_uv=[(573,841),(771,841),(778,785),(568,828)]
+portrait_panel(chest,[(0,.395,.166),*front_neck[:2]],[(672,1006),*neck_uv[:2]])
+portrait_panel(chest,front_neck,neck_uv)
+neck_rings = []
+for i in range(9):
+    angle=math.radians(42+i*276/8)
+    neck_rings.append([(.131*math.sin(angle),.504,.147*math.cos(angle)),
+                       (.103*math.sin(angle),.650,.104*math.cos(angle)-.027)])
+neck_rings[0]=[front_neck[1],front_neck[2]]
+neck_rings[-1]=[front_neck[0],front_neck[3]]
+for left,right in zip(neck_rings,neck_rings[1:]):
+    poly(chest,[left[0],right[0],right[1],left[1]],skin)
+upper_neck=[row[1] for row in neck_rings]
+base_skull=[(x*.93,.789,z-.019) for x,y,z in upper_neck]
+for i in range(len(upper_neck)):
+    j=(i+1)%len(upper_neck)
+    poly(chest,[upper_neck[i],upper_neck[j],base_skull[j],base_skull[i]],skin)
+poly(chest,base_skull,skin)
+# Flared collar with a dark lining and a folded lip, open down to the zipper.
+collar=[]
+for i in range(15):
+    a=.45+i*(2*math.pi-.9)/14
+    front=max(0,math.cos(a))
+    x,z=math.sin(a),math.cos(a)
+    height=.610-.098*front**3
+    collar.append([(.156*x,.532-.021*front**3,.149*z),(.201*x,height,.169*z),
+                   (.184*x,height+.004,.153*z),(.121*x,.491,.113*z)])
+for left,right in zip(collar,collar[1:]):
+    for k,color in enumerate((navy,piping,'1e1e3f')):
+        poly(chest,[left[k],right[k],right[k+1],left[k+1]],color)
 # The back repeats the jacket's red diamond so the motif is readable while racing.
-crest = [(0,.409,-.148),(.084,.325,-.151),(0,.243,-.153),(-.084,.325,-.151)]
+crest = [(0,.409,-.166),(.084,.325,-.166),(0,.243,-.166),(-.084,.325,-.166)]
 for a,b in zip(crest, crest[1:]+crest[:1]):
     band(chest,a,b,.011,'d32d3c')
 for x,y0,y1 in [(-.026,.287,.362),(0,.270,.380),(.026,.287,.362)]:
-    band(chest,(x,y0,-.153),(x,y1,-.153),.008,'d32d3c')
+    band(chest,(x,y0,-.166),(x,y1,-.166),.008,'d32d3c')
 
 # A closed cranial volume. Trace the portrait silhouette and place relief landmarks at
 # the brows, nose, lips and chin. UVs stay registered even from a three-quarter view.
@@ -141,9 +212,14 @@ depths=[-.015,-.015,.006,.003,-.015,.003,-.008,.004,.015,.005,.014,.033,.053,.07
 landmarks=[(435,203,.115),(562,136,.088),(319,251,.060),(635,235,.063),(385,331,.108),
  (476,315,.142),(608,275,.115),(344,397,.094),(461,374,.154),(511,350,.156),
  (646,320,.108),(392,461,.104),(480,431,.135),(548,402,.135),(643,368,.104),
- (491,448,.166),(507,564,.212),(577,586,.211),(614,536,.188),(426,531,.118),
+ (491,448,.166),(507,564,.239),(577,586,.242),(614,536,.210),(426,531,.118),
  (684,457,.105),(689,513,.113),(682,547,.120),(652,593,.128),(528,643,.143),
  (489,630,.128),(550,665,.151),(694,685,.102),(579,763,.147),(380,172,.093),
+ (505,393,.165),(550,438,.159),(528,544,.236),(580,550,.247),
+ (487,594,.141),(621,602,.151),(596,647,.156),(401,502,.102),
+ (353,527,.025),(380,571,.034),(775,412,.036),(750,453,.028),
+ (426,212,.092),(466,149,.120),(520,94,.111),(610,49,.054),
+ (314,219,.070),(291,314,.035),(690,232,.089),(717,313,.082),
  (495,67,.057),(690,153,.052),(736,277,.078),(294,385,.060),(757,428,.039)]
 # Ear clip the outline, then split the containing triangle for each internal landmark.
 # Rotate unconstrained internal edges toward a Delaunay triangulation for cleaner facets.
@@ -179,41 +255,77 @@ while True:
 
 def skull(u,v,z):
     dx,dy=u-620,v-795
-    return (.00083*(dx-.24*dy),.00083*(-dy-.24*dx),z)
+    return (.00083*(dx-.115*dy),.00083*(-dy-.115*dx),z)
 points=[skull(u,v,z) for (u,v),z in zip(verts,depths)]
 for t in face:
     t=t[::-1]; tri(head,[points[i] for i in t],'ffffff',[(verts[i][0]/1254,verts[i][1]/1254) for i in t])
-# Receding temples, strong jaw, swept-back silver crown and tapered nape.
-rim=points[:len(outline)]; rear=[]; crown=[]
-for x,y,z in rim:
-    rear.append((x*.91,.31+(y-.31)*.86,-.092 if y<.20 else -.137))
-    crown.append((x*.63,.34+(y-.34)*.69,-.169 if y<.22 else -.195))
-hair=['a6a0a6','bbb3b5','918b96','b3aeb4','8c858e']
-for i in range(len(rim)):
-    j=(i+1)%len(rim); is_hair=i<6 or i>=21
-    poly(head,[rim[i],rim[j],rear[j],rear[i]],hair[i%5] if is_hair else skin)
-    col=hair[(i+2)%5] if is_hair or rear[i][1]>.18 else 'b9744d'
-    poly(head,[rear[i],rear[j],crown[j],crown[i]],col)
+# Continue the traced hairline around the skull in swept locks. The two
+# halves (crown and jaw) share their temple edges and meet at the nape.
+hairline = list(range(21,len(outline))) + list(range(7))
+jawline = list(range(6,22))[::-1]
+stops = (0,.22,.49,.74,1)
+def nape(t):
+    arc=math.pi*t
+    return (-.147*math.cos(arc), .252-.071*math.sin(arc)+.012*t+.010*math.sin(7*arc),
+            -.105-.104*math.sin(arc))
 
-# Follow the occiput with horizontal sections instead of fanning every facet into
-# a single point. A clipped nape and staggered ridges suggest combed-back waves.
-rear_rows=[]
-for y in sorted({p[1] for p in crown}):
-    cuts=[p for p in crown if p[1]==y]
-    for a,b in zip(crown,crown[1:]+crown[:1]):
-        if min(a[1],b[1])<y<max(a[1],b[1]):
-            t=(y-a[1])/(b[1]-a[1]); cuts.append(tuple(u+t*(v-u) for u,v in zip(a,b)))
-    left,right=min(cuts),max(cuts)
-    row=[]
-    for j,f in enumerate((0,.24,.53,.79,1)):
-        x=left[0]+f*(right[0]-left[0]); z=left[2]+f*(right[2]-left[2]); width=right[0]-left[0]
-        row.append((x,y,z-width*.16*math.sin(math.pi*f)))
-    rear_rows.append(row)
-for low,high in zip(rear_rows,rear_rows[1:]):
-    for j in range(4):
-        y=(low[j][1]+high[j][1])/2
-        color='af795b' if y<.19 else ['908993','aaa3a8','a69fa4','908993'][j]
-        poly(head,[low[j],high[j],high[j+1],low[j+1]],color)
+def wrap_rows(indices, hair):
+    rows=[]
+    for j,i in enumerate(indices):
+        x,y,z=points[i]
+        t=j/(len(indices)-1)
+        end=nape(t)
+        # Cheeks and chin recede sharply under the ears. The cranium
+        # keeps its width farther back before turning down to the neck.
+        row=[]
+        for f in stops:
+            arc=math.sin(math.pi*f)
+            curve=f*f if hair else f
+            fullness=math.sin(math.pi*t)
+            sweep = .038*arc*fullness if hair else 0
+            ridge = .013*math.sin(j*2.1+.6)*arc*fullness if hair else 0
+            row.append((x*(1-f)+end[0]*f + .13*x*arc + sweep,
+                        y*(1-curve)+end[1]*curve+(.041 if hair else -.013)*arc*fullness+ridge,
+                        z*(1-f)+end[2]*f-(.125 if hair else .027)*arc*fullness-ridge))
+        rows.append(row)
+    return rows
+
+# Sample broad, continuous silver planes from the reference quiff. Carry
+# each light/dark ridge back to the nape, with shadow beneath the overhang.
+locks=wrap_rows(hairline, True)
+# Each ridge starts at its own temple or crown texels. As it sweeps
+# rearward its UV follows the highlight into the corresponding silver lock.
+roots_uv=[(348,459),(293,433),(252,378),(274,302),(254,253),(288,150),
+          (356,100),(374,62),(503,29),(607,44),(654,99),(731,117),
+          (757,231),(787,275),(770,363)]
+tips_uv=[(319,438),(308,411),(291,370),(297,329),(286,242),(332,167),
+         (388,135),(422,98),(506,77),(568,70),(623,112),(683,150),
+         (688,210),(719,267),(711,324)]
+def lock_uv(j, f):
+    return tuple(a+(b-a)*f for a,b in zip(roots_uv[j],tips_uv[j]))
+for j,(left,right) in enumerate(zip(locks,locks[1:])):
+    for k,(near,far) in enumerate(zip(stops,stops[1:])):
+        shade=('faf7fa','eeeaf0','dcd6df','c9c1cb')[k]
+        portrait_panel(head,[left[k],right[k],right[k+1],left[k+1]],
+                       [lock_uv(j,near),lock_uv(j+1,near),
+                        lock_uv(j+1,far),lock_uv(j,far)],shade)
+cheeks=wrap_rows(jawline,False)
+# Restore the common seam on either side of the head.
+cheeks[0],cheeks[-1]=locks[0],locks[-1]
+for j,(left,right) in enumerate(zip(cheeks,cheeks[1:])):
+    for k in range(len(stops)-1):
+        poly(head,[right[k],left[k],left[k+1],right[k+1]],skin)
+# Both arcs sample the same nape curve with different numbers of vertices.
+# Stitch their terminal polylines so no light leaks through the neckline.
+j=k=0
+while j+1<len(locks) or k+1<len(cheeks):
+    advance_hair=(j+1)/(len(locks)-1) <= (k+1)/(len(cheeks)-1)
+    if advance_hair:
+        poly(head,[locks[j][-1],cheeks[k][-1],locks[j+1][-1]],skin)
+        j+=1
+    else:
+        poly(head,[locks[j][-1],cheeks[k][-1],cheeks[k+1][-1]],skin)
+        k+=1
 
 arms=[]; elbows=[]; thighs=[]; knees=[]
 for s,label in [(-1,'R'),(1,'L')]:
@@ -239,7 +351,7 @@ for s,label in [(-1,'R'),(1,'L')]:
     lathe(knee,[(-.38,.101,.151,.055,0),(-.361,.105,.162,.055,0)],'68606a')
 
 # One mesh per moving rigid part, one primitive per material on that part.
-atlas=subprocess.check_output(['magick',str(portrait),'-background','#252434','-alpha','remove',*PS1_TEXTURE])
+atlas=subprocess.check_output(['magick',str(portrait),'-background','#252434','-alpha','remove',*portrait_texture(512)])
 g['images']=[dict(name='Portrait atlas',mimeType='image/png',bufferView=view(atlas))]
 g['samplers']=[dict(magFilter=9728,minFilter=9728,wrapS=33071,wrapT=33071)]
 g['textures']=[dict(source=0,sampler=0)]

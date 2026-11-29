@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game voice comparison</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.45 var(--font-sans,system-ui,sans-serif);color:var(--foreground,CanvasText)}
+*{box-sizing:border-box}body{margin:0}main{max-width:800px;margin:auto}h1{font-size:clamp(22px,4vw,34px);letter-spacing:-.04em;margin:0 0 16px}button,select{font:inherit;color:inherit;border:1px solid var(--border,GrayText);background:var(--secondary,ButtonFace);border-radius:7px;padding:7px 12px;cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--ring,Highlight);outline-offset:2px}button:disabled{opacity:.5;cursor:default}.bar{display:flex;align-items:center;gap:8px}.bar select{min-width:0;flex:1}.bar button{font-size:22px;line-height:1;width:40px;height:40px}.matchup{display:flex;align-items:center;gap:10px;margin-bottom:10px}.players{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}article{min-width:0;border:1px solid var(--border,GrayText);border-radius:var(--radius,10px);padding:16px;background:var(--card,Canvas)}article.playing{outline:2px solid var(--ring,Highlight);outline-offset:-2px}.person{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700}.person img{width:42px;height:42px;object-fit:contain}.pixel{image-rendering:pixelated}p{margin:10px 0}.line{min-height:3em}.controls{display:flex;align-items:center;gap:10px}.small,footer{font-size:13px;opacity:.82}footer{margin-top:12px}article a{display:inline-block;margin-top:12px}a{color:var(--info,LinkText)}#pair{font-weight:650}.review{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.review label{font-size:14px}.review select{font-size:14px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:480px){.players{gap:8px}article{padding:12px}.person{display:grid;gap:3px}.controls{flex-wrap:wrap}.line{font-size:15px}.small{font-size:12px}}
+</style></head><body><main>
+<h1>Game voice comparison</h1>
+<div class="matchup"><label for="character">Matchup</label> <select id="character"><option value="tate">Top G vs. Crash</option><option value="stein">Big Stein vs. Crash</option></select></div>
+<div class="bar"><label for="scenario" class="sr">Game scenario</label><select id="scenario"></select><button id="prev" aria-label="Previous scenario">‹</button><button id="next" aria-label="Next scenario">›</button></div>
+<div class="players"><article id="custom"><div class="person"><img alt=""><span id="performer"></span></div><p class="line"></p><div class="controls"><button>Play</button><span class="small"></span></div><a class="small" target="_blank" rel="noreferrer">Source recording ↗</a></article>
+<article id="crash"><div class="person"><img class="pixel" alt="">Crash</div><p class="line"></p><div class="controls"><button>Play</button><span class="small"></span></div></article></div>
+<div class="review"><button id="pair">Play both in order</button><label for="verdict">My pick</label><select id="verdict"><option value="">Unreviewed</option><option>Keep</option><option>Revisit</option></select><span id="status" aria-live="polite" class="small"></span></div>
+<footer>Crash plays at the original cue pitch. <span id="sources"></span></footer>
+</main><script>
+const data = /* REVIEW_DATA */;
+const scenario = document.querySelector('#scenario'), verdict = document.querySelector('#verdict');
+const statusLine = document.querySelector('#status'), pair = document.querySelector('#pair');
+const sides = ['custom','crash'];
+const character = document.querySelector('#character');
+const roster = () => data.characters[character.value];
+const row = () => roster().rows[Number(scenario.value)];
+const storageKey = () => character.value+'-audition-v1/'+row().group+'/'+row().name;
+function changeMatchup() {
+  const previous = scenario.value;
+  scenario.replaceChildren();
+  const groups = new Map();
+  for (const [index,entry] of roster().rows.entries()) {
+    if (!groups.has(entry.group)) {
+      const group = document.createElement('optgroup');
+      group.label=entry.group;groups.set(entry.group,group);scenario.append(group);
+    }
+    groups.get(entry.group).append(new Option(entry.group+' · '+entry.name,index));
+  }
+  if (previous && Number(previous)<roster().rows.length) scenario.value=previous;
+  document.querySelector('#performer').textContent=character.value==='tate'?'Top G':'Big Stein';
+  const sources=document.querySelector('#sources');
+  sources.replaceChildren();
+  for (const source of roster().sources) {
+    const link=document.createElement('a');
+    link.textContent=source.title+' ↗';link.href=source.url;link.target='_blank';link.rel='noreferrer';
+    if (sources.childNodes.length) sources.append(' · ');
+    sources.append(link);
+  }
+  update();
+}
+let player=null, generation=0, activeSide=null, comparing=false;
+function stop() {
+  generation++; activeSide=null;comparing=false;
+  if (player) {player.onended=null;player.pause();player=null;}
+  for (const side of sides) {
+    const card=document.getElementById(side);
+    card.classList.remove('playing');card.querySelector('button').textContent='Play';
+  }
+  pair.textContent='Play both in order';statusLine.textContent='';
+}
+function update() {
+  stop();
+  for (const side of sides) {
+    const card=document.getElementById(side), cue=row()[side];
+    card.querySelector('img').src=data.portraits[side==='custom'?character.value:side];
+    card.querySelector('.line').textContent=cue?.label ?? 'Silent in this scenario';
+    card.querySelector('button').disabled=!cue;
+    card.querySelector('.controls span').textContent=cue ? (data.media[cue.file].seconds/cue.rate).toFixed(2)+' s' : '';
+    const link=card.querySelector('a');
+    if (link) {
+      link.hidden=cue?.start==null;link.style.display=link.hidden?'none':'';
+      if (!link.hidden) {
+        link.href=cue.source+'#t='+cue.start+','+cue.end;
+        link.textContent='Source at '+new Date(cue.start*1000).toISOString().slice(11,19)+' ↗';
+      }
+    }
+  }
+  pair.disabled=!sides.some(side=>row()[side]);
+  try {verdict.value=localStorage.getItem(storageKey()) || '';} catch {verdict.value='';}
+}
+function playSequence(queue,token) {
+  if (token!==generation) return;
+  if (!queue.length) {stop();return;}
+  const [side,...rest]=queue, cue=row()[side], card=document.getElementById(side);
+  activeSide=side;card.classList.add('playing');card.querySelector('button').textContent='Stop';
+  const audio=new Audio(data.media[cue.file].url);player=audio;audio.volume=.9;
+  audio.preservesPitch=false;audio.playbackRate=cue.rate;
+  const failed=()=>{if(token===generation){stop();statusLine.textContent='Audio could not play.';}};
+  audio.onerror=failed;
+  audio.onended=()=>{
+    card.classList.remove('playing');card.querySelector('button').textContent='Play';
+    playSequence(rest,token);
+  };
+  audio.play().catch(failed);
+}
+for (const side of sides) document.querySelector('#'+side+' button').onclick=()=>{
+  const wasPlaying=activeSide===side;stop();if (!wasPlaying) playSequence([side],generation);
+};
+pair.onclick=()=>{const wasComparing=comparing;stop();if(!wasComparing){comparing=true;pair.textContent='Stop';playSequence(sides.filter(side=>row()[side]),generation);}};
+scenario.onchange=update;
+function step(delta) {scenario.selectedIndex=(scenario.selectedIndex+scenario.length+delta)%scenario.length;update();}
+document.querySelector('#prev').onclick=()=>step(-1);document.querySelector('#next').onclick=()=>step(1);
+verdict.onchange=()=>{try{localStorage.setItem(storageKey(),verdict.value);statusLine.textContent='Saved on this device.';}catch{statusLine.textContent='Storage unavailable.';}};
+character.onchange=changeMatchup;
+changeMatchup();
+</script></body></html>

@@ -160,12 +160,13 @@ Nothing was listened to by a human.
 * `VOICE_VOL` is the one level of every voice and announcer cue in `voice.ts`.
 
 ## Custom characters (Big Stein, Top G)
-Both run Cortex's scripts (engine 3). `CUSTOM_VOICES` gives each its own original line set (generated locally by
-`tools/generate_custom_voices.py`, no real recordings or quotes) for every voiced id: 1 name, 2 taunt, 3-6 hit, 7 win, 0xc jump, 0xd land,
-0xe spin, 0xf pick-up, 0x10 throw (Pogo included), 0x16 dash start, 0x17 call, 0x18 dash, 0x19-0x1b win cheers. Cues with several takes
-pick one at random; each take is level-matched to the stock roster's mean for that cue. Foley ids (0xa, 0xb, 0x11, 0x14, 0x15, 0x1c)
-come from Cortex's bank. Lose and draw takes exist on disk but are unused, as the original never voices a loser or a draw. Character
-select plays the name call (`announceHero`).
+Both characters run Cortex's scripts (engine 3). Big Stein's character cues use excerpts of Jeffrey Epstein speaking in the Steve Bannon interview, release file EFTA01600824. The in-game announcer still calls his roster name. Top G uses Andrew Tate’s own recordings from [Reuniting the World](https://substack.cobratate.com/p/andrew-tate-on-reuniting-the-world) and [Learning the Fastest Way](https://substack.cobratate.com/p/andrew-tate-on-learning-the-fastest).
+
+The Big Stein runtime reads `assets/audio/stein-quotes.json` for its take assignments. The manifest records the source video, in/out points in seconds, and mastering levels. Run `python3 tools/cut_stein_quotes.py path/to/EFTA01600824.mp4` to recut the speech and `python3 tools/build_voice_review.py` to refresh the standalone [Crash comparison](../assets/audio/voice-review.html). [Source footage and transcript](https://tommycarstensen.com/epstein/data/transcripts/EFTA01600824.html)
+
+Top G’s cut list is in `assets/audio/tate-quotes.json`. To rebuild, pass local copies of its two source audio files to `python3 tools/cut_tate_quotes.py --reuniting reuniting.mp3 --learning learning.mp3`, then run `python3 tools/build_voice_review.py`. The listening page keeps separate review picks for Top G and Big Stein.
+
+Cue 1 is the announcer, 2 is taunt and select, 3–6 are hits, and 7 is the winner's reaction. The movement cues cover jump, land, spin, pickup and throw (0xc–0x10), dash start, call and dash (0x16–0x18), and the Polar victory beats (0x19–0x1b). The on-foot Polar dash uses 0x1a for a custom rider. Footsteps and landing impacts come from Cortex's bank. The original leaves defeats and draws silent.
 
 ## Not rendered / unknown
 * seq0 of every t10/t14 (identical 786-event single-channel sequence, program 0 of each bank, 12384 ticks): purpose unknown.
