@@ -36,8 +36,12 @@ def cut(source, take):
 
 
 if __name__ == '__main__':
-    manifest = json.loads((AUDIO / 'tate-quotes.json').read_text())
-    parser = argparse.ArgumentParser(description=__doc__)
+    options = argparse.ArgumentParser(add_help=False)
+    options.add_argument('--manifest', type=Path, default=AUDIO / 'tate-quotes.json',
+                         help='character quote manifest, such as assets/audio/bijan-quotes.json')
+    args, _ = options.parse_known_args()
+    manifest = json.loads(args.manifest.read_text())
+    parser = argparse.ArgumentParser(parents=[options], description='Cut character cues from source recordings.')
     for key, episode in manifest['recordings'].items():
         parser.add_argument('--' + key, type=Path, required=True, help=episode['title'])
     sources = vars(parser.parse_args())

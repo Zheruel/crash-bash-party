@@ -9,6 +9,7 @@ __pycache__/
 .DS_Store
 assets/portraits/*
 !assets/portraits/top-g.png
+!assets/portraits/bijan-bowen.png
 web/test-results/
 local-backup/
 tools/emu/*.png

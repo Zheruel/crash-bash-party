@@ -33,6 +33,7 @@ type TankPaint = {
 const CHEER_LOAD_TICKS = [7, 8, 7, 8, 7, 8, 7, 8];
 const TANK_ARMOR = new Set(['tex0', 'tex1', 'tex4', 'tex14', 'tex16', 'tex17', 'tex18']);
 const TANK_PAINT: Partial<Record<string, TankPaint>> = {
+  'bijan-bowen': { color: [0.56, 0.94, 0.67], materials: new WeakMap() },
   'top-g': { color: [1, 0.77, 0.59], materials: new WeakMap() },
 };
 

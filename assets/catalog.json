@@ -718,6 +718,109 @@
      }
     }
    }
+  },
+  {
+   "id": "bijan-bowen",
+   "name": "Bijan Bowen",
+   "model": 9201,
+   "portrait": "portraits/bijan-bowen.png",
+   "height": 1.745,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "action": 2,
+    "hit": 3,
+    "win": 4,
+    "lose": 5,
+    "carry": 6,
+    "carryRun": 7,
+    "lift": 8,
+    "throw": 9,
+    "jump": 10,
+    "spin": 11,
+    "carryJump": 12,
+    "taunt": 13
+   },
+   "variants": {
+    "pogo": {
+     "model": 9202,
+     "scale": 3.048,
+     "offset": [
+      0,
+      -0.119,
+      0
+     ],
+     "yaw": 0,
+     "anims": {
+      "idle": 2,
+      "hop": 2,
+      "jump": 3,
+      "action": 3,
+      "win": 3,
+      "hit": 2,
+      "lose": 0
+     }
+    },
+    "polarBear": {
+     "model": 9203,
+     "scale": 3.048,
+     "offset": [
+      0,
+      0.0,
+      0
+     ],
+     "yaw": 0,
+     "anims": {
+      "idle": 0,
+      "push": 0,
+      "hit": 6,
+      "win": 5,
+      "lose": 0,
+      "action": 0
+     }
+    },
+    "polarFoot": {
+     "model": 9208,
+     "scale": 3.2,
+     "anims": {
+      "idle": 0,
+      "run": 1,
+      "action": 2,
+      "hit": 3,
+      "win": 4,
+      "lose": 4
+     }
+    },
+    "polarMelt": {
+     "model": 9213,
+     "scale": 3.2,
+     "anims": {
+      "idle": 0,
+      "push": 0,
+      "hit": 6,
+      "frozen": 7,
+      "win": 5,
+      "lose": 0,
+      "action": 0
+     }
+    },
+    "tank": {
+     "model": 9204,
+     "scale": 2.6,
+     "offset": [
+      0,
+      0.472,
+      0
+     ],
+     "yaw": 0,
+     "anims": {
+      "idle": 4,
+      "win": 0,
+      "hit": 2,
+      "lose": 3
+     }
+    }
+   }
   }
  ],
  "arenas": {
@@ -1345,6 +1448,160 @@
   },
   "podiumChar_top-g": {
    "model": 9112,
+   "scale": 0.9
+  },
+  "dashRace.kart.bijan-bowen": {
+   "model": 9205,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "action": 2,
+    "jump": 3,
+    "hit": 4,
+    "win": 0,
+    "lose": 4
+   }
+  },
+  "dashRace.sea.bijan-bowen": {
+   "model": 9206,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "action": 2,
+    "jump": 3,
+    "hit": 4,
+    "win": 0,
+    "lose": 4
+   }
+  },
+  "rdRider_bijan-bowen": {
+   "model": 9207,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 1,
+    "run": 0,
+    "action": 2,
+    "throw": 4,
+    "jump": 4,
+    "hit": 0,
+    "win": 3,
+    "lose": 4,
+    "taunt": 3,
+    "spin": 2
+   }
+  },
+  "ddChar_bijan-bowen": {
+   "model": 9208,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "action": 2,
+    "jump": 2,
+    "hit": 3,
+    "win": 4,
+    "lose": 4,
+    "throw": 4
+   }
+  },
+  "mmMallet_bijan-bowen": {
+   "model": 9209,
+   "scale": 3.398,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "hit": 2,
+    "action": 3,
+    "win": 4,
+    "charge": 5,
+    "lose": 2,
+    "jump": 3
+   }
+  },
+  "kkCarry_bijan-bowen": {
+   "model": 9210,
+   "scale": 3.398,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 3,
+    "hit": 2,
+    "jump": 1,
+    "action": 4,
+    "win": 1,
+    "lose": 2
+   }
+  },
+  "mmAura_bijan-bowen": {
+   "model": 862,
+   "scale": 3.398,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "parts": [
+    "part1"
+   ]
+  },
+  "bdPilot.bijan-bowen": {
+   "model": 9211,
+   "scale": 4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 4,
+    "hit": 3,
+    "action": 2,
+    "lose": 5,
+    "win": 1
+   }
+  },
+  "podiumChar_bijan-bowen": {
+   "model": 9212,
    "scale": 0.9
   }
  }

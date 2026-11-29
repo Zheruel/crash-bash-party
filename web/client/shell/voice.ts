@@ -3,6 +3,7 @@
 // its own sound id (FUN_8002aca0), and ids are block*0x32 + n per character. Hit voice = one of the four ids at
 // 0x8009e080 + engineChar*8 (rand(4)), the same in every level dump. tools/sfx_pitch.py builds
 // assets/audio/voices.json {families, ids} and pitch.json from the VABs. Proofs: docs/audio.md.
+import bijanQuotes from '../../../assets/audio/bijan-quotes.json';
 import tateQuotes from '../../../assets/audio/tate-quotes.json';
 import { sfx, sfxRate } from './sound';
 import { CHARACTERS, DISC_CHARACTER, WINNER_NAME_FRAME, winnerCheerFrame } from '../../shared/look';
@@ -33,15 +34,21 @@ function load() {
 }
 
 const engineOf = (char: number) => ENGINE[((char % CHARACTERS.length) + CHARACTERS.length) % CHARACTERS.length] ?? 1;
-const isTopG = (char: number) => CHARACTERS[char]?.id === 'top-g';
 
-// Top G runs Cortex's scripts. Recorded lines replace the voiced cues and Cortex's bank supplies the foley.
-const tateCues: Partial<Record<number, string[]>> = { 1: ['sfx/custom/top-g/name.mp3'] };
+// Custom rigs use Cortex's scripts. Recorded lines override voiced cues while the bank supplies foley.
+type CueBank = Partial<Record<number, string[]>>;
+const tateCues: CueBank = { 1: ['sfx/custom/top-g/name.mp3'] };
 for (const take of tateQuotes.takes) (tateCues[take.cue] ??= []).push(take.file);
 
+const bijanCues: CueBank = { 1: ['sfx/custom/bijan-bowen/name.mp3'] };
+for (const take of bijanQuotes.takes) {
+  for (const cue of take.cues) (bijanCues[cue] ??= []).push(take.file);
+}
+const customBanks: Partial<Record<string, CueBank>> = { 'top-g': tateCues, 'bijan-bowen': bijanCues };
+const customBank = (char: number) => customBanks[CHARACTERS[char]?.id];
+
 function customCue(char: number, n: number): string | undefined {
-  if (!isTopG(char)) return undefined;
-  const files = tateCues[n];
+  const files = customBank(char)?.[n];
   if (!files?.length) return undefined;
   return files.length === 1 ? files[0] : files[Math.floor(Math.random() * files.length)];
 }
@@ -108,7 +115,7 @@ export function vehicleVoice(char: number, cue: number, stock: () => void) {
 
 /** Taunts use the custom line or the script's authored cue, if it has one. */
 export function tauntVoice(family: VoiceFamily, char: number | undefined, discId?: number) {
-  if (char != null && isTopG(char)) charVoice(family, char, 2);
+  if (char != null && customBank(char)?.[2]) charVoice(family, char, 2);
   else if (discId != null) playVoiceId(family, discId);
 }
 
@@ -159,14 +166,17 @@ export function preloadRoundVoices(game: string, chars: number[]) {
   const family = RESULT_BANK[game];
   if (!family) return;
   const characters = new Set(chars);
-  if (chars.some(isTopG)) {
-    for (const files of Object.values(tateCues)) for (const file of files ?? []) sfx.preloadFile(file);
+  for (const char of characters) {
+    const cues = customBank(char);
+    if (cues) for (const file of new Set(Object.values(cues).flat())) {
+      if (file) sfx.preloadFile(file);
+    }
   }
   void load().then(() => {
     if (!data) return;
     for (const char of characters) {
-      if (isTopG(char)) {
-        // Top G uses Cortex's foley (steps 0x14 / 0x15, on-foot dash 0x1c)
+      if (customBank(char)) {
+        // Custom rigs use Cortex's foley (steps 0x14 / 0x15, on-foot dash 0x1c)
         if (game === 'pushOff') for (const n of POLAR_VOICES) {
           const file = data.ids[data.families[family][2]]?.[2 * 50 + n];
           if (file) sfx.preloadFile(file);

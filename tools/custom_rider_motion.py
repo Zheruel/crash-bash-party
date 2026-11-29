@@ -138,7 +138,7 @@ def continuous_basis(up, lateral):
     return np.stack([x, y, np.cross(x, y)], axis=-1)
 
 
-def perform(anchor, perf, lengths, parts):
+def perform(anchor, perf, lengths, parts, shoulder_x=SHOULDER_X, hip_offset=0, head_height=HEAD_Y):
     """Rider bone transforms {pose name: (origin, quaternion, scale)} for one clip.
 
     Performance tracks give the clip frames and grip weights for each hand.
@@ -174,7 +174,7 @@ def perform(anchor, perf, lengths, parts):
     neck = (seat * Rotation.from_rotvec((seat.inv() * level).as_rotvec() * gaze)).as_matrix()
     head = neck @ euler(track('head'))
     spine = lengths['Jacket']
-    head_origin = waist + chest[:, :, 1] * spine * HEAD_Y + chest[:, :, 2] * 4
+    head_origin = waist + chest[:, :, 1] * spine * head_height + chest[:, :, 2] * 4
     result = {
         'Hips': (waist, pelvis, np.full((count, 3), SIZE['Hips'], float)),
         'Jacket': (waist, chest, np.tile([SIZE['Jacket'], spine / MESH_LENGTH['Jacket'], SIZE['Jacket']], (count, 1))),
@@ -188,7 +188,7 @@ def perform(anchor, perf, lengths, parts):
         return origin, rotation, scale
 
     for i, (s, side) in enumerate([(-1, 'R'), (1, 'L')]):
-        shoulder = waist + chest[:, :, 1] * spine + chest[:, :, 0] * s * SHOULDER_X
+        shoulder = waist + chest[:, :, 1] * spine + chest[:, :, 0] * s * shoulder_x
 
         spaces = {'S': (shoulder, chest), 'H': (head_origin, head)}
 
@@ -211,7 +211,7 @@ def perform(anchor, perf, lengths, parts):
         result['Elbow' + side] = limb('Elbow', elbow, elbow - hand, lateral)
         if 'Hip' + side not in parts:
             continue
-        hip = waist + pelvis[:, :, 0] * s * perf.get('hip_width', HIP[0]) + pelvis[:, :, 1] * HIP[1]
+        hip = waist + pelvis[:, :, 0] * s * (perf.get('hip_width', HIP[0]) + hip_offset) + pelvis[:, :, 1] * HIP[1]
         foot_keys = perf.get('foot' + side, [])
         heel = anchor['heel'][i]
         if foot_keys:

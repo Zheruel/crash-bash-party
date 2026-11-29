@@ -18,20 +18,22 @@ export const CHARACTERS = [
   { id: 'koala', name: 'Rilla Roo', discId: 8 },
   { id: 'rilla', name: 'Koala Kong', discId: 6 },
   { id: 'top-g', name: 'Top G', discId: 3, portrait: 'portraits/top-g.png', hud: 'hud/top-g-ps1.png' },
+  { id: 'bijan-bowen', name: 'Bijan Bowen', discId: 3, portrait: 'portraits/bijan-bowen.png', hud: 'hud/bijan-bowen-ps1.png' },
 ] as const;
 
 /**
  * Roster index to disc character (1 Crash, 2 Coco, 3 Cortex, 4 Brio, 5 Tiny, 6 Koala Kong, 7 Dingodile, 8 Rilla Roo)
- * for movement, animation and voice tables. Top G uses Cortex.
+ * for movement, animation and voice tables. Both custom characters use Cortex.
  */
 export const DISC_CHARACTER = CHARACTERS.map(character => character.discId);
 
 /** Individual versus speaks the name at tick 31, then "wins", then the character reaction. */
 export const WINNER_NAME_FRAME = 31;
+const customNameTicks: Readonly<Record<string, number>> = { 'top-g': 36, 'bijan-bowen': 44 };
 export function winnerCheerFrame(char: number) {
   const id = CHARACTERS[char]?.id;
   const stockWait = [25, 24, 27, 24, 24, 24, 27, 27][(DISC_CHARACTER[char] ?? 1) - 1];
-  return WINNER_NAME_FRAME + (id === 'top-g' ? 36 : stockWait) + 31;
+  return WINNER_NAME_FRAME + (customNameTicks[id] ?? stockWait) + 31;
 }
 
 export const COLORS = [
@@ -47,11 +49,19 @@ export const COLORS = [
 
 export const colorHex = (look: Look) => COLORS[look.color % COLORS.length].hex;
 
+/** Carry a stable roster key in profiles and client requests. Older clients sent only a slot. */
+export type SavedLook = Look & { characterId?: string };
+export function identifyLook(look: Look): SavedLook {
+  return { ...look, characterId: CHARACTERS[look.char]?.id };
+}
+
 export function sanitizeLook(l: unknown): Look {
-  const o = (l ?? {}) as Partial<Look>;
+  const o = (l ?? {}) as Partial<SavedLook>;
   const n = (v: unknown, len: number) => (typeof v === 'number' && isFinite(v) ? ((Math.floor(v) % len) + len) % len : 0);
   // Top G previously occupied slot 9 in saved profiles and older clients.
-  const char = o.char === 9 && o.char >= CHARACTERS.length ? CHARACTERS.findIndex(c => c.id === 'top-g') : o.char;
+  const saved = CHARACTERS.findIndex(c => c.id === o.characterId);
+  const legacy = o.char === 9 ? CHARACTERS.findIndex(c => c.id === 'top-g') : o.char;
+  const char = saved >= 0 ? saved : legacy;
   return { char: n(char, CHARACTERS.length), color: n(o.color, COLORS.length) };
 }
 

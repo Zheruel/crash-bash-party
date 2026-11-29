@@ -19,8 +19,9 @@ const port = Number(arg('port', 5480));
 const out = path.resolve(arg('out', path.join(webDir, '../.pose-sweep')));
 const conc = Number(arg('conc', 3));
 const cap = Number(arg('cap', 0)); // 0 = FASTISH 5 s rounds (mostly draws); e.g. 45 lets bots reach a real winner
-const ROUNDS = 3; // 3 rounds x 4 seats cover the roster
-const CHARS = '0,1,2,3,4,5,6,7,8';
+const roster = JSON.parse(fs.readFileSync(path.resolve(webDir, '../assets/catalog.json'), 'utf8')).characters;
+const ROUNDS = Math.ceil(roster.length / 4);
+const CHARS = roster.map((_, index) => index).join(',');
 
 const require = createRequire(import.meta.url);
 const pwPath = process.env.PLAYWRIGHT_CORE ?? [path.resolve(webDir, '../tools/emu/node_modules/playwright-core'), 'playwright-core'].find((p) => { try { require.resolve(p); return true; } catch { return false; } });

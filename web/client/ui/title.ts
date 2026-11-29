@@ -16,11 +16,8 @@ const store = {
   get(): Profile {
     try {
       const o = JSON.parse(localStorage.getItem('cbp-profile') ?? '{}');
-      const saved = CHARACTERS.findIndex(character => character.id === o.characterId);
-      // Unversioned saves used slot 9 for Top G before the roster was reduced.
-      const legacy = Number(o.look?.char) || 0;
-      const ch = saved >= 0 ? saved : legacy === 9 ? CHARACTERS.findIndex(character => character.id === 'top-g') : legacy;
-      return { name: String(o.name ?? ''), look: sanitizeLook({ char: ch, color: Number(o.look?.color) }) };
+      const look = sanitizeLook({ char: Number(o.look?.char), color: Number(o.look?.color), characterId: o.characterId });
+      return { name: String(o.name ?? ''), look };
     } catch { return { name: '', look: { char: PICKABLE[Math.floor(Math.random() * PICKABLE.length)], color: Math.floor(Math.random() * 8) } }; }
   },
   set(p: Profile) { try { localStorage.setItem('cbp-profile', JSON.stringify({ ...p, characterId: CHARACTERS[p.look.char]?.id })); } catch { /* ignore */ } },

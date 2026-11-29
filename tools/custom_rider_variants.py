@@ -155,8 +155,8 @@ def segment_lengths(points, has_legs, on_foot):
     return {name: np.concatenate(values) for name, values in wanted.items()}
 
 
-def build(donor, number, body, *, base_model):
-    """Build Top G's rig and keyed performance on the disc equipment."""
+def build(donor, number, body, *, base_model, rig_name="TopGRig", shoulder_x=76, hip_offset=0, head_height=1.24):
+    """Fit the base model to the donor equipment and its animation tracks."""
     source = load(donor)
     base = load(base_model)
     data = (MODELS / source['buffers'][0]['uri']).read_bytes()
@@ -276,7 +276,7 @@ def build(donor, number, body, *, base_model):
         nodes.append(dict(name=n['name'], mesh=len(meshes)))
         meshes.append(mesh)
     doc.update(nodes=nodes,meshes=meshes,scene=0,scenes=[dict(nodes=[len(nodes)])],animations=[])
-    nodes.append(dict(name='TopGRig',children=roots,scale=[1/1024]*3))
+    nodes.append(dict(name=rig_name,children=roots,scale=[1/1024]*3))
     if palette_nodes:
         palette_time = append([0], 'SCALAR')
         doc['accessors'][palette_time].update(min=[0], max=[0])
@@ -300,7 +300,7 @@ def build(donor, number, body, *, base_model):
         anchor = anchors(points(part, weights), has_legs, on_foot)
         frames = read(source, data, sampler['input'])[:, 0] * 30
         perf = performance(donor, source_clip['name'], source_clip.get('extras', {}).get('frames', len(frames)), frames)
-        pose = perform(anchor, perf, lengths, set(parts))
+        pose = perform(anchor, perf, lengths, set(parts), shoulder_x, hip_offset, head_height)
         anim = dict(name=source_clip['name'],channels=[],samplers=[])
         if 'extras' in source_clip:
             # The frame count tells nativePose when a word runs past the group's table.

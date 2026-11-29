@@ -17,6 +17,8 @@ The [NTSC reference](https://www.youtube.com/watch?v=y3A5X6hlw8c) runs for 40 se
 
 Run `uv run --with pillow --with numpy --with fonttools --with brotli python tools/build_parody_intro.py` from the repository root to rebuild the movie, menu logo and reduced-motion still. The editable credits and cuts live in that script. The isolated NTSC title reveal and custom announcer takes live in `tools/intro/`. The tunnel background is rendered from disc model 0311, part 1. The developer sting, subtitle and loading captions use the game’s menu glyphs. Music is mixed during play so the music and effects settings work independently.
 
+Bijan Bowen joined the playable roster with his green “influencer status” sweater and recorded demo commentary. [Character art and sources](../designs/bijan-bowen/README.md)
+
 ## Next fighters
 
 These are casting pitches. Each gimmick is fictional and can start as a victory pose or prop without changing competitive stats.
@@ -25,6 +27,5 @@ These are casting pitches. Each gimmick is fictional and can start as a victory 
 | --- | --- | --- |
 | Elon Musk | A launch button marked AGAIN | Slaps the button, ducks, peeks up |
 | Dario Amodei | A padded mallet with a safety card tied to the handle | Reads the card after swinging |
-| Bijan Bowen | A demo remote with one enormous LIVE button | Catches the runaway remote and bows |
 
 To ship a fighter, append a stable ID, display name, disc animation donor and portrait paths to `CHARACTERS` in `web/shared/look.ts`. Existing roster positions are used in multiplayer. Saved profiles also store the stable ID. Register the on-foot model and equipment variants under that same ID in `assets/catalog.json`. The Top G builder is the worked example for the ground rig, vehicle grips and podium actor. Add character-specific voice cues in `web/client/shell/voice.ts` if needed. Check the picker, HUD, all equipment families and podium before exposing the new slot.

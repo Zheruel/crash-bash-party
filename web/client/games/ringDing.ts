@@ -78,7 +78,7 @@ const CRATE_MODELS = [
 ];
 // L27 script 8 advances twice on entry. These are the first visible landing words.
 const LAND_POSE = [0x410d, 0x4191, 0x418e, 0x418b, 0x4192, 0x4293, 0x410d, 0x4112];
-const CUSTOM_JUMP_FRAMES = 0.65 * 30; // authored jump clip on Top G
+const CUSTOM_JUMP_FRAMES = 0.65 * 30; // authored jump clip on the custom ground rig
 // L27 script 0x0d, engine characters 1–8: first render word, lead-in length, loop length, optional loop word.
 const WIN_LOOPS: [number, number, number, number?][] = [
   [0x4480, 0, 34], [0x4500, 0, 100], [0x4480, 11, 22, 0x448a], [0x4580, 0, 24],
@@ -403,8 +403,8 @@ export function createRingDingView(): ClientMiniGame {
             const activeScript = done && script === 2 && !keepTaunt ? 1 : script;
             const jumpFrame = p?.jumpAt === undefined ? undefined : tick - p.jumpAt;
             const landFrame = DD_LANDING_TICKS[char - 1] - landing;
-            const look = kit.look(s).char;
-            const custom = CHARACTERS[look]?.id === 'top-g' ? a.inst.ref?.anims : undefined;
+            const anims = a.inst.ref?.anims;
+            const custom = anims?.spin !== undefined ? anims : undefined;
             const spinFrame = spin && p ? poseTicks(10, char) - p.t : undefined;
             const flightFrame = (jumpFrame ?? 0) - (landing ? landFrame + 1 : 0);
             const flightProgress = 0.8 * Math.min(1, Math.max(0, flightFrame / (p?.bot ? 26 : 27)));

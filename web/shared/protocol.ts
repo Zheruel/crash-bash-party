@@ -1,5 +1,5 @@
 import type { Input, ModifierInfo, World } from './types';
-import type { Look } from './look';
+import type { Look, SavedLook } from './look';
 
 export type Phase = 'lobby' | 'vote' | 'wheel' | 'intro' | 'countdown' | 'play' | 'results' | 'final';
 export type WinCondition = 'rounds' | 'cups';
@@ -67,10 +67,10 @@ export interface RoomState {
 }
 
 export type C2S =
-  | { t: 'join'; room?: string; name: string; spectate?: boolean; token?: string; look?: Look }
+  | { t: 'join'; room?: string; name: string; spectate?: boolean; token?: string; look?: SavedLook }
   | { t: 'ready'; ready: boolean }
   | { t: 'seat'; take: boolean } // lobby only: take a seat / become spectator
-  | { t: 'look'; look: Look }
+  | { t: 'look'; look: SavedLook }
   | ({ t: 'config' } & MatchConfig) // host, lobby only
   | { t: 'stageVote'; ballot: number; round: number; stage: string }
   | { t: 'emote'; id: number }

@@ -627,7 +627,7 @@ B.c.config({ rounds: 9 }); // non-host cannot configure
 await step();
 ok('host config applied, guest config ignored', A.c.room!.totalRounds === 3 && A.c.room!.botLevel === 2);
 // Profiles created before Top G moved to the last roster slot still select him on the host.
-B.c.setLook({ char: 9, color: 1 });
+B.t.send({ t: 'look', look: { char: 9, color: 1 } });
 await step();
 const restored = A.c.room!.seats.find(s => s.clientId === B.c.me)!;
 ok('older Top G selections retain the same hero', CHARACTERS[restored.look.char].id === 'top-g');

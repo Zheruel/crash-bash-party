@@ -6,7 +6,7 @@ import { DT, type Body, type GameEvent, type InputState, type World } from '../s
 import type { C2S, MatchConfig, Phase, ResultsMsg, RoomState, RoundMsg, S2C, WheelMsg } from '../shared/protocol';
 import { INPUT_HISTORY, readsCountdownPad } from '../shared/protocol';
 import { getGame } from '../shared/registry';
-import { sanitizeLook, type Look } from '../shared/look';
+import { identifyLook, sanitizeLook, type Look } from '../shared/look';
 import { Predictor } from './predict';
 import { TransportError, type ClientTransport } from './net/transport';
 
@@ -96,7 +96,7 @@ export class GameClient {
     t.onMessage = (raw) => this.onRaw(raw);
     t.onClose = () => this.onClosed(t);
     const p = this.profile;
-    this.rawSend({ t: 'join', name: p.name, room: this.code || p.room || undefined, spectate: p.spectate, token: this.token || undefined, look: p.look });
+    this.rawSend({ t: 'join', name: p.name, room: this.code || p.room || undefined, spectate: p.spectate, token: this.token || undefined, look: identifyLook(p.look) });
   }
 
   private async onClosed(t: ClientTransport) {
@@ -134,7 +134,7 @@ export class GameClient {
   }
   ready(ready: boolean) { this.rawSend({ t: 'ready', ready }); }
   seat(take: boolean) { this.rawSend({ t: 'seat', take }); }
-  setLook(look: Look) { this.profile.look = look; this.rawSend({ t: 'look', look }); }
+  setLook(look: Look) { this.profile.look = look; this.rawSend({ t: 'look', look: identifyLook(look) }); }
   config(c: MatchConfig) { this.rawSend({ t: 'config', ...c }); }
   emote(id: number) { this.rawSend({ t: 'emote', id }); }
   rematch() { this.rawSend({ t: 'rematch' }); }

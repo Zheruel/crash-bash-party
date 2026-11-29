@@ -33,9 +33,9 @@ Z = (0, 0, 0)
 
 
 class Model(GltfBuffer):
-    def __init__(self):
+    def __init__(self, portrait=PORTRAIT, name="Top G", generator="tools/build_top_g.py", texture_size=128):
         super().__init__({
-            'asset': {'version': '2.0', 'generator': 'tools/build_top_g.py'},
+            'asset': {'version': '2.0', 'generator': generator},
             'scene': 0,
             'scenes': [{'nodes': [0]}],
             'nodes': rig(),
@@ -48,9 +48,9 @@ class Model(GltfBuffer):
         })
         self.nodes = {node['name']: i for i, node in enumerate(self.doc['nodes'])}
         atlas = subprocess.check_output([
-            'magick', str(PORTRAIT), '-background', '#c0744a', '-alpha', 'remove', *portrait_texture(),
+            'magick', str(portrait), '-background', '#c0744a', '-alpha', 'remove', *portrait_texture(texture_size),
         ])
-        self.doc['images'] = [{'name': 'Top G portrait', 'mimeType': 'image/png',
+        self.doc['images'] = [{'name': f'{name} portrait', 'mimeType': 'image/png',
                                'bufferView': self.buffer_view(atlas)}]
         self.doc['samplers'] = [{'magFilter': 9728, 'minFilter': 9728, 'wrapS': 33071, 'wrapT': 33071}]
         self.doc['textures'] = [{'source': 0, 'sampler': 0}]
