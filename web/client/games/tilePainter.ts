@@ -16,7 +16,7 @@ import { POGO_ITEM_MARKER, POGO_JET_MARKER } from './pogoMarkerData';
 import { arenaClockSprites, scoreHud } from '../ui/ps1hud';
 import { CHARACTERS } from '../../shared/look';
 import type { ClientMiniGame } from './types';
-import { PogoBoard, POGO_RIM_PARTS } from './pogoBoard';
+import { PogoBoard, pogoArrowRotation, pogoFloorPlacements, POGO_RIM_PARTS } from './pogoBoard';
 import { PartBatch, pickupShadow, preloadFx } from './realFx';
 
 /**
@@ -88,13 +88,6 @@ const LEVELS: Record<string, Level> = {
 };
 
 const placements = new Map<number, Placements | null>();
-/** The board's 64 tile objects: a run of 64 sub-meshes 0x7c apart (the view draws its own paintable tiles). */
-function boardTiles(pl: Placements | null): string[] {
-  if (!pl) return [];
-  const offs = [...new Set(pl.objects.map((o) => o.part).filter(Boolean))].map((p) => parseInt(p.slice(6), 16)).sort((a, b) => a - b);
-  for (let i = 0; i + 64 <= offs.length; i++) if (offs[i + 63] - offs[i] === 63 * 0x7c) return offs.slice(i, i + 64).map((o) => 'extra_' + o.toString(16));
-  return [];
-}
 const pad3 = (n: number) => String(Math.max(0, Math.min(999, Math.round(n)))).padStart(3, '0');
 /**
  * Original sound id (FUN_80022660 arg) -> sample index n in the level's sfx bank (VAB tone -> vag - 1; see re/notes/pogoPainter.md).
@@ -271,7 +264,8 @@ export function createTilePainterView(): ClientMiniGame {
     const ref = getCatalog().arenas[lv.arena];
     // the level as the real game builds it (RAM object list); the 64 board tiles are ours (paintable)
     const pl = placements.get(lv.level) ?? null;
-    const tileParts = boardTiles(pl);
+    const tiles = pogoFloorPlacements(pl?.objects ?? []);
+    const tileParts = tiles.flatMap(o => o ? [o.part] : []);
     const skip = variant === 'agogo' ? [...tileParts, ...POGO_RIM_PARTS] : tileParts;
     const lvl = ref ? levelStage(ref, pl, r => catalogInstance(r)?.root ?? null, { skip }) : null;
     if (lvl) { arena = lvl; R.add(lvl); }
@@ -283,7 +277,6 @@ export function createTilePainterView(): ClientMiniGame {
         R.add(arena);
       }
     }
-    const tiles = pl?.objects.filter(o => tileParts.includes(o.part)).sort((a, b) => parseInt(a.part.slice(6), 16) - parseInt(b.part.slice(6), 16)) ?? [];
     board?.dispose();
     board = new PogoBoard(lv.level, pl?.model ?? ref?.model, tiles, boardTexture);
     R.add(board.root);
@@ -423,7 +416,11 @@ export function createTilePainterView(): ClientMiniGame {
       const seen = new Set<number>();
       const seenO = new Set<number>();
       for (const b of beams) b.begin();
-      for (const b of w.bodies) {
+      // Use the same pickup tick as the local rider and paint, including arrow removals.
+      const bodies = pw && mine != null && mine >= 0
+        ? w.bodies.filter(b => b.kind !== 'arrow').concat(pw.bodies.filter(b => b.kind === 'arrow'))
+        : w.bodies;
+      for (const b of bodies) {
         if (b.kind === 'player') {
           const slot = b.slot, playerWorld = result ? w : kit.playerWorld(slot), d = playerWorld.data;
           seen.add(b.id);
@@ -574,9 +571,8 @@ export function createTilePainterView(): ClientMiniGame {
             const grown = b.kind === 'arrow' ? b.dash - 1 : b.dash;
             o.obj.scale.setScalar(Math.max(1, Math.min(16, grown)) / 16);
             o.obj.position.set(b.x, FLOOR, b.z);
-            // FUN_800baba8 turns the node yaw (carried in vz). The 0770 arrow mesh's tip is on its glTF +z, so add a
-            // half turn: the arrow then points along its fill (emulator: dir 2 = yaw 0x800 points at the camera, game -z).
-            if (b.kind === 'arrow') o.obj.rotation.y = Math.PI - b.vz * YAW_UNIT;
+            // The pickup commits to cd immediately, ahead of the native easing animation.
+            if (b.kind === 'arrow') o.obj.rotation.y = pogoArrowRotation(b.cd);
           }
         }
       }

@@ -2,7 +2,7 @@
 // FUN_800b3c44 fills the 8x8 grid from the placed tile objects; FUN_800b8098 / FUN_800b7ee4 write their render words.
 // and FUN_800bcb4c (rim render word). Atlas cells come from tools/build_pogo_board.py.
 import * as THREE from 'three';
-import { pogoJoinedEdges, tileCenter, TP_TILE } from '../../shared/games/tilePainter';
+import { pogoJoinedEdges, tidx, tileCenter, TP_N, TP_TILE } from '../../shared/games/tilePainter';
 import type { World } from '../../shared/types';
 import { ps1Material } from '../crash';
 import { catalogInstance } from './kit';
@@ -11,6 +11,22 @@ import type { Placement } from './ps1cam';
 const U = TP_TILE / 512;
 export const POGO_RIM_PARTS = ['extra_1d044', ...Array.from({ length: 31 }, (_, i) => 'part' + (11 + i))];
 const CORNERS = [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]];
+
+/** Tile object IDs identify the floor meshes, but do not encode their grid coordinates. */
+export function pogoFloorPlacements(objects: Placement[]) {
+  const cells: (Placement | undefined)[] = Array(TP_N * TP_N).fill(undefined);
+  for (const obj of objects) {
+    const id = Number(obj.id);
+    if (!(id >= 0x5001 && id <= 0x5040)) continue;
+    const x = Math.round(obj.pos[0] / 512 + (TP_N - 1) / 2);
+    const z = Math.round(obj.pos[2] / 512 + (TP_N - 1) / 2);
+    if (x >= 0 && x < TP_N && z >= 0 && z < TP_N) cells[tidx(x, z)] = obj;
+  }
+  return cells;
+}
+
+/** Pack 0770's mesh tip is local +Z; the model root flips Z in world space. */
+export const pogoArrowRotation = (dir: number) => -dir * Math.PI / 2;
 
 export function pogoBoardCell(level: number, d: World['data'], i: number, tick: number) {
   const state = d.st[i], previous = d.prev[i];
@@ -41,17 +57,17 @@ export class PogoBoard {
   private rim: THREE.Object3D[] = [];
   private phase = 0;
 
-  constructor(private level: number, model: number | undefined, placements: Placement[], texture: THREE.Texture) {
+  constructor(private level: number, model: number | undefined, placements: (Placement | undefined)[], texture: THREE.Texture) {
     texture.flipY = false;
     const source = new THREE.MeshBasicMaterial({ map: texture });
     source.userData.textured = true;
     this.material = ps1Material(source);
     source.dispose();
     // The game replaces the packet UVs while retaining each placed quad's corners and vertex colours.
-    const floor = model !== undefined && placements.length ? catalogInstance({ model, parts: placements.map(o => o.part) }) : null;
+    const floor = model !== undefined && placements.length ? catalogInstance({ model, parts: placements.flatMap(o => o ? [o.part] : []) }) : null;
     const positions = new Float32Array(64 * 18), colors = new Float32Array(64 * 18);
     for (let i = 0; i < 64; i++) {
-      const x = i % 8, row = i >> 3, placed = placements[x * 8 + row];
+      const placed = placements[i];
       const tile = placed ? floor?.root.getObjectByName(placed.part) as THREE.Mesh | undefined : undefined;
       const pos = tile?.geometry?.getAttribute('position'), color = tile?.geometry?.getAttribute('color');
       const [cx, cz] = tileCenter(i);

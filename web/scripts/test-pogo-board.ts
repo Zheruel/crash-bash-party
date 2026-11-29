@@ -1,10 +1,54 @@
 // USA overlay 0725. Check the four-direction paint table and the original one-tick cash handoff.
 import assert from 'node:assert/strict';
-import { pogoBoardCell } from '../client/games/pogoBoard';
-import { finishPogoHop, pogoResultWindowTicks, tilePainter, tickPogoTiles, tidx } from '../shared/games/tilePainter';
+import { readFileSync } from 'node:fs';
+import { pogoArrowRotation, pogoBoardCell, pogoFloorPlacements } from '../client/games/pogoBoard';
+import { finishPogoHop, pogoResultWindowTicks, tilePainter, tickPogoTiles, tidx, tileWorld, TP_TILE } from '../shared/games/tilePainter';
 import { cloneWorld, createWorld, stepWorld } from '../shared/sim';
 
 const seats = [8, 4].map((char, slot) => ({ slot, char, name: String(slot), bot: false }));
+const readAsset = (path: string) => JSON.parse(readFileSync(new URL('../../assets/' + path, import.meta.url), 'utf8'));
+for (const level of [10, 11, 12, 13]) {
+  const placements = readAsset(`stages/placements/L${level}.json`);
+  const cells = pogoFloorPlacements(placements.objects.reverse());
+  assert.equal(new Set(cells.map(cell => cell?.part)).size, 64);
+  for (let rx = 0; rx < 8; rx++) for (let rz = 0; rz < 8; rz++) {
+    const tile = cells[tidx(rx, rz)]!;
+    const [x, z] = tileWorld(rx, rz);
+    // Some floor origins are offset by up to 28 native units on the 512-unit grid.
+    assert.ok(Math.abs(tile.pos[0] * TP_TILE / 512 - x) < TP_TILE / 16);
+    assert.ok(Math.abs(-tile.pos[2] * TP_TILE / 512 - z) < TP_TILE / 16);
+  }
+}
+
+// Exercise the pickup callback while its native animation is still catching up.
+// Derive the indicated line from the rendered mesh's transformed forward axis.
+const pack = readAsset('models/0770.gltf');
+const tipZ = Math.sign(pack.nodes[pack.scenes[0].nodes[0]].scale[2]);
+for (const type of [7, 8]) for (const dir of [0, 1, 2, 3]) {
+  const w = createWorld(tilePainter, seats, [], 123, type === 7 ? 'pogo' : 'agogo');
+  const d = w.data;
+  d.cash = [];
+  d.tiles.fill(-1);
+  d.st.fill(1);
+  d.rsv.fill(0);
+  d.arT = d.itT = 999;
+  d.crates = [{ id: 999, k: 'arrow', t: type, age: 60, rx: 4, rz: 3, dir, yaw: ((dir + 3) & 3) << 10 }];
+  const arrow = { ...w.bodies[0], kind: 'arrow', slot: -1, id: 999 };
+  w.bodies.push(arrow);
+  stepWorld(w, tilePainter, []);
+  const yaw = pogoArrowRotation(arrow.cd);
+  const dx = Math.round(tipZ * Math.sin(yaw)), dz = -Math.round(tipZ * Math.cos(yaw));
+  d.fx[0] = d.tx[0] = d.px[0] = 4;
+  d.fz[0] = d.tz[0] = d.pz[0] = 3;
+  stepWorld(w, tilePainter, []);
+  assert.ok(w.ev.some(e => e.k === 'line'));
+  for (let x = 0; x < 8; x++) for (let z = 0; z < 8; z++) {
+    const onAxis = (x - 4) * dz === (z - 3) * dx;
+    const ahead = (x - 4) * dx + (z - 3) * dz >= 0;
+    assert.equal(d.tiles[tidx(x, z)] === 0, onAxis && (type === 8 || ahead), `type ${type}, dir ${dir}, tile ${x},${z}`);
+  }
+}
+
 const agogo = createWorld(tilePainter, seats, [], 123, 'agogo').data;
 const center = tidx(3, 3);
 for (let owner = 0; owner < 4; owner++) {
