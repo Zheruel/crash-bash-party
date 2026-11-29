@@ -15,7 +15,7 @@ const CAT_LABEL: Record<Cat, string> = { char: 'Characters', multi: 'Multi-part'
 const MULTI = new Set([85, 89, 103, 131, 458, 472, 474]);
 function category(n: number): Cat {
   if (MULTI.has(n)) return 'multi';
-  if ([9100, 9200, 9300, 9400].some(base => n > base && n <= base + 13)) return 'char'; // custom roster and stage variants
+  if ([9100, 9200, 9300, 9400, 9500, 9600, 9700, 9800].some(base => n > base && n <= base + 13)) return 'char'; // custom roster and stage variants
   if (n >= 774 && n <= 990) return 'char'; // hint said odd, but the decoded t29 files here are the even numbers
   if ((n >= 1 && n <= 19) || (n >= 125 && n <= 129) || (n >= 377 && n <= 393) || (n >= 607 && n <= 713)) return 'arena';
   if (n >= 305 && n <= 773) return 'prop';

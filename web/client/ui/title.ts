@@ -3,6 +3,7 @@ import { sfx } from '../shell/sound';
 import { $, esc } from './dom';
 import { LookPicker, PICKABLE } from './picker';
 import LOGO from './img/logo.png';
+import { ASSET_BASE } from '../crash';
 
 export interface Profile { name: string; look: Look }
 export interface TitleHandlers {
@@ -53,7 +54,7 @@ export class TitleScreen {
       <div class="brand"><img class="logo" src="${LOGO}" alt="Crash Bash: Artificial Belligerence"></div>
       <div class="hero-caption" aria-hidden="true"><strong class="gt wh"></strong></div>
       <section class="setup" aria-label="Party setup">
-        <div id="pickerhost"></div>
+        <div class="cast-picker"><div id="pickerhost"></div><a class="cast-voices" href="${ASSET_BASE}audio/character-lines.html" target="_blank" rel="noopener">Voice lines · Includes AI parody</a></div>
         <div class="menu actions">
           ${joining ? `<button class="mi primary" id="join">Join room ${esc(this.room)}</button>
             <button class="mi" id="mine">Create a party</button>` :

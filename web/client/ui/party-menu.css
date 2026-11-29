@@ -12,7 +12,8 @@
 .hero-caption { position: absolute; left: 26%; bottom: max(7vh,var(--safe-b)); transform: translateX(-50%); text-align: center; pointer-events: none; }
 .hero-caption strong { font: 400 clamp(34px,4.2vw,68px)/1 var(--display); white-space: nowrap; }
 .title .setup { width: min(43vw,490px); display: grid; justify-items: center; gap: clamp(16px,4vh,36px); }
-.title #pickerhost { width: 100%; }
+.title .cast-picker { width: 100%; text-align: center; }
+.cast-voices { display: inline-block; margin-top: 4px; color: var(--paper); font: 13px/1.3 var(--small); text-shadow: 0 1px 3px #000; }
 .picker { gap: 8px; }
 .hero-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0,1fr)); row-gap: 5px; isolation: isolate; }
 .hero-grid .chr {

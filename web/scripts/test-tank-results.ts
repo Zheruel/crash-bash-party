@@ -39,13 +39,15 @@ for (const { id } of tankArena.variants!) {
 }
 
 // Original Jungle Fox live shell, fired on native frame 249. Input unlock was frame 99.
-const w = createWorld(tankArena, [6, 0, 2, 3].map((char, i) => ({ ...seats[i], char })), [], 37, 'jungle');
+const jungleLineup = [6, 0, 2, 3];
+const winnerEnd = 255 + winnerCheerFrame(jungleLineup[0]);
+const w = createWorld(tankArena, jungleLineup.map((char, i) => ({ ...seats[i], char })), [], 37, 'jungle');
 w.data.f = w.tick = 149;
 w.time = w.tick / 30;
 Object.assign(w.data.tk[0], { x: 256, z: 1692, yaw: 0, wpn: 11 });
 Object.assign(w.data.tk[1], { x: 256, z: 768, hp: 1 });
 for (const t of w.data.tk.slice(2)) Object.assign(t, { hp: 0, st: 0x6b });
-for (let frame = 249; frame <= 345; frame++) {
+for (let frame = 249; frame <= winnerEnd + 1; frame++) {
   stepWorld(w, tankArena, [{ ...IDLE, a: frame === 249 }]);
   const t = w.data.tk[1];
   if (frame < 253) { assert.equal(t.hp, 1); continue; }
@@ -55,7 +57,7 @@ for (let frame = 249; frame <= 345; frame++) {
   assert.equal(t.st, frame < 280 ? 0x69 : frame < 338 ? 0x6a : 0x6b);
   if (frame >= 338) assert.equal(t.ghostAt, 338 - 99);
   if (frame <= 255) assert.equal(t.hy, [0, -88, -164][frame - 253]);
-  assert.equal(roundOver(tankArena, w), frame >= 344);
+  assert.equal(roundOver(tankArena, w), frame >= winnerEnd);
 }
 // The timeout arrives during Coco's 22-frame hit. The winner callback runs on the
 // last recovery update, with 79 HP still displayed and all three opponents alive.

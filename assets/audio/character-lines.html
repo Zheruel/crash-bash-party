@@ -22,7 +22,7 @@
 <body>
   <main>
     <h1>Character voice lines</h1>
-    <nav aria-label="Characters"><a href="#bijan">Bijan Bowen</a><a href="#tate">Top G</a><a href="#elon">Elon Musk</a><a href="#sam">Scam Altman</a></nav>
+    <nav aria-label="Characters"><a href="#bijan">Bijan Bowen</a><a href="#tate">Top G</a><a href="#elon">Elon Musk</a><a href="#sam">Scam Altman</a><a href="#potato">Potato</a><a href="#tibo">Tibo</a><a href="#dario">Dario Asmodeus</a><a href="#jensen">Jensen Hoard</a></nav>
     <p role="status"></p>
   </main>
   <script type="module">
@@ -36,10 +36,10 @@
       active = undefined;
     }
     player.onended = reset;
-    function row(list, file, text, cues, source) {
+    function row(list, file, text, cues, source, kind) {
       const item = document.createElement('li');
       const label = document.createElement('small');
-      label.textContent = [...new Set(cues.map(cue => labels[cue]))].join(' · ');
+      label.textContent = [...new Set(cues.map(cue => labels[cue])), kind].filter(Boolean).join(' · ');
       const button = document.createElement('button');
       button.textContent = text;
       button.setAttribute('aria-label',text);
@@ -70,25 +70,40 @@
       }
       list.append(item);
     }
-    for (const [key, name, folder] of [['bijan','Bijan Bowen','bijan-bowen'],['tate','Top G','top-g'],['elon','Elon Musk','elon-musk'],['sam','Scam Altman','scam-altman']]) {
+    const parodyActors = { sam:'Sam Altman', potato:'Lauren Tan', tibo:'Thibault Sottiaux', dario:'Dario Amodei', jensen:'Jensen Huang' };
+    for (const [key, name, folder] of [['bijan','Bijan Bowen','bijan-bowen'],['tate','Top G','top-g'],['elon','Elon Musk','elon-musk'],['sam','Scam Altman','scam-altman'],['potato','Potato','potato'],['tibo','Tibo','tibo'],['dario','Dario Asmodeus','dario-asmodeus'],['jensen','Jensen Hoard','jensen-hoard']]) {
       const h = document.createElement('h2');
       h.id = key;
       h.textContent = name;
       const list = document.createElement('ul');
       main.append(h,list);
-      row(list,'sfx/custom/'+folder+'/name.mp3',name,[1]);
+      row(list,'sfx/custom/'+folder+'/name.mp3',name,[1],null,'Game announcer');
       try {
         const bank = await (await fetch(key+'-quotes.json')).json();
+        const reference = bank.recordings.parody;
+        if (reference && parodyActors[key]) {
+          const note = document.createElement('p');
+          const link = document.createElement('a');
+          link.href = reference.page;
+          link.textContent = 'Voice reference';
+          note.append('Scripted lines use an AI voice modeled on '+parodyActors[key]+'. ',link);
+          list.before(note);
+        }
         const cues = take => take.cues ?? [take.cue];
         for (const take of bank.takes.sort((a,b) => cues(a)[0]-cues(b)[0])) {
+          if (take.synthetic) {
+            row(list,take.file,take.text,cues(take),null,'Scripted parody · synthetic voice');
+            continue;
+          }
           const recording = bank.recordings[take.recording];
           const url = new URL(recording.source ?? recording.page);
           if (recording.source) url.hash = 't='+take.start+','+take.end;
           else url.searchParams.set('t',Math.floor(take.start)+'s');
-          row(list,take.file,take.text,cues(take),url);
+          row(list,take.file,take.text,cues(take),url,'Original recording');
         }
       } catch { status.textContent = 'Could not load voice lines for '+name+'.'; }
     }
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
   </script>
 </body>
 </html>

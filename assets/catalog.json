@@ -1,66 +1,97 @@
 {
  "characters": [
   {
-   "id": "crash",
-   "name": "Crash",
-   "model": 990,
-   "scale": 3.398,
-   "offset": [
-    0,
-    0.007,
-    0
-   ],
-   "yaw": 0,
-   "parts": [
-    "part0"
-   ],
+   "id": "potato",
+   "name": "Potato",
+   "model": 9501,
+   "portrait": "portraits/potato.png",
+   "height": 1.745,
    "anims": {
     "idle": 0,
     "run": 1,
-    "jump": 9,
+    "action": 2,
     "hit": 3,
-    "lose": 8,
-    "win": 12
+    "win": 4,
+    "lose": 5,
+    "carry": 6,
+    "carryRun": 7,
+    "lift": 8,
+    "throw": 9,
+    "jump": 10,
+    "spin": 11,
+    "carryJump": 12,
+    "taunt": 13,
+    "victory": 4
    },
-   "height": 1.5,
    "variants": {
     "pogo": {
-     "model": 974,
-     "scale": 3.398,
+     "model": 9502,
+     "scale": 3.048,
      "offset": [
       0,
-      -0.003,
+      -0.119,
       0
      ],
      "yaw": 0,
-     "parts": [
-      "part0"
-     ],
      "anims": {
-      "idle": 0,
-      "hop": 0,
-      "jump": 1
+      "idle": 2,
+      "hop": 2,
+      "jump": 3,
+      "action": 3,
+      "win": 3,
+      "hit": 2,
+      "lose": 0,
+      "victory": 5
      }
     },
     "polarBear": {
-     "model": 958,
-     "scale": 3.398,
+     "model": 9503,
+     "scale": 3.048,
      "offset": [
       0,
-      -0.206,
+      0.0,
       0
      ],
      "yaw": 0,
-     "parts": [
-      "part0"
-     ],
      "anims": {
-      "idle": 1,
-      "push": 0
+      "idle": 0,
+      "push": 0,
+      "hit": 6,
+      "win": 5,
+      "lose": 0,
+      "action": 0,
+      "victory": 7
+     }
+    },
+    "polarFoot": {
+     "model": 9508,
+     "scale": 3.2,
+     "anims": {
+      "idle": 0,
+      "run": 1,
+      "action": 2,
+      "hit": 3,
+      "win": 4,
+      "lose": 4,
+      "victory": 5
+     }
+    },
+    "polarMelt": {
+     "model": 9513,
+     "scale": 3.2,
+     "anims": {
+      "idle": 0,
+      "push": 0,
+      "hit": 6,
+      "frozen": 7,
+      "win": 5,
+      "lose": 0,
+      "action": 0,
+      "victory": 8
      }
     },
     "tank": {
-     "model": 894,
+     "model": 9504,
      "scale": 2.6,
      "offset": [
       0,
@@ -68,11 +99,12 @@
       0
      ],
      "yaw": 0,
-     "parts": [
-      "part0"
-     ],
      "anims": {
-      "idle": 0
+      "idle": 4,
+      "win": 0,
+      "hit": 2,
+      "lose": 3,
+      "victory": 6
      }
     }
    }
@@ -187,66 +219,97 @@
    }
   },
   {
-   "id": "tiny",
-   "name": "Tiny",
-   "model": 982,
-   "scale": 2.687,
-   "offset": [
-    0,
-    0.0,
-    0
-   ],
-   "yaw": 0,
-   "parts": [
-    "part0"
-   ],
+   "id": "tibo",
+   "name": "Tibo",
+   "model": 9601,
+   "portrait": "portraits/tibo.png",
+   "height": 1.745,
    "anims": {
     "idle": 0,
-    "run": 2,
-    "jump": 3,
-    "hit": 1,
-    "lose": 12,
-    "win": 13
+    "run": 1,
+    "action": 2,
+    "hit": 3,
+    "win": 4,
+    "lose": 5,
+    "carry": 6,
+    "carryRun": 7,
+    "lift": 8,
+    "throw": 9,
+    "jump": 10,
+    "spin": 11,
+    "carryJump": 12,
+    "taunt": 13,
+    "victory": 4
    },
-   "height": 1.9,
    "variants": {
     "pogo": {
-     "model": 966,
-     "scale": 2.687,
+     "model": 9602,
+     "scale": 3.048,
      "offset": [
       0,
-      0.003,
+      -0.119,
       0
      ],
      "yaw": 0,
-     "parts": [
-      "part0"
-     ],
      "anims": {
       "idle": 2,
       "hop": 2,
-      "jump": 3
+      "jump": 3,
+      "action": 3,
+      "win": 3,
+      "hit": 2,
+      "lose": 0,
+      "victory": 5
      }
     },
     "polarBear": {
-     "model": 952,
-     "scale": 2.687,
+     "model": 9603,
+     "scale": 3.048,
      "offset": [
       0,
       0.0,
       0
      ],
      "yaw": 0,
-     "parts": [
-      "part0"
-     ],
      "anims": {
       "idle": 0,
-      "push": 0
+      "push": 0,
+      "hit": 6,
+      "win": 5,
+      "lose": 0,
+      "action": 0,
+      "victory": 7
+     }
+    },
+    "polarFoot": {
+     "model": 9608,
+     "scale": 3.2,
+     "anims": {
+      "idle": 0,
+      "run": 1,
+      "action": 2,
+      "hit": 3,
+      "win": 4,
+      "lose": 4,
+      "victory": 5
+     }
+    },
+    "polarMelt": {
+     "model": 9613,
+     "scale": 3.2,
+     "anims": {
+      "idle": 0,
+      "push": 0,
+      "hit": 6,
+      "frozen": 7,
+      "win": 5,
+      "lose": 0,
+      "action": 0,
+      "victory": 8
      }
     },
     "tank": {
-     "model": 888,
+     "model": 9604,
      "scale": 2.6,
      "offset": [
       0,
@@ -254,76 +317,108 @@
       0
      ],
      "yaw": 0,
-     "parts": [
-      "part0"
-     ],
      "anims": {
-      "idle": 5
+      "idle": 4,
+      "win": 0,
+      "hit": 2,
+      "lose": 3,
+      "victory": 6
      }
     }
    }
   },
   {
-   "id": "dingodile",
-   "name": "Dingodile",
-   "model": 980,
-   "scale": 2.644,
-   "offset": [
-    0,
-    0.0,
-    0
-   ],
-   "yaw": 0,
-   "parts": [
-    "part0"
-   ],
+   "id": "dario-asmodeus",
+   "name": "Dario Asmodeus",
+   "model": 9701,
+   "portrait": "portraits/dario-asmodeus.png",
+   "height": 1.745,
    "anims": {
     "idle": 0,
     "run": 1,
-    "jump": 4,
+    "action": 2,
     "hit": 3,
-    "lose": 9,
-    "win": 13
+    "win": 4,
+    "lose": 5,
+    "carry": 6,
+    "carryRun": 7,
+    "lift": 8,
+    "throw": 9,
+    "jump": 10,
+    "spin": 11,
+    "carryJump": 12,
+    "taunt": 13,
+    "victory": 4
    },
-   "height": 1.8,
    "variants": {
     "pogo": {
-     "model": 962,
-     "scale": 2.644,
+     "model": 9702,
+     "scale": 3.048,
      "offset": [
       0,
-      0.013,
+      -0.119,
       0
      ],
      "yaw": 0,
-     "parts": [
-      "part0"
-     ],
      "anims": {
-      "idle": 1,
-      "hop": 1,
-      "jump": 3
+      "idle": 2,
+      "hop": 2,
+      "jump": 3,
+      "action": 3,
+      "win": 3,
+      "hit": 2,
+      "lose": 0,
+      "victory": 5
      }
     },
     "polarBear": {
-     "model": 950,
-     "scale": 2.644,
+     "model": 9703,
+     "scale": 3.048,
      "offset": [
       0,
       0.0,
       0
      ],
      "yaw": 0,
-     "parts": [
-      "part0"
-     ],
      "anims": {
       "idle": 0,
-      "push": 1
+      "push": 0,
+      "hit": 6,
+      "win": 5,
+      "lose": 0,
+      "action": 0,
+      "victory": 7
+     }
+    },
+    "polarFoot": {
+     "model": 9708,
+     "scale": 3.2,
+     "anims": {
+      "idle": 0,
+      "run": 1,
+      "action": 2,
+      "hit": 3,
+      "win": 4,
+      "lose": 4,
+      "victory": 5
+     }
+    },
+    "polarMelt": {
+     "model": 9713,
+     "scale": 3.2,
+     "anims": {
+      "idle": 0,
+      "push": 0,
+      "hit": 6,
+      "frozen": 7,
+      "win": 5,
+      "lose": 0,
+      "action": 0,
+      "victory": 8
      }
     },
     "tank": {
-     "model": 884,
+     "model": 9704,
      "scale": 2.6,
      "offset": [
       0,
@@ -331,11 +426,12 @@
       0
      ],
      "yaw": 0,
-     "parts": [
-      "part0"
-     ],
      "anims": {
-      "idle": 0
+      "idle": 4,
+      "win": 0,
+      "hit": 2,
+      "lose": 3,
+      "victory": 6
      }
     }
    }
@@ -553,66 +649,97 @@
    }
   },
   {
-   "id": "koala",
-   "name": "Rilla Roo",
-   "model": 978,
-   "scale": 2.832,
-   "offset": [
-    0,
-    0.0,
-    0
-   ],
-   "yaw": 0,
-   "parts": [
-    "part0"
-   ],
+   "id": "jensen-hoard",
+   "name": "Jensen Hoard",
+   "model": 9801,
+   "portrait": "portraits/jensen-hoard.png",
+   "height": 1.745,
    "anims": {
     "idle": 0,
     "run": 1,
-    "jump": 4,
+    "action": 2,
     "hit": 3,
+    "win": 4,
     "lose": 5,
-    "win": 13
+    "carry": 6,
+    "carryRun": 7,
+    "lift": 8,
+    "throw": 9,
+    "jump": 10,
+    "spin": 11,
+    "carryJump": 12,
+    "taunt": 13,
+    "victory": 4
    },
-   "height": 1.9,
    "variants": {
     "pogo": {
-     "model": 960,
-     "scale": 2.832,
+     "model": 9802,
+     "scale": 3.048,
+     "offset": [
+      0,
+      -0.119,
+      0
+     ],
+     "yaw": 0,
+     "anims": {
+      "idle": 2,
+      "hop": 2,
+      "jump": 3,
+      "action": 3,
+      "win": 3,
+      "hit": 2,
+      "lose": 0,
+      "victory": 5
+     }
+    },
+    "polarBear": {
+     "model": 9803,
+     "scale": 3.048,
      "offset": [
       0,
       0.0,
       0
      ],
      "yaw": 0,
-     "parts": [
-      "part0"
-     ],
-     "anims": {
-      "idle": 4,
-      "hop": 4,
-      "jump": 2
-     }
-    },
-    "polarBear": {
-     "model": 944,
-     "scale": 2.832,
-     "offset": [
-      0,
-      -0.039,
-      0
-     ],
-     "yaw": 0,
-     "parts": [
-      "part0"
-     ],
      "anims": {
       "idle": 0,
-      "push": 2
+      "push": 0,
+      "hit": 6,
+      "win": 5,
+      "lose": 0,
+      "action": 0,
+      "victory": 7
+     }
+    },
+    "polarFoot": {
+     "model": 9808,
+     "scale": 3.2,
+     "anims": {
+      "idle": 0,
+      "run": 1,
+      "action": 2,
+      "hit": 3,
+      "win": 4,
+      "lose": 4,
+      "victory": 5
+     }
+    },
+    "polarMelt": {
+     "model": 9813,
+     "scale": 3.2,
+     "anims": {
+      "idle": 0,
+      "push": 0,
+      "hit": 6,
+      "frozen": 7,
+      "win": 5,
+      "lose": 0,
+      "action": 0,
+      "victory": 8
      }
     },
     "tank": {
-     "model": 880,
+     "model": 9804,
      "scale": 2.6,
      "offset": [
       0,
@@ -620,11 +747,12 @@
       0
      ],
      "yaw": 0,
-     "parts": [
-      "part0"
-     ],
      "anims": {
-      "idle": 4
+      "idle": 4,
+      "win": 0,
+      "hit": 2,
+      "lose": 3,
+      "victory": 6
      }
     }
    }
@@ -1834,6 +1962,650 @@
   },
   "podiumChar_scam-altman": {
    "model": 9412,
+   "scale": 0.9
+  },
+  "dashRace.kart.potato": {
+   "model": 9505,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "action": 2,
+    "jump": 3,
+    "hit": 4,
+    "win": 0,
+    "lose": 4,
+    "victory": 5
+   }
+  },
+  "dashRace.sea.potato": {
+   "model": 9506,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "action": 2,
+    "jump": 3,
+    "hit": 4,
+    "win": 0,
+    "lose": 4,
+    "victory": 5
+   }
+  },
+  "rdRider_potato": {
+   "model": 9507,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 1,
+    "run": 0,
+    "action": 2,
+    "throw": 4,
+    "jump": 4,
+    "hit": 0,
+    "win": 3,
+    "lose": 4,
+    "taunt": 3,
+    "spin": 2,
+    "victory": 5
+   }
+  },
+  "ddChar_potato": {
+   "model": 9508,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "action": 2,
+    "jump": 2,
+    "hit": 3,
+    "win": 4,
+    "lose": 4,
+    "throw": 4,
+    "victory": 5
+   }
+  },
+  "mmMallet_potato": {
+   "model": 9509,
+   "scale": 3.398,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "hit": 2,
+    "action": 3,
+    "win": 4,
+    "charge": 5,
+    "lose": 2,
+    "jump": 3,
+    "victory": 6
+   }
+  },
+  "kkCarry_potato": {
+   "model": 9510,
+   "scale": 3.398,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 3,
+    "hit": 2,
+    "jump": 1,
+    "action": 4,
+    "win": 1,
+    "lose": 2,
+    "victory": 5
+   }
+  },
+  "mmAura_potato": {
+   "model": 862,
+   "scale": 3.398,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "parts": [
+    "part1"
+   ]
+  },
+  "bdPilot.potato": {
+   "model": 9511,
+   "scale": 4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 4,
+    "hit": 3,
+    "action": 2,
+    "lose": 5,
+    "win": 1,
+    "victory": 6
+   }
+  },
+  "podiumChar_potato": {
+   "model": 9512,
+   "scale": 0.9
+  },
+  "dashRace.kart.tibo": {
+   "model": 9605,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "action": 2,
+    "jump": 3,
+    "hit": 4,
+    "win": 0,
+    "lose": 4,
+    "victory": 5
+   }
+  },
+  "dashRace.sea.tibo": {
+   "model": 9606,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "action": 2,
+    "jump": 3,
+    "hit": 4,
+    "win": 0,
+    "lose": 4,
+    "victory": 5
+   }
+  },
+  "rdRider_tibo": {
+   "model": 9607,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 1,
+    "run": 0,
+    "action": 2,
+    "throw": 4,
+    "jump": 4,
+    "hit": 0,
+    "win": 3,
+    "lose": 4,
+    "taunt": 3,
+    "spin": 2,
+    "victory": 5
+   }
+  },
+  "ddChar_tibo": {
+   "model": 9608,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "action": 2,
+    "jump": 2,
+    "hit": 3,
+    "win": 4,
+    "lose": 4,
+    "throw": 4,
+    "victory": 5
+   }
+  },
+  "mmMallet_tibo": {
+   "model": 9609,
+   "scale": 3.398,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "hit": 2,
+    "action": 3,
+    "win": 4,
+    "charge": 5,
+    "lose": 2,
+    "jump": 3,
+    "victory": 6
+   }
+  },
+  "kkCarry_tibo": {
+   "model": 9610,
+   "scale": 3.398,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 3,
+    "hit": 2,
+    "jump": 1,
+    "action": 4,
+    "win": 1,
+    "lose": 2,
+    "victory": 5
+   }
+  },
+  "mmAura_tibo": {
+   "model": 862,
+   "scale": 3.398,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "parts": [
+    "part1"
+   ]
+  },
+  "bdPilot.tibo": {
+   "model": 9611,
+   "scale": 4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 4,
+    "hit": 3,
+    "action": 2,
+    "lose": 5,
+    "win": 1,
+    "victory": 6
+   }
+  },
+  "podiumChar_tibo": {
+   "model": 9612,
+   "scale": 0.9
+  },
+  "dashRace.kart.dario-asmodeus": {
+   "model": 9705,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "action": 2,
+    "jump": 3,
+    "hit": 4,
+    "win": 0,
+    "lose": 4,
+    "victory": 5
+   }
+  },
+  "dashRace.sea.dario-asmodeus": {
+   "model": 9706,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "action": 2,
+    "jump": 3,
+    "hit": 4,
+    "win": 0,
+    "lose": 4,
+    "victory": 5
+   }
+  },
+  "rdRider_dario-asmodeus": {
+   "model": 9707,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 1,
+    "run": 0,
+    "action": 2,
+    "throw": 4,
+    "jump": 4,
+    "hit": 0,
+    "win": 3,
+    "lose": 4,
+    "taunt": 3,
+    "spin": 2,
+    "victory": 5
+   }
+  },
+  "ddChar_dario-asmodeus": {
+   "model": 9708,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "action": 2,
+    "jump": 2,
+    "hit": 3,
+    "win": 4,
+    "lose": 4,
+    "throw": 4,
+    "victory": 5
+   }
+  },
+  "mmMallet_dario-asmodeus": {
+   "model": 9709,
+   "scale": 3.398,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "hit": 2,
+    "action": 3,
+    "win": 4,
+    "charge": 5,
+    "lose": 2,
+    "jump": 3,
+    "victory": 6
+   }
+  },
+  "kkCarry_dario-asmodeus": {
+   "model": 9710,
+   "scale": 3.398,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 3,
+    "hit": 2,
+    "jump": 1,
+    "action": 4,
+    "win": 1,
+    "lose": 2,
+    "victory": 5
+   }
+  },
+  "mmAura_dario-asmodeus": {
+   "model": 862,
+   "scale": 3.398,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "parts": [
+    "part1"
+   ]
+  },
+  "bdPilot.dario-asmodeus": {
+   "model": 9711,
+   "scale": 4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 4,
+    "hit": 3,
+    "action": 2,
+    "lose": 5,
+    "win": 1,
+    "victory": 6
+   }
+  },
+  "podiumChar_dario-asmodeus": {
+   "model": 9712,
+   "scale": 0.9
+  },
+  "dashRace.kart.jensen-hoard": {
+   "model": 9805,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "action": 2,
+    "jump": 3,
+    "hit": 4,
+    "win": 0,
+    "lose": 4,
+    "victory": 5
+   }
+  },
+  "dashRace.sea.jensen-hoard": {
+   "model": 9806,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "action": 2,
+    "jump": 3,
+    "hit": 4,
+    "win": 0,
+    "lose": 4,
+    "victory": 5
+   }
+  },
+  "rdRider_jensen-hoard": {
+   "model": 9807,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 1,
+    "run": 0,
+    "action": 2,
+    "throw": 4,
+    "jump": 4,
+    "hit": 0,
+    "win": 3,
+    "lose": 4,
+    "taunt": 3,
+    "spin": 2,
+    "victory": 5
+   }
+  },
+  "ddChar_jensen-hoard": {
+   "model": 9808,
+   "scale": 3.4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "action": 2,
+    "jump": 2,
+    "hit": 3,
+    "win": 4,
+    "lose": 4,
+    "throw": 4,
+    "victory": 5
+   }
+  },
+  "mmMallet_jensen-hoard": {
+   "model": 9809,
+   "scale": 3.398,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 1,
+    "hit": 2,
+    "action": 3,
+    "win": 4,
+    "charge": 5,
+    "lose": 2,
+    "jump": 3,
+    "victory": 6
+   }
+  },
+  "kkCarry_jensen-hoard": {
+   "model": 9810,
+   "scale": 3.398,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 3,
+    "hit": 2,
+    "jump": 1,
+    "action": 4,
+    "win": 1,
+    "lose": 2,
+    "victory": 5
+   }
+  },
+  "mmAura_jensen-hoard": {
+   "model": 862,
+   "scale": 3.398,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "parts": [
+    "part1"
+   ]
+  },
+  "bdPilot.jensen-hoard": {
+   "model": 9811,
+   "scale": 4,
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "anims": {
+    "idle": 0,
+    "run": 4,
+    "hit": 3,
+    "action": 2,
+    "lose": 5,
+    "win": 1,
+    "victory": 6
+   }
+  },
+  "podiumChar_jensen-hoard": {
+   "model": 9812,
    "scale": 0.9
   }
  }

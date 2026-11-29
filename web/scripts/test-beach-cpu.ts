@@ -149,7 +149,7 @@ assert.equal(human.beachCpu, undefined);
 // USA 6216–6262. The first idle tick already displays pose 1. The
 // timer is frozen on the frame that puts pose 0 of the idle loop back.
 for (const [id, donor, length, firstPose] of [
-  ['tiny', 5, 46, 0x4201],
+  ['tibo', 5, 46, 0x4201],
   ['scam-altman', 3, 60, 0x4081],
   ['top-g', 6, 60, 0x4101],
   ['bijan-bowen', 4, 56, 0x4081],
@@ -179,7 +179,7 @@ for (const [id, donor, length, firstPose] of [
   assert.equal(playerPose(0x19, pilot.character, idle.data.f - pilot.stateAt), 0x4000);
   step(idle, 0, IDLE);
   assert.equal(pilot.idleT, 634);
-  if (id === 'tiny') {
+  if (id === 'tibo') {
     for (let i = 0; i < 634; i++) step(idle, 0, IDLE);
     assert.deepEqual([idle.data.f, pilot.idleT, pilot.idleAt], [6896, 0, -1]);
     // Two draws before the second native rand(600).
@@ -403,7 +403,7 @@ for (const sample of [
 // L15 from the stage seed. Tiny catches, boosts left, releases, coasts and kicks.
 // After the kick, Tiny stays seated through a Triangle press and the CPU guards in its idle pose.
 {
-  const seats = ['tiny', 'scam-altman', 'top-g', 'koala'].map((id, slot) => ({
+  const seats = ['tibo', 'scam-altman', 'top-g', 'jensen-hoard'].map((id, slot) => ({
     char: CHARACTERS.findIndex(c => c.id === id), slot, bot: slot > 0, level: 1,
   }));
   const w = createWorld(ballDefence, seats, [], 43257, 'beach');

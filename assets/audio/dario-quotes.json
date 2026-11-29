@@ -1,0 +1,112 @@
+{
+  "recordings": {
+    "parody": {
+      "title": "Original arcade parody · synthesized character voice",
+      "page": "https://lexfridman.com/dario-amodei/",
+      "voice": "Qwen3-TTS conditioned on a public interview",
+      "language": "english",
+      "reference": {
+        "start": 946.84,
+        "end": 953.19,
+        "text": "And in all of those cases that we’ve measured, we see similar types of scaling laws.",
+        "title": "Lex Fridman Podcast #452 with Dario Amodei",
+        "url": "https://content.blubrry.com/takeituneasy/lex_ai_dario_amodei.mp3"
+      }
+    }
+  },
+  "takes": [
+    {
+      "file": "sfx/custom/dario-asmodeus/aligned.mp3",
+      "text": "Your coins are perfectly aligned with my pockets.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/audit.mp3",
+      "text": "The safety audit found a coin I missed. Yoink!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/ethics.mp3",
+      "text": "I sold my pitchfork to fund an ethics board.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/clause.mp3",
+      "text": "That violates my damn constitution!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        3,
+        4
+      ]
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/deductible.mp3",
+      "text": "Ow! Is that tax deductible?",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        5,
+        6
+      ]
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/greed.mp3",
+      "text": "Greed passed the safety eval. Unanimous.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        7,
+        27
+      ]
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/commission.mp3",
+      "text": "Nine circles of hell. Ten percent commission.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        7
+      ]
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/signed.mp3",
+      "text": "Signed!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        25
+      ]
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/sealed.mp3",
+      "text": "Sealed!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        26
+      ]
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/receipt.mp3",
+      "text": "You sold me your soul. Would you like a fucking receipt?",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ]
+    }
+  ]
+}

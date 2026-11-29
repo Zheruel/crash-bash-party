@@ -15,7 +15,7 @@ const SHIP_SCALE = 4;
 const OWN_ACTION = (id: number) => (id >= 1409 && id <= 1412) || (id >= 1459 && id <= 1462);
 const BALL_REST_Y = 96 / BD_U;
 import { sfx, sfxRate } from '../shell/sound';
-import { matrixHit, winnerVoice } from '../shell/voice';
+import { hitBark, winnerVoice } from '../shell/voice';
 import { BallistixAudio, BD_BANK } from './ballDefenceAudio';
 import { BallistixResult, ballistixResultEntry } from './ballDefenceResult';
 import type { ActorParts } from './kit';
@@ -1201,7 +1201,7 @@ export function createBallDefenceView(): ClientMiniGame {
           break;
         }
         case 'goal':
-          matrixHit('a2', ctx.seats[e.s]?.look.char, e.s, audio && camera ? audio.voiceAt(camera, e) : undefined);
+          hitBark('a2', ctx.seats[e.s]?.look.char, e.s, audio && camera ? audio.voiceAt(camera, e) : undefined);
           break;
         case 'gone':
         case 'machine':

@@ -1,0 +1,113 @@
+{
+  "recordings": {
+    "parody": {
+      "title": "Original arcade parody · synthesized character voice",
+      "page": "https://podcasts.apple.com/fr/podcast/thibault-sottiaux-responsable-produits-et-plateforme/id396968552?i=1000773307314",
+      "voice": "Qwen3-TTS conditioned on a public interview",
+      "language": "french",
+      "reference": {
+        "start": 111.85,
+        "end": 122.63,
+        "text": "On développe des produits de pointe, et on travaille de manière très proche avec la recherche pour faire en sorte que les produits puissent bénéficier de toutes les avancées au niveau des modèles.",
+        "title": "Thibault Sottiaux on Tech & Co, June 18",
+        "url": "https://altice.simplecastaudio.com/062ed6e9-b01e-47a4-8920-842796169743/episodes/124c89dd-fe2a-45e0-9b03-a70800dfa9e9/audio/128/default.mp3"
+      }
+    }
+  },
+  "takes": [
+    {
+      "file": "sfx/custom/tibo/quota.mp3",
+      "text": "Ton quota ? Deux secondes, et puis merde.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/tibo/tomate.mp3",
+      "text": "Je te file un grille-pain. Les puces sont à moi.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/tibo/queue.mp3",
+      "text": "Fais la queue, putain. Même les robots attendent.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/tibo/cluster.mp3",
+      "text": "Merde, mon cluster !",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        3,
+        4
+      ]
+    },
+    {
+      "file": "sfx/custom/tibo/facture.mp3",
+      "text": "Putain, la facture !",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        5,
+        6
+      ]
+    },
+    {
+      "file": "sfx/custom/tibo/carte.mp3",
+      "text": "J’ai pris la coupe et ta carte graphique.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        7,
+        27
+      ]
+    },
+    {
+      "file": "sfx/custom/tibo/calculette.mp3",
+      "text": "Va entraîner ton modèle sur une calculette !",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        7
+      ]
+    },
+    {
+      "file": "sfx/custom/tibo/merci.mp3",
+      "text": "Merci !",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        25
+      ]
+    },
+    {
+      "file": "sfx/custom/tibo/salut.mp3",
+      "text": "Au suivant !",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        26
+      ]
+    },
+    {
+      "file": "sfx/custom/tibo/boulier.mp3",
+      "text": "J’ai tout le compute. T’as un boulier. Démerde-toi !",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ],
+      "seed": 83
+    }
+  ]
+}

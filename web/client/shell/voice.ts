@@ -3,10 +3,7 @@
 // its own sound id (FUN_8002aca0), and ids are block*0x32 + n per character. Hit voice = one of the four ids at
 // 0x8009e080 + engineChar*8 (rand(4)), the same in every level dump. tools/sfx_pitch.py builds
 // assets/audio/voices.json {families, ids} and pitch.json from the VABs. Proofs: docs/audio.md.
-import elonQuotes from '../../../assets/audio/elon-quotes.json';
-import bijanQuotes from '../../../assets/audio/bijan-quotes.json';
-import samQuotes from '../../../assets/audio/sam-quotes.json';
-import tateQuotes from '../../../assets/audio/tate-quotes.json';
+import { characterTakes, type VoiceTake } from '../../shared/characterVoices';
 import { leadLines } from '../../shared/leadTaunts';
 import { sfx, sfxRate } from './sound';
 import { CHARACTERS, rigFamily, WINNER_NAME_FRAME, winnerCheerFrame } from '../../shared/look';
@@ -38,21 +35,16 @@ function load() {
 
 const engineOf = (char: number) => ENGINE[((char % CHARACTERS.length) + CHARACTERS.length) % CHARACTERS.length] ?? 1;
 
-// Custom rigs use Cortex's scripts. Recorded lines override voiced cues while the bank supplies foley.
+// Custom rigs use Cortex's scripts. Character lines override voiced cues while the bank supplies foley.
 type CueBank = Partial<Record<number, string[]>>;
-function recordedCues(id: string, takes: { cues: number[]; file: string }[]): CueBank {
+function recordedCues(id: string, takes: VoiceTake[]): CueBank {
   const bank: CueBank = { 1: [`sfx/custom/${id}/name.mp3`] };
   for (const take of takes) {
     for (const cue of take.cues) (bank[cue] ??= []).push(take.file);
   }
   return bank;
 }
-const customBanks: Partial<Record<string, CueBank>> = {
-  'scam-altman': recordedCues('scam-altman', samQuotes.takes),
-  'top-g': recordedCues('top-g', tateQuotes.takes),
-  'bijan-bowen': recordedCues('bijan-bowen', bijanQuotes.takes),
-  'elon-musk': recordedCues('elon-musk', elonQuotes.takes),
-};
+const customBanks = Object.fromEntries(Object.entries(characterTakes).map(([id, takes]) => [id, recordedCues(id, takes)]));
 const customBank = (char: number) => customBanks[CHARACTERS[char]?.id];
 
 // Shuffle wins and Tate’s Matrix complaints without repeating a take until all have played.
@@ -117,10 +109,11 @@ export function hitVoice(family: VoiceFamily, char: number | undefined, vol = VO
   playVoiceId(family, HIT[engineOf(char)][take], vol, onHandle);
 }
 
-/** Play Tate’s hit complaint on his seat’s voice handle. Other fighters use the stage’s original sound. */
-export function matrixHit(family: VoiceFamily, char: number | undefined, slot: number, play?: PlayCue) {
-  if (char == null || CHARACTERS[char]?.id !== 'top-g') return false;
-  hitVoice(family, char, VOICE_VOL, 0, play, undefined, slot);
+// Give the scripted cast a hit reaction in stages that otherwise only play an impact effect.
+const hitBarkCharacters = new Set(['top-g', ...Object.keys(characterTakes).filter(id => characterTakes[id].some(take => take.synthetic))]);
+export function hitBark(family: VoiceFamily, char: number | undefined, slot: number, play?: PlayCue) {
+  if (char == null || !hitBarkCharacters.has(CHARACTERS[char]?.id)) return false;
+  hitVoice(family, char, VOICE_VOL, -1, play, undefined, slot);
   return true;
 }
 

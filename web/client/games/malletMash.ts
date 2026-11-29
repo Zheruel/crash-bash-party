@@ -23,7 +23,7 @@ const S = 3.398;
 const PACK = 343;
 /** Held-item height per look (table 0x800b9594 by engine char: crash coco tiny dingodile cortex brio koala rilla), game units. */
 const HEAD: Partial<Record<string, number>> = {
-  crash: 576, coco: 640, tiny: 768, dingodile: 704, 'scam-altman': 512, brio: 608, koala: 640, rilla: 832,
+  'potato': 576, coco: 640, 'tibo': 768, 'dario-asmodeus': 704, 'scam-altman': 512, brio: 608, 'jensen-hoard': 640, rilla: 832,
 };
 
 /** Hanging banners and the wooden hatch sit where the real game places them (found by overlaying on the real frame). */

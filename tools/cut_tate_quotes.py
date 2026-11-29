@@ -42,8 +42,9 @@ if __name__ == '__main__':
     args, _ = options.parse_known_args()
     manifest = json.loads(args.manifest.read_text())
     parser = argparse.ArgumentParser(parents=[options], description='Cut character cues from source recordings.')
-    for key, episode in manifest['recordings'].items():
-        parser.add_argument('--' + key, type=Path, required=True, help=episode['title'])
+    excerpts = [take for take in manifest['takes'] if not take.get('synthetic')]
+    for key in dict.fromkeys(take['recording'] for take in excerpts):
+        parser.add_argument('--' + key, type=Path, required=True, help=manifest['recordings'][key]['title'])
     sources = vars(parser.parse_args())
-    for take in manifest['takes']:
+    for take in excerpts:
         cut(sources[take['recording']], take)

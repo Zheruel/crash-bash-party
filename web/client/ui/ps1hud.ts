@@ -24,7 +24,7 @@ export const hudTex = (i: number) => `${ASSET_BASE}textures/0731/tex${String(i).
 
 export function hudFace(char: number): string {
   const character = CHARACTERS[char % CHARACTERS.length];
-  return character && 'hud' in character ? ASSET_BASE + character.hud : hudTex(HUD.face[character?.id] ?? 3);
+  return character ? ASSET_BASE + character.hud : hudTex(3);
 }
 
 /** the picture starts 8 lines down on screen (see PS1_OFY): HUD sprites move with it */

@@ -1,0 +1,113 @@
+{
+  "recordings": {
+    "parody": {
+      "title": "Original arcade parody · synthesized character voice",
+      "page": "https://podcasts.apple.com/us/podcast/lauren-tan-react-data-team-engineer-at-facebook/id1524533455?i=1000507309755",
+      "voice": "Qwen3-TTS conditioned on a public interview",
+      "language": "english",
+      "reference": {
+        "start": 14.1,
+        "end": 22.1,
+        "text": "I am an engineer on the React Data Team at Facebook, and previously I was an engineering manager at Netflix.",
+        "title": "Lauren Tan on Junior to Senior",
+        "url": "https://media.transistor.fm/0c81b8d6/611cdade.mp3"
+      }
+    }
+  },
+  "takes": [
+    {
+      "file": "sfx/custom/potato/merge.mp3",
+      "text": "Who the fuck approved that merge?",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/conflict.mp3",
+      "text": "Your whole strategy is a merge conflict.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/revert.mp3",
+      "text": "I reverted your comeback. Nice diff, though.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/blame.mp3",
+      "text": "Git blame. Oh, shit. That was me.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        3,
+        4
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/production.mp3",
+      "text": "Fuck! That was production!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        5,
+        6
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/squash.mp3",
+      "text": "Squashed your ass into one commit.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        7,
+        27
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/checks.mp3",
+      "text": "All checks passed. What the actual fuck?",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        7
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/approved.mp3",
+      "text": "Approved!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        25
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/ship.mp3",
+      "text": "Ship it!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        26
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/fork.mp3",
+      "text": "Fork my repo again and I’ll mash your fucking keyboard.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ],
+      "seed": 70
+    }
+  ]
+}

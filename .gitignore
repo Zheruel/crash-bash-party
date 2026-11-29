@@ -12,6 +12,10 @@ assets/portraits/*
 !assets/portraits/bijan-bowen.png
 !assets/portraits/elon-musk.png
 !assets/portraits/scam-altman.png
+!assets/portraits/potato.png
+!assets/portraits/tibo.png
+!assets/portraits/dario-asmodeus.png
+!assets/portraits/jensen-hoard.png
 web/test-results/
 local-backup/
 tools/emu/*.png

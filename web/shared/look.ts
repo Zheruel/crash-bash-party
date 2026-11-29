@@ -6,17 +6,20 @@ export interface Look {
 }
 
 /** Crash Bash roster (models come from assets/catalog.json, keyed by id). */
+function fighter(id: string, name: string, discId: number, rigId = 3) {
+  return { id, name, discId, rigId, portrait: `portraits/${id}.png`, hud: `hud/${id}-ps1.png` };
+}
+
 export const CHARACTERS = [
-  { id: 'crash', name: 'Crash', discId: 1 },
-  { id: 'elon-musk', name: 'Elon Musk', discId: 2, rigId: 3, portrait: 'portraits/elon-musk.png', hud: 'hud/elon-musk-ps1.png' },
-  { id: 'tiny', name: 'Tiny', discId: 5 },
-  { id: 'dingodile', name: 'Dingodile', discId: 7 },
-  { id: 'scam-altman', name: 'Scam Altman', discId: 3, portrait: 'portraits/scam-altman.png', hud: 'hud/scam-altman-ps1.png' },
-  { id: 'bijan-bowen', name: 'Bijan Bowen', discId: 4, rigId: 3, portrait: 'portraits/bijan-bowen.png', hud: 'hud/bijan-bowen-ps1.png' },
-  // The original asset key for Rilla Roo is 'koala'. Koala Kong used 'rilla' and now hosts Top G.
-  { id: 'koala', name: 'Rilla Roo', discId: 8 },
-  { id: 'top-g', name: 'Top G', discId: 6, rigId: 3, portrait: 'portraits/top-g.png', hud: 'hud/top-g-ps1.png' },
-] as const;
+  fighter('potato', 'Potato', 1),
+  fighter('elon-musk', 'Elon Musk', 2),
+  fighter('tibo', 'Tibo', 5),
+  fighter('dario-asmodeus', 'Dario Asmodeus', 7),
+  fighter('scam-altman', 'Scam Altman', 3),
+  fighter('bijan-bowen', 'Bijan Bowen', 4),
+  fighter('jensen-hoard', 'Jensen Hoard', 8),
+  fighter('top-g', 'Top G', 6),
+];
 
 /**
  * Roster index to disc character (1 Crash, 2 Coco, 3 Cortex, 4 Brio, 5 Tiny, 6 Koala Kong, 7 Dingodile, 8 Rilla Roo)
@@ -27,12 +30,15 @@ export const DISC_CHARACTER = CHARACTERS.map(character => character.discId);
 // Some replacement models were authored against a different set of disc animation tracks.
 export function rigFamily(char: number, family: number = DISC_CHARACTER[char] ?? 1) {
   const entry = CHARACTERS[char];
-  return entry && 'rigId' in entry ? entry.rigId : family;
+  return entry?.rigId ?? family;
 }
 
 /** Individual versus speaks the name at tick 31, then "wins", then the character reaction. */
 export const WINNER_NAME_FRAME = 31;
-const customNameTicks: Readonly<Record<string, number>> = { 'scam-altman': 42, 'elon-musk': 35, 'top-g': 36, 'bijan-bowen': 44 };
+const customNameTicks: Readonly<Record<string, number>> = {
+  potato: 28, tibo: 39, 'dario-asmodeus': 51, 'jensen-hoard': 42,
+  'scam-altman': 42, 'elon-musk': 35, 'top-g': 36, 'bijan-bowen': 44,
+};
 export function winnerCheerFrame(char: number) {
   const id = CHARACTERS[char]?.id;
   const stockWait = [25, 24, 27, 24, 24, 24, 27, 27][(DISC_CHARACTER[char] ?? 1) - 1];
@@ -58,7 +64,11 @@ export function identifyLook(look: Look): SavedLook {
   return { ...look, characterId: CHARACTERS[look.char]?.id };
 }
 
-const replacedIds: Readonly<Record<string, string>> = { coco: 'elon-musk', cortex: 'scam-altman', brio: 'bijan-bowen', rilla: 'top-g' };
+// The original catalog keys 'koala' and 'rilla' represented Rilla Roo and Koala Kong.
+const replacedIds: Readonly<Record<string, string>> = {
+  crash: 'potato', coco: 'elon-musk', tiny: 'tibo', dingodile: 'dario-asmodeus',
+  cortex: 'scam-altman', brio: 'bijan-bowen', koala: 'jensen-hoard', rilla: 'top-g',
+};
 
 export function sanitizeLook(l: unknown): Look {
   const o = (l ?? {}) as Partial<SavedLook>;

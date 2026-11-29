@@ -10,7 +10,7 @@ Crash Bash online with friends, in the browser. Pick a character, make a room, s
 
 Move with the arrow keys. Rest your left hand on **Z / X / C / V** for stage actions. Space also performs the main action, and **Q / E** handle turret aim. The rules show each stage’s bindings. Press **Esc** during a round and open **Controls** to see them again. WASD with J / K / L / H and I / O also works. Touchscreens use the on-screen stick and buttons. Hosts can enable custom physics in the lobby with Party Twists.
 
-The [parody production notes](docs/parody.md) cover the boot sequence and the next custom fighters.
+The [parody production notes](docs/parody.md) cover the boot sequence and the AI roster.
 
 ## Develop
 
@@ -27,7 +27,7 @@ Gameplay uses the disc textures and a 512×240 framebuffer displayed at 4:3. Set
 ## Project layout
 
 - [Browser client](web/client), [shared game rules](web/shared) and [LAN server](web/server) make up the playable game. [Regression and multiplayer checks](web/scripts) exercise the same rules.
-- [Game assets](assets) include the playable roster, with Elon Musk in Coco’s slot, Scam Altman in Cortex’s, Bijan Bowen in N. Brio’s, and Top G in Koala Kong’s. Open `/viewer.html` on the dev server to inspect models, or use the standalone [Top G and Crash listening page](assets/audio/voice-review.html) to compare voice cues.
+- [Game assets](assets) include the eight playable fighters. Potato, Tibo, Dario Asmodeus and Jensen Hoard share the roster with Scam Altman, Elon Musk, Bijan Bowen and Top G. Open `/viewer.html` on the dev server to inspect models, or use the standalone [Top G and Crash listening page](assets/audio/voice-review.html) to compare voice cues.
 - [Tools](tools) extract disc data and rebuild custom assets. [Art references](designs), [format notes](docs/formats) and [reverse-engineering notes](re/notes) document how those assets and game rules were recreated.
 - The root [emulator page](index.html) runs the local disc image for reference captures. Start it with `./serve.sh`. The browser game runs with `npm run dev` from `web/`.
 

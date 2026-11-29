@@ -108,6 +108,10 @@ interface Style {
 const STYLES: Record<string, Style> = {
   crash: { skin: '#f08a2a', pants: '#2a5ad0', hair: '#5a2d14', hairKind: 'spikes', snout: 'short', belly: '#f6c98a' },
   'scam-altman': { skin: '#e3b99c', pants: '#33343c', hair: '#553f34', hairKind: 'tuft', ears: 'round', belly: '#243444', eyeColor: '#6b8793' },
+  potato: { skin: '#d5a27f', pants: '#363747', hair: '#392c2b', hairKind: 'ponytail', belly: '#374150' },
+  tibo: { skin: '#d4ac94', pants: '#424653', hair: '#553f32', hairKind: 'tuft', belly: '#505a69' },
+  'dario-asmodeus': { skin: '#d8aa87', pants: '#3c303b', hair: '#4c3028', hairKind: 'spikes', belly: '#703440' },
+  'jensen-hoard': { skin: '#cda98d', pants: '#292b2d', hair: '#9a9a94', hairKind: 'tuft', belly: '#22262a' },
   'elon-musk': { skin: '#dfaf97', pants: '#333544', hair: '#46312c', hairKind: 'spikes', belly: '#242429' },
   tiny: { skin: '#e8921a', pants: '#3b3f8f', hair: '#2a1a10', hairKind: 'tuft', size: 1.3, head: 0.85, arms: 1.3 },
   dingodile: { skin: '#c9a06a', pants: '#6a4a2a', ears: 'point', earColor: '#8a6a3a', snout: 'long', belly: '#e8d0a0' },

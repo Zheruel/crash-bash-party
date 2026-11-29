@@ -93,7 +93,7 @@ for (const over of [false, true]) {
   assert.equal(world.data.st[firstMine], 1);
 }
 // The last arena tick follows the winner's character cue and any hop left at the verdict.
-const resultTails = [209, 219, 208, 211, 226, 228, 211, 220];
+const resultTails = [212, 219, 223, 235, 226, 228, 226, 220];
 for (const variant of tilePainter.variants!) {
   for (const [char, tail] of resultTails.entries()) {
     const w = createWorld(tilePainter, [{ slot: 0, char, name: 'Winner', bot: false }], [], 83, variant.id);

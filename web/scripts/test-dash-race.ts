@@ -9,7 +9,7 @@ import { CHARACTERS, DISC_CHARACTER } from '../shared/look';
 import { createWorld, roundOver, stepWorld } from '../shared/sim';
 import { IDLE, type Body } from '../shared/types';
 
-const slots = ['scam-altman', 'scam-altman', 'crash', 'scam-altman'].map((id, slot) => {
+const slots = ['scam-altman', 'scam-altman', 'potato', 'scam-altman'].map((id, slot) => {
   const char = CHARACTERS.findIndex((c) => c.id === id);
   assert.ok(char >= 0, id);
   return { slot, bot: false, name: CHARACTERS[char].name, char };

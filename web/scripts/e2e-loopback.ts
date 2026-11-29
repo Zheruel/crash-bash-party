@@ -645,6 +645,10 @@ B.c.config({ rounds: 9 }); // non-host cannot configure
 await step();
 ok('host config applied, guest config ignored', A.c.room!.totalRounds === 3 && A.c.room!.botLevel === 2);
 const savedSelections = [
+  [{ char: 0, characterId: 'crash' }, 0, 'potato', 1],
+  [{ char: 2, characterId: 'tiny' }, 2, 'tibo', 5],
+  [{ char: 3, characterId: 'dingodile' }, 3, 'dario-asmodeus', 7],
+  [{ char: 6, characterId: 'koala' }, 6, 'jensen-hoard', 8],
   [{ char: 1, characterId: 'coco' }, 1, 'elon-musk', 2],
   [{ char: 4, characterId: 'cortex' }, 4, 'scam-altman', 3],
   [{ char: 5, characterId: 'brio' }, 5, 'bijan-bowen', 4],

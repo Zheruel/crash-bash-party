@@ -1,0 +1,112 @@
+{
+  "recordings": {
+    "parody": {
+      "title": "Original arcade parody · synthesized character voice",
+      "page": "https://lexfridman.com/jensen-huang/",
+      "voice": "Qwen3-TTS conditioned on a public interview",
+      "language": "english",
+      "reference": {
+        "start": 914.98,
+        "end": 922.26,
+        "text": "So that was the first step towards programmability. It was our first journey towards moving into the world of computing.",
+        "title": "Lex Fridman Podcast #494 with Jensen Huang",
+        "url": "https://ins.blubrry.com/takeituneasy/lex_ai_jensen_huang.mp3"
+      }
+    }
+  },
+  "takes": [
+    {
+      "file": "sfx/custom/jensen-hoard/rental.mp3",
+      "text": "Want a rematch? Rent a chip.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/jacket.mp3",
+      "text": "This jacket has more memory than your rig.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/leather.mp3",
+      "text": "You brought a graphics card to a leather fight.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/warranty.mp3",
+      "text": "Shit! That voids the warranty.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        3,
+        4
+      ]
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/crease.mp3",
+      "text": "Hey! You creased the leather!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        5,
+        6
+      ]
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/scalper.mp3",
+      "text": "Sold out. I bought them all myself.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        7,
+        27
+      ]
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/mortgage.mp3",
+      "text": "Good game. Your mortgage bought me a second jacket.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        7
+      ]
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/more.mp3",
+      "text": "More chips!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        25
+      ]
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/mine.mp3",
+      "text": "All mine!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        26
+      ]
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/fridge.mp3",
+      "text": "Your fridge needs a graphics card. Don't ask me why.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ]
+    }
+  ]
+}

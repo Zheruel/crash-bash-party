@@ -19,13 +19,15 @@ Run `uv run --with pillow --with numpy --with fonttools --with brotli python too
 
 Bijan Bowen joined the playable roster with his green “influencer status” sweater and recorded demo commentary. [Character art and sources](../designs/bijan-bowen/README.md)
 
-## Next fighters
+## The AI roster
 
-These are casting pitches. Each gimmick is fictional and can start as a victory pose or prop without changing competitive stats.
-
-| Fighter | Parody prop | Victory pose |
+| Fighter | Original slot | Arcade character |
 | --- | --- | --- |
-| Elon Musk | A launch button marked AGAIN | Slaps the button, ducks, peeks up |
-| Dario Amodei | A padded mallet with a safety card tied to the handle | Reads the card after swinging |
+| Potato (Lauren Tan) | Crash | Swears her way through code review and squashes rivals into one commit. |
+| Tibo (Thibault Sottiaux) | Tiny | Rations compute in French and sends losers home with a calculator. |
+| Dario Asmodeus (Dario Amodei) | Dingodile | A horned treasurer who pockets the arena coins and calls it alignment. |
+| Jensen Hoard (Jensen Huang) | Rilla Roo | Buys his own chip supply and checks his leather jacket after a win. |
 
-For a replacement, put its stable ID, display name and portrait paths in the existing slot in `CHARACTERS` in `web/shared/look.ts`. Keep the slot’s gameplay `discId` and set `rigId` to the model’s animation donor. Map the retired ID in `sanitizeLook` so existing profiles and multiplayer selections load the replacement. Register the on-foot model and equipment variants under that same ID in `assets/catalog.json`. The Top G builder is the worked example for the ground rig, vehicle grips and podium actor. Add character-specific voice cues in `web/client/shell/voice.ts` if needed. Check the picker, HUD, all equipment families and podium before exposing the new slot.
+The [soundboard](../assets/audio/character-lines.html) labels scripted parody and original recordings for each take. Scam Altman draws from both. Each synthetic voice’s manifest identifies its reference interview. The announcer has a separate voice.
+
+For a replacement, put its stable ID, display name and portrait paths in the existing slot in `CHARACTERS` in `web/shared/look.ts`. Keep the slot’s gameplay `discId` and set `rigId` to the model’s animation donor. Map the retired ID in `sanitizeLook` so existing profiles and multiplayer selections load the replacement. Register the on-foot model and equipment variants under that same ID in `assets/catalog.json`. The Top G builder is the worked example for the ground rig, vehicle grips and podium actor. Register the voice manifest in `web/shared/characterVoices.ts` for in-game cues and multiplayer lead calls. Check the picker, HUD, all equipment families and podium before exposing the new slot.

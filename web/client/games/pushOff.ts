@@ -12,7 +12,7 @@ import type { Body, GameEvent, World } from '../../shared/types';
 import { createCharacter } from '../characters';
 import { ASSET_BASE, charEntry, getCatalog, ModelInstance, type ModelRef } from '../crash';
 import { sfx, sfxRate } from '../shell/sound';
-import { charVoice, matrixHit, VOICE_VOL, voiceBlock, winnerCheerFrame, winnerVoice } from '../shell/voice';
+import { charVoice, hitBark, VOICE_VOL, voiceBlock, winnerCheerFrame, winnerVoice } from '../shell/voice';
 import { arenaClockSprites, hudFace, hudTex, SLOT_X, type HudSprite } from '../ui/ps1hud';
 import type { ActorParts } from './kit';
 import { catalogInstance, Kit, nativeCharScale, preloadCatalogFor } from './kit';
@@ -608,10 +608,10 @@ export function createPushOffView(): ClientMiniGame {
         case 'voice': { // a voice keyed from code: v = the disc sound id (voice block * 0x32 + n)
           // a bank is in memory only for the characters of the match (the bolt keys Dingodile's id for Koala Kong too)
           const block = Math.floor(e.v / 0x32);
-          if (!ctx.seats.some((seat) => seat && voiceBlock(seat.look.char) === block)) break;
           // Cortex's bank holds the on-foot dash voice as n 0x1c; Top G records it as n 0x1a like the stock roster
           const n = e.v % 0x32;
-          if (n >= 3 && n <= 6 && matrixHit('b', char, e.s)) break;
+          if (n >= 3 && n <= 6 && hitBark('b', char, e.s)) break;
+          if (!ctx.seats.some((seat) => seat && voiceBlock(seat.look.char) === block)) break;
           charVoice('b', char, n === 0x1c ? 0x1a : n, 0, VOICE_VOL, e.v);
           break;
         }
@@ -649,7 +649,7 @@ export function createPushOffView(): ClientMiniGame {
         case 'bomb': audio?.play(0x454); break; // bomb or zap handed on
         case 'boom':
           audio?.play(0x453);
-          matrixHit('b', char, e.s);
+          hitBark('b', char, e.s);
           break;
         case 'pillar': // FUN_800c0888: 0x46a + rand(3) and three chunks (0x1604)
           audio?.play(0x46a + e.v);
