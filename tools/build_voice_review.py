@@ -46,8 +46,14 @@ def scenarios():
         rows.append(dict(group=group, name=name, custom=custom, crash=crash))
 
 
+    def alternatives(group, name, cue, crash):
+        for i in range(len(takes[cue])):
+            label = f'{name} · take {i+1}' if len(takes[cue]) > 1 else name
+            row(group, label, cut(cue, i), crash)
+
+
     def versus(group, name, cue, family='c', crash_cue=None):
-        row(group, name, cut(cue), bank(family, crash_cue if crash_cue is not None else cue))
+        alternatives(group, name, cue, bank(family, crash_cue if crash_cue is not None else cue))
 
 
     # Show the newest taunts first while keeping each take’s scenario number.
@@ -69,10 +75,10 @@ def scenarios():
     for cue, name in [(22,'Start dash'),(23,'Short call'),(24,'Mounted dash'),(26,'On-foot dash'),
                       (25,'Victory · first beat'),(26,'Victory · second beat')]:
         versus('Polar Push', name, cue, 'b', 24 if name=='Victory · second beat' else cue)
-    row('Polar Push','Victory · third beat',cut(27),None)
-    row('Splash Dash','Turbo',cut(24),audio('sfx/0173/18.mp3','Splash turbo',pitch.get('0173', {}).get(str(0x67d),1)))
+    alternatives('Polar Push','Victory · third beat',27,None)
+    alternatives('Splash Dash','Turbo',24,audio('sfx/0173/18.mp3','Splash turbo',pitch.get('0173', {}).get(str(0x67d),1)))
     for cue in range(3,7):
-        row('Splash Dash',f'Pilot hit · take {cue-2}',cut(cue),audio('sfx/0173/28.mp3','Splash hit',pitch.get('0173', {}).get(str(0x687),1)))
+        alternatives('Splash Dash',f'Pilot hit · take {cue-2}',cue,audio('sfx/0173/28.mp3','Splash hit',pitch.get('0173', {}).get(str(0x687),1)))
     for family,cue,name in [('c',10,'Left step'),('c',11,'Right step'),('c',17,'Hit landing'),
                             ('b',20,'Polar step A'),('b',21,'Polar step B')]:
         row('Foley',name,bank(family,cue,2),bank(family,cue))

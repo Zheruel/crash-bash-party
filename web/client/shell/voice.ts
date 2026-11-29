@@ -47,10 +47,27 @@ for (const take of bijanQuotes.takes) {
 const customBanks: Partial<Record<string, CueBank>> = { 'top-g': tateCues, 'bijan-bowen': bijanCues };
 const customBank = (char: number) => customBanks[CHARACTERS[char]?.id];
 
+// Let each taunt and round-win line play once before it can come up again.
+const rotations = new Map<string[], { remaining: string[]; last?: string }>();
+
 function customCue(char: number, n: number): string | undefined {
   const files = customBank(char)?.[n];
   if (!files?.length) return undefined;
-  return files.length === 1 ? files[0] : files[Math.floor(Math.random() * files.length)];
+  if (files.length === 1) return files[0];
+  if (n !== 2 && n !== 7) return files[Math.floor(Math.random() * files.length)];
+
+  let rotation = rotations.get(files);
+  if (!rotation) {
+    rotation = { remaining: [...files] };
+    rotations.set(files, rotation);
+  }
+  // Set the previous line aside for the first draw of the next cycle.
+  const held = rotation.remaining.length === 0 ? rotation.last : undefined;
+  if (held) rotation.remaining = files.filter(file => file !== held);
+  const index = Math.floor(Math.random() * rotation.remaining.length);
+  [rotation.last] = rotation.remaining.splice(index, 1);
+  if (held) rotation.remaining.push(held);
+  return rotation.last;
 }
 /** Plays a cue; a returned function cuts it (the sound handle of the original). */
 type PlayCue = (file: string, volume: number, rate: number) => void | (() => void);

@@ -1,4 +1,4 @@
-"""Cut Top G's cues from Tate's Reuniting the World and Learning the Fastest Way episodes."""
+"""Rebuild a character's in-game voice clips using its quote manifest and source recordings."""
 import argparse
 import json
 import subprocess

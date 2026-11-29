@@ -9,6 +9,21 @@
       "title": "Andrew Tate on Learning The Fastest Way",
       "source": "https://api.substack.com/api/v1/audio/upload/4ec4a11b-16f1-4066-aa5f-0e1058bac05d/src",
       "page": "https://substack.cobratate.com/p/andrew-tate-on-learning-the-fastest"
+    },
+    "adventures": {
+      "title": "Andrew Tate on Life's Adventures",
+      "source": "https://api.substack.com/api/v1/audio/upload/9859299a-204c-4c4d-9869-ac9fdac4d9f9/src",
+      "page": "https://substack.cobratate.com/p/andrew-tate-on-lifes-adventures"
+    },
+    "awareness": {
+      "title": "Andrew Tate on Awareness and Life",
+      "source": "https://api.substack.com/api/v1/audio/upload/2e0e7991-f6a6-406a-9c40-7aee64e0967d/src",
+      "page": "https://substack.cobratate.com/p/andrew-tate-on-awareness-and-life"
+    },
+    "debt": {
+      "title": "Andrew Tate exposes the biggest PSYOP",
+      "source": "https://api.substack.com/api/v1/audio/upload/2daa49ef-ecdf-4cd1-8868-2d8a946671d7/src",
+      "page": "https://substack.cobratate.com/p/andrew-tate-exposes-the-biggest-psyop"
     }
   },
   "takes": [
@@ -49,12 +64,39 @@
       "level": -13.9
     },
     {
+      "cue": 2,
+      "file": "sfx/custom/top-g/recordings/diamond-glare.mp3",
+      "text": "It’s hard to see when the sun hits the diamonds.",
+      "recording": "adventures",
+      "start": 417.23,
+      "end": 419.47,
+      "level": -13.9
+    },
+    {
+      "cue": 2,
+      "file": "sfx/custom/top-g/recordings/pretty-flower.mp3",
+      "text": "What a pretty flower.",
+      "recording": "awareness",
+      "start": 180.83,
+      "end": 181.94,
+      "level": -13.9
+    },
+    {
       "cue": 3,
       "file": "sfx/custom/top-g/recordings/calm-down.mp3",
       "text": "Calm down.",
       "recording": "reuniting",
       "start": 539.54,
       "end": 540.17,
+      "level": -12.2
+    },
+    {
+      "cue": 3,
+      "file": "sfx/custom/top-g/recordings/dog-chase.mp3",
+      "text": "A dog is chasing me.",
+      "recording": "awareness",
+      "start": 287.28,
+      "end": 288.434,
       "level": -12.2
     },
     {
@@ -67,12 +109,30 @@
       "level": -12.2
     },
     {
+      "cue": 4,
+      "file": "sfx/custom/top-g/recordings/debt-debt-debt.mp3",
+      "text": "Debt, debt, debt, debt.",
+      "recording": "debt",
+      "start": 33.5,
+      "end": 34.86,
+      "level": -12.2
+    },
+    {
       "cue": 5,
       "file": "sfx/custom/top-g/recordings/think-about-it.mp3",
       "text": "Think about it.",
       "recording": "reuniting",
       "start": 311.37,
       "end": 311.95,
+      "level": -12.2
+    },
+    {
+      "cue": 5,
+      "file": "sfx/custom/top-g/recordings/house-on-fire.mp3",
+      "text": "Shit, my house is on fire.",
+      "recording": "awareness",
+      "start": 375.005,
+      "end": 376.51,
       "level": -12.2
     },
     {
@@ -85,12 +145,39 @@
       "level": -12.2
     },
     {
+      "cue": 6,
+      "file": "sfx/custom/top-g/recordings/matrix-attacked.mp3",
+      "text": "Why did I get Matrix attack?",
+      "recording": "awareness",
+      "start": 442.72,
+      "end": 444.22,
+      "level": -12.2
+    },
+    {
       "cue": 7,
       "file": "sfx/custom/top-g/recordings/dont-worry-brokie.mp3",
       "text": "Don’t worry about it, brokie.",
       "recording": "reuniting",
       "start": 546.63,
       "end": 547.77,
+      "level": -14.2
+    },
+    {
+      "cue": 7,
+      "file": "sfx/custom/top-g/recordings/bank-account.mp3",
+      "text": "You will pay me into my Kazakhstani bank account.",
+      "recording": "adventures",
+      "start": 100.79,
+      "end": 104.1,
+      "level": -14.2
+    },
+    {
+      "cue": 7,
+      "file": "sfx/custom/top-g/recordings/rehumanize.mp3",
+      "text": "I’m gonna re-humanize humanity. Just me.",
+      "recording": "reuniting",
+      "start": 530.32,
+      "end": 533.96,
       "level": -14.2
     },
     {

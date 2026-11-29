@@ -1,24 +1,32 @@
 {
   "recordings": {
     "inkling": {
-      "title": "Inkling 2 Small COMPLETE Test \u2013 A Small Frontier Model?",
+      "title": "Inkling 2 Small COMPLETE Test – A Small Frontier Model?",
       "page": "https://www.youtube.com/watch?v=xvlGKR2uoV0"
     },
     "mini": {
-      "title": "Inkling 2 Mini Is INSANE \u2013 Is THIS the BEST Local AI Model?",
+      "title": "Inkling 2 Mini Is INSANE – Is THIS the BEST Local AI Model?",
       "page": "https://www.youtube.com/watch?v=OdMpNiByntM"
     },
     "neon": {
-      "title": "Gemini 4 Neon Is INSANE \u2013 Is THIS Google's BEST Model Yet?",
+      "title": "Gemini 4 Neon Is INSANE – Is THIS Google's BEST Model Yet?",
       "page": "https://www.youtube.com/watch?v=90vN0xFeLcQ"
     },
     "glm": {
-      "title": "GLM-5.4 Is INSANE \u2013 The BEST Model I Can't Recommend!",
+      "title": "GLM-5.4 Is INSANE – The BEST Model I Can't Recommend!",
       "page": "https://www.youtube.com/watch?v=UEgw4P7aWY4"
     },
     "astra": {
-      "title": "GPT-6.2 Astra Is INSANE \u2013 Does THIS Beat Claude Fable?",
+      "title": "GPT-6.2 Astra Is INSANE – Does THIS Beat Claude Fable?",
       "page": "https://www.youtube.com/watch?v=jm_h5nRZoCg"
+    },
+    "qwen": {
+      "title": "Qwen 4 Max Is HERE – Is THIS Really a Frontier Model?",
+      "page": "https://www.youtube.com/watch?v=atz4gzB7ykY"
+    },
+    "carbon": {
+      "title": "Gemini 4 Carbon Is INSANE – Seriously, This Model Is Ridiculous!",
+      "page": "https://www.youtube.com/watch?v=0GSvcg9wncc"
     }
   },
   "takes": [
@@ -52,20 +60,7 @@
       "end": 1226.88,
       "level": -13.9,
       "cues": [
-        2,
         23
-      ]
-    },
-    {
-      "file": "sfx/custom/bijan-bowen/beware.mp3",
-      "text": "Enemies beware!",
-      "recording": "neon",
-      "start": 1441.81,
-      "end": 1443.17,
-      "level": -13.9,
-      "cues": [
-        2,
-        22
       ]
     },
     {
@@ -88,8 +83,7 @@
       "end": 1048.61,
       "level": -13.9,
       "cues": [
-        4,
-        12
+        4
       ]
     },
     {
@@ -104,17 +98,6 @@
       ]
     },
     {
-      "file": "sfx/custom/bijan-bowen/terrifying.mp3",
-      "text": "Terrifying!",
-      "recording": "astra",
-      "start": 1869.14,
-      "end": 1870.03,
-      "level": -13.9,
-      "cues": [
-        6
-      ]
-    },
-    {
       "file": "sfx/custom/bijan-bowen/combo.mp3",
       "text": "Oh, look at that combo!",
       "recording": "glm",
@@ -122,28 +105,105 @@
       "end": 2012.78,
       "level": -13.9,
       "cues": [
-        7,
         27
       ]
     },
     {
-      "file": "sfx/custom/bijan-bowen/pretty-darn-good.mp3",
-      "text": "Pretty darn good!",
-      "recording": "mini",
-      "start": 1229.62,
-      "end": 1230.81,
+      "file": "sfx/custom/bijan-bowen/gigachad.mp3",
+      "text": "Gigachad or casual?",
+      "recording": "neon",
+      "start": 1612.77,
+      "end": 1614.16,
       "level": -13.9,
       "cues": [
-        7,
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/savage.mp3",
+      "text": "Savage Gigachad!",
+      "recording": "inkling",
+      "start": 1253.06,
+      "end": 1254.26,
+      "level": -13.9,
+      "cues": [
+        22
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/boom-boom.mp3",
+      "text": "Boom boom this train.",
+      "recording": "neon",
+      "start": 1463.93,
+      "end": 1465.26,
+      "level": -13.9,
+      "cues": [
+        23
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/bowling-horror.mp3",
+      "text": "This is a horror game disguised as a bowling simulator.",
+      "recording": "neon",
+      "start": 1976.58,
+      "end": 1979.66,
+      "level": -13.9,
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/hairy-arms.mp3",
+      "text": "My arms are not that hairy.",
+      "recording": "astra",
+      "start": 1814.11,
+      "end": 1816.44,
+      "level": -13.9,
+      "cues": [
+        3
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/body.mp3",
+      "text": "An unflattering depiction of my body.",
+      "recording": "astra",
+      "start": 1824.18,
+      "end": 1826.43,
+      "level": -13.9,
+      "cues": [
+        5
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/ko-this-fool.mp3",
+      "text": "Let’s just KO this fool one more time.",
+      "recording": "astra",
+      "start": 1841.93,
+      "end": 1844.48,
+      "level": -13.9,
+      "cues": [
+        7
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/boom.mp3",
+      "text": "Boom!",
+      "recording": "neon",
+      "start": 1463.95,
+      "end": 1464.29,
+      "level": -13.9,
+      "cues": [
+        12,
+        16,
         25
       ]
     },
     {
-      "file": "sfx/custom/bijan-bowen/hyped.mp3",
-      "text": "I'm hyped up!",
-      "recording": "neon",
-      "start": 1440.48,
-      "end": 1441.72,
+      "file": "sfx/custom/bijan-bowen/benchmaxed.mp3",
+      "text": "Benchmaxed.",
+      "recording": "mini",
+      "start": 1159.23,
+      "end": 1160.15,
       "level": -13.9,
       "cues": [
         14,
@@ -151,16 +211,92 @@
       ]
     },
     {
-      "file": "sfx/custom/bijan-bowen/there-we-go.mp3",
-      "text": "There we go!",
-      "recording": "glm",
-      "start": 1954.43,
-      "end": 1955.31,
+      "file": "sfx/custom/bijan-bowen/nope.mp3",
+      "text": "Nope!",
+      "recording": "mini",
+      "start": 1161.07,
+      "end": 1161.6,
       "level": -13.9,
       "cues": [
-        13,
-        16,
+        13
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/ko.mp3",
+      "text": "KO!",
+      "recording": "mini",
+      "start": 2030.0,
+      "end": 2030.7,
+      "level": -13.9,
+      "cues": [
+        27
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/smackdown.mp3",
+      "text": "The absolute smackdown that I’m about to put on him.",
+      "recording": "qwen",
+      "start": 725.84,
+      "end": 730.02,
+      "level": -13.9,
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/face-plant.mp3",
+      "text": "If it takes a face plant, then so be it.",
+      "recording": "carbon",
+      "start": 1874.68,
+      "end": 1876.87,
+      "level": -13.9,
+      "cues": [
+        6
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/chad-meter.mp3",
+      "text": "Chad meter.",
+      "recording": "qwen",
+      "start": 714.98,
+      "end": 716.47,
+      "level": -13.9,
+      "cues": [
+        15,
         26
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/destroyed.mp3",
+      "text": "Destroyed!",
+      "recording": "qwen",
+      "start": 907.83,
+      "end": 909.08,
+      "level": -13.9,
+      "cues": [
+        27
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/rattlesnake.mp3",
+      "text": "Why do I hear, like, rattlesnake noises?",
+      "recording": "inkling",
+      "start": 748.94,
+      "end": 751.25,
+      "level": -13.9,
+      "cues": [
+        4
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/none-good.mp3",
+      "text": "I have so much to say about this. None of it good.",
+      "recording": "astra",
+      "start": 1816.62,
+      "end": 1819.72,
+      "level": -13.9,
+      "cues": [
+        7
       ]
     }
   ]
