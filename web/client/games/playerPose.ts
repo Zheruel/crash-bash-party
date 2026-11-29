@@ -32,3 +32,9 @@ function sampleTrack(track: number[] | undefined, elapsed: number): number | und
     frame -= track[i + 1];
   }
 }
+
+/** Keep the animation frame while selecting this rig's clip for the same native action. */
+export function rigScriptPose(pose: [number, number], script?: readonly number[]): [number, number] {
+  const word = script?.find(value => value >= 0x4000 && value < 0x8000);
+  return word === undefined ? pose : [(word - 0x4000) >> 7, pose[1]];
+}

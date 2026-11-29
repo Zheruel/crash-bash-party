@@ -1,8 +1,10 @@
 // Mallet Mash view: the real tower stage (model 0617: round grass platform inside a castle tower), real mushrooms /
 // crate / boots (pack 0343) and the per-character mallet models (848-862). Fixed camera fitted against the real game
 // (docs/reference/malletMash).
+import { rigScriptPose } from './playerPose';
+import { MM_SCRIPTS } from '../../shared/games/malletMashData';
 import * as THREE from 'three';
-import { CHARACTERS } from '../../shared/look';
+import { rigFamily, CHARACTERS } from '../../shared/look';
 import { MM_S, MM_SLOTS, createMalletMashResult, mmFace, mmOpeningPose, mmPose, mmX, mmZ, type MMData } from '../../shared/games/malletMash';
 import type { GameEvent } from '../../shared/types';
 import { createCharacter } from '../characters';
@@ -221,10 +223,14 @@ export function createMalletMashView(): ClientMiniGame {
         const gone = Pv.st === 0x48 && Pv.sc < 1;
         // Keep a stationary local actor on the arena clock until its predicted action starts.
         const idle = Pv.st === 0x40 && d.p[s].st === 0x40;
+        const family = rigFamily(kit.look(s).char, Pv.ch);
+        const anim = idle ? d.p[s].an : Pv.an;
+        const script = family === Pv.ch ? undefined : MM_SCRIPTS[family][anim.id - 0x33];
         const [clip, frame] = w.tick === 0 && ctx.countdownTicksLeft !== undefined
-          ? mmOpeningPose(Pv.ch, ctx.countdownTicksLeft) : mmPose(idle ? d.p[s].an : Pv.an);
+          ? mmOpeningPose(family, ctx.countdownTicksLeft) : rigScriptPose(mmPose(anim), script);
         if (result) a.face = body.face;
-        a.update(body, dt, { pose: { clip, frame }, role: 'idle', freeze: true, keepYaw: !!result, hidden: gone || Pv.hid });
+        a.update(body, dt, { pose: { clip, frame }, role: 'idle', freeze: true, keepYaw: !!result, hidden: gone || Pv.hid,
+          victoryFrame: result && result.winnerAt >= 0 && Pv.st === 0x47 ? result.frame - result.winnerAt : undefined });
         a.holder.scale.setScalar(Pv.sc / 0x1000);
         if (result && Pv.hid && !gone) {
           a.shadow.set(body.x, body.z, body.y);

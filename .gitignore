@@ -10,6 +10,7 @@ __pycache__/
 assets/portraits/*
 !assets/portraits/top-g.png
 !assets/portraits/bijan-bowen.png
+!assets/portraits/elon-musk.png
 web/test-results/
 local-backup/
 tools/emu/*.png

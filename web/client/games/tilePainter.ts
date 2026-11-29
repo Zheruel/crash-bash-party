@@ -14,7 +14,7 @@ import { POGO_HOP } from './playerPoseData';
 import { playerPose, poseTicks } from './playerPose';
 import { POGO_ITEM_MARKER, POGO_JET_MARKER } from './pogoMarkerData';
 import { arenaClockSprites, scoreHud } from '../ui/ps1hud';
-import { CHARACTERS } from '../../shared/look';
+import { rigFamily, CHARACTERS } from '../../shared/look';
 import type { ClientMiniGame } from './types';
 import { PogoBoard, pogoArrowRotation, pogoFloorPlacements, POGO_RIM_PARTS } from './pogoBoard';
 import { PartBatch, pickupShadow, preloadFx } from './realFx';
@@ -442,11 +442,11 @@ export function createTilePainterView(): ClientMiniGame {
           const idle: number | undefined = counter < 0 ? intro ?? d.idle?.[slot] : undefined;
           const scriptFrame = entered < 0 ? (stun ? d.stun[slot] - 1 : taz ? BEAM_FRAMES - d.taz[slot] : idle)
             : lose ? 0 : kit.over.frame - entered;
-          const family = d.fam[slot];
+          const family = rigFamily(kit.look(slot).char, d.fam[slot]);
           const renderWord = counter >= 0 && entered < 0 && !stun && !taz ? POGO_HOP[family - 1]?.[Math.floor(counter)] : undefined;
           if (result) a.face = b.face;
           a.update(b, dt, { role: stun ? 'hit' : taz ? 'action' : air ? 'hop' : 'idle', freeze: true,
-            keepYaw: !!result, script, scriptFrame, renderWord });
+            keepYaw: !!result, script, scriptFrame, renderWord, victoryFrame: win && entered >= 0 ? scriptFrame : undefined });
           // FUN_800c32e8: the rider shadow is pack 0770 part 40 at half alpha, scaled by the hop (FUN_800b5ee4).
           a.shadow.visible = false;
           const shadow = riderShadow(slot);

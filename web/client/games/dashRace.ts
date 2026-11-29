@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { dashRideHeight, dashSpokeTurn, type DashExhaust, type DashMotor, DR_ANGLE, DR_BARRELS, DR_K, DR_LAPS, DR_TRACKS, stepDashResult, trackRadii } from '../../shared/games/dashRace';
 import { dashKartPose, poseTicks } from './playerPose';
 import { dashCheerPose, fitDashResult } from './dashRaceResult';
-import { CHARACTERS, DISC_CHARACTER } from '../../shared/look';
+import { rigFamily, CHARACTERS, DISC_CHARACTER } from '../../shared/look';
 import { getCatalog, type ModelInstance, type ModelRef } from '../crash';
 import { discStereo } from '../shell/discStereo';
 import { sfx, sfxRate } from '../shell/sound';
@@ -417,7 +417,7 @@ export function createDashRaceView(): ClientMiniGame {
           const turbo = !!d.turbo?.[b.slot];
           const stun = (d.stun?.[b.slot] ?? 0) > 0;
           const sea = variant === 'splash', state = d.state?.[b.slot];
-          const char = DISC_CHARACTER[kit.look(b.slot).char] ?? 1;
+          const char = rigFamily(kit.look(b.slot).char);
           const age = d.st?.[b.slot] ?? 0;
           const kartPose = d.kartPose?.[b.slot];
           let script = sea ? 0x52 : 0x48;
@@ -459,7 +459,8 @@ export function createDashRaceView(): ClientMiniGame {
             }
           }
           a.face = b.face;
-          a.update(b, dt, { role: stun ? 'hit' : 'run', freeze: true, keepYaw: true, hidden, script, scriptFrame, renderWord });
+          a.update(b, dt, { role: stun ? 'hit' : 'run', freeze: true, keepYaw: true, hidden, script, scriptFrame, renderWord,
+            victoryFrame: state === 0x62 && b.slot === winner ? age : undefined });
           a.pivot.rotation.set((d.pitch?.[b.slot] ?? 0) * DR_ANGLE, 0, -(d.bank?.[b.slot] ?? 0) * DR_ANGLE);
           shadow.visible = !hidden;
           shadow.position.set(b.x, shadow.position.y, b.z);

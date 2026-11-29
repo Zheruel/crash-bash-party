@@ -4,7 +4,7 @@
 // The party adds one thing the game does not have: places are revealed one at a time (FinalOverlay), so pedestals
 // and characters pop in on reveal() and the game's own ending (pull back, trophy, fireworks) starts on celebrate().
 import * as THREE from 'three';
-import { CHARACTERS, DISC_CHARACTER, colorHex, type Look } from '../../shared/look';
+import { rigFamily, CHARACTERS, colorHex, type Look } from '../../shared/look';
 import { createCharacter } from '../characters';
 import { ASSET_BASE, charEntry, getCatalog, loadCatalog, ModelInstance, ps1Material, ready, type ModelRef } from '../crash';
 import { applyPose, ps1Pose } from '../games/ps1cam';
@@ -353,7 +353,7 @@ export class PodiumScene implements Mode {
       const look = looks[slot] ?? { char: 0, color: 0 };
       const id = CHARACTERS[look.char % CHARACTERS.length].id;
       const custom = cat.props[`podiumChar_${id}`];
-      const pc = custom ? chars.find((c) => c.engine === DISC_CHARACTER[look.char]) : chars.find((c) => c.base === charEntry(id)?.model);
+      const pc = custom ? chars.find((c) => c.engine === rigFamily(look.char)) : chars.find((c) => c.base === charEntry(id)?.model);
       const h = d.pedestalHeight[Math.min(4, Math.max(1, ped)) - 1] * k;
       // FUN_800ba9c8: object 0x1f01 at the layout's (x, 0, z); pedestal > 1 adds its part and lifts the character
       const holder = new THREE.Group();
@@ -379,7 +379,7 @@ export class PodiumScene implements Mode {
       return { rank, slot, holder, mi, actor, t: 0, revealed: false, lose: !!lose, top: h + (charEntry(id)?.height ?? 1.8) };
     });
     const w = looks[order[0]] ?? { char: 0, color: 0 };
-    const eng = DISC_CHARACTER[w.char % DISC_CHARACTER.length];
+    const eng = rigFamily(w.char);
     const wc = chars.find((c) => c.base === charEntry(CHARACTERS[w.char % CHARACTERS.length].id)?.model) ?? chars.find((c) => c.engine === eng);
     this.fwColors = wc?.sparks ?? [0, 1];
     this.cheer = d.cheer[wc?.cheer ?? 0] ?? '';

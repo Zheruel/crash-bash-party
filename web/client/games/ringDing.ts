@@ -390,7 +390,8 @@ export function createRingDingView(): ClientMiniGame {
             const scale = win ? 0x1000 : 0x1000 - DD_LOSE_SCALE_STEP * resultTick;
             const hidden = ending.hidden;
             if (win) a.face = resultFace(body.face, resultTick);
-            a.update(body, dt, { script: win ? 0xc : 1, scriptFrame: resultTick, renderWord: win ? winLoopPose(char, resultTick) : undefined, hidden, keepYaw: win });
+            a.update(body, dt, { script: win ? 0xc : 1, scriptFrame: resultTick, renderWord: win ? winLoopPose(char, resultTick) : undefined,
+              victoryFrame: win ? resultTick - WIN_LOAD_TICKS[char - 1] : undefined, hidden, keepYaw: win });
             a.holder.scale.setScalar(hidden ? 1 : scale / 0x1000);
             if (hidden && !poppedLosers.has(s)) {
               poppedLosers.add(s);

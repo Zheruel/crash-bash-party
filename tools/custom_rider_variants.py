@@ -9,7 +9,7 @@ import subprocess
 import numpy as np
 from scipy.spatial import cKDTree
 from custom_rider_motion import anchors, perform, unit
-from custom_rider_roles import performance
+from custom_rider_roles import STATES, performance
 
 MODELS = Path(__file__).resolve().parents[1] / 'assets/models'
 
@@ -155,7 +155,7 @@ def segment_lengths(points, has_legs, on_foot):
     return {name: np.concatenate(values) for name, values in wanted.items()}
 
 
-def build(donor, number, body, *, base_model, rig_name="TopGRig", shoulder_x=76, hip_offset=0, head_height=1.24):
+def build(donor, number, body, *, base_model, rig_name="TopGRig", shoulder_x=76, hip_offset=0, head_height=1.24, victory=None):
     """Fit the base model to the donor equipment and its animation tracks."""
     source = load(donor)
     base = load(base_model)
@@ -296,10 +296,11 @@ def build(donor, number, body, *, base_model, rig_name="TopGRig", shoulder_x=76,
     lengths = proportions([segment_lengths(points(part, weights), has_legs, on_foot) for _, part, _, weights in clips])
     print(number, 'segment stretch', {k: round(v / REST[k], 2) for k, v in lengths.items()})
 
-    def add_clip(source_clip, part, sampler, weights):
+    def add_clip(source_clip, part, sampler, weights, perf=None):
         anchor = anchors(points(part, weights), has_legs, on_foot)
-        frames = read(source, data, sampler['input'])[:, 0] * 30
-        perf = performance(donor, source_clip['name'], source_clip.get('extras', {}).get('frames', len(frames)), frames)
+        if perf is None:
+            frames = read(source, data, sampler['input'])[:, 0] * 30
+            perf = performance(donor, source_clip['name'], source_clip.get('extras', {}).get('frames', len(frames)), frames)
         pose = perform(anchor, perf, lengths, set(parts), shoulder_x, hip_offset, head_height)
         anim = dict(name=source_clip['name'],channels=[],samplers=[])
         if 'extras' in source_clip:
@@ -338,6 +339,19 @@ def build(donor, number, body, *, base_model, rig_name="TopGRig", shoulder_x=76,
         # Render word 0x2002 uses the static alternate mesh's bind pose.
         weights = np.zeros((1, vertex_tracks[1][1]))
         add_clip({'name': 'Frozen'}, 1, dict(input=palette_time, output=append(weights.flatten(), 'SCALAR')), weights)
+    if victory:
+        # Keep all native groups and equipment bindings intact. Stand or sit
+        # at a neutral donor frame while the independent winner clip plays.
+        neutral = next((c for c in clips if c[0]['name'].startswith('group') and
+                        STATES[donor][int(c[0]['name'].split('_')[0][5:])][0] == 'idle'),clips[0])
+        _, part, _, values = neutral
+        perf = victory(donor)
+        frames = np.asarray(perf['frames'])
+        weights = np.repeat(values[:1], len(frames), axis=0)
+        time = append(frames / 30, 'SCALAR')
+        doc['accessors'][time].update(min=[0], max=[float(frames[-1]/30)])
+        sample = dict(input=time, output=append(weights.flatten(),'SCALAR'), interpolation='LINEAR')
+        add_clip(dict(name=perf['name'], extras=dict(frames=int(frames[-1])+1)),part,sample,weights,perf)
     doc['buffers'].append(dict(uri=f'{number}.bin',byteLength=len(extra)))
     (MODELS/f'{number}.bin').write_bytes(extra)
     (MODELS/f'{number}.gltf').write_text(json.dumps(doc,separators=(',',':'),allow_nan=False)+'\n')

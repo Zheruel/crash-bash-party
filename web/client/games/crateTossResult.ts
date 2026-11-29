@@ -79,7 +79,7 @@ export class CrateTossResult {
     const cheer = state === 'winner' ? elapsed - delay + 1 : 0;
     const hidden = state === 'out';
     const anims = inst.ref?.anims;
-    const base = { hidden, keepYaw: true, freeze: true };
+    const base = { hidden, keepYaw: true, freeze: true, victoryFrame: cheer > 0 ? cheer - 1 : undefined };
     if (anims?.carry != null) {
       const role = cheer > 0 ? 'win' : state === 'rise' || state === 'fall' || state === 'hole' || state === 'land'
         ? (held ? 'carryJump' : 'jump') : script === 0x12 ? 'throw' : script === 0xf ? 'lift'

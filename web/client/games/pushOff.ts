@@ -7,7 +7,7 @@ import {
   POLAR_INTRO_TICKS, POLAR_PILLARS, PO_RADIUS, U, S_BALL, S_BLAST, S_BURN, S_DASH, S_FOOTWALK, S_FROZEN,
   S_IDLE, S_OFF, S_SLIP, S_STUN, S_THROW, S_WALK, S_WIN, POLAR_DRAW_TICKS, POLAR_WIN_TALLY_TICKS, stepPolarResultMotion, type PoP, type Seal,
 } from '../../shared/games/pushOff';
-import { CHARACTERS, DISC_CHARACTER } from '../../shared/look';
+import { rigFamily, CHARACTERS, DISC_CHARACTER } from '../../shared/look';
 import type { Body, GameEvent, World } from '../../shared/types';
 import { createCharacter } from '../characters';
 import { ASSET_BASE, charEntry, getCatalog, ModelInstance, type ModelRef } from '../crash';
@@ -478,7 +478,7 @@ export function createPushOffView(): ClientMiniGame {
           if (win) a.face = b.face;
           const dazed = q?.st === S_STUN && !onFoot && q.k >= 32;
           a.update(b, dt, {
-            hidden, role, script, scriptFrame, renderWord: dazed ? DAZED_WORD[q.ch] : undefined, keepYaw: win,
+            hidden, role, script, scriptFrame, victoryFrame: win && !loadingWin ? scriptFrame : undefined, renderWord: dazed ? DAZED_WORD[rigFamily(kit.look(b.slot).char, q.ch)] : undefined, keepYaw: win,
             pose: frozenClip == null ? undefined : { clip: frozenClip, frame: 0 },
           });
           const stunned = q?.st === S_STUN || (q?.st === S_SLIP && q.pst === S_STUN);
@@ -501,7 +501,7 @@ export function createPushOffView(): ClientMiniGame {
           a.holder.scale.setScalar(win ? 1 : playerData.scale?.[b.slot] ?? 1);
           if (reflections && q) {
             reflections.render(b.slot, !hidden && q.st !== S_SLIP, !!snowball,
-              b.x, b.y, b.z, b.face, a.holder.scale.x, q.st === S_STUN || q.st === S_FROZEN ? 0x4000 : bearReflectionWord(script, q.ch, scriptFrame, win));
+              b.x, b.y, b.z, b.face, a.holder.scale.x, q.st === S_STUN || q.st === S_FROZEN ? 0x4000 : bearReflectionWord(script, rigFamily(kit.look(b.slot).char, q.ch), scriptFrame, win));
           }
           const { bomb, zap, burn } = hazards[b.slot];
           burn.visible = b.alive && q?.st === S_BURN;

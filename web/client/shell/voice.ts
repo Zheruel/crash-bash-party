@@ -3,10 +3,11 @@
 // its own sound id (FUN_8002aca0), and ids are block*0x32 + n per character. Hit voice = one of the four ids at
 // 0x8009e080 + engineChar*8 (rand(4)), the same in every level dump. tools/sfx_pitch.py builds
 // assets/audio/voices.json {families, ids} and pitch.json from the VABs. Proofs: docs/audio.md.
+import elonQuotes from '../../../assets/audio/elon-quotes.json';
 import bijanQuotes from '../../../assets/audio/bijan-quotes.json';
 import tateQuotes from '../../../assets/audio/tate-quotes.json';
 import { sfx, sfxRate } from './sound';
-import { CHARACTERS, DISC_CHARACTER, WINNER_NAME_FRAME, winnerCheerFrame } from '../../shared/look';
+import { CHARACTERS, rigFamily, WINNER_NAME_FRAME, winnerCheerFrame } from '../../shared/look';
 import { ASSET_BASE } from '../crash';
 export { winnerCheerFrame } from '../../shared/look';
 
@@ -20,7 +21,7 @@ export type VoiceFamily = 'tank' | 'a2' | 'b' | 'c';
 export const VOICE_VOL = 0.9;
 
 /** engine character id (1..8) per CHARACTERS index (the canonical look -> engine table) */
-const ENGINE = DISC_CHARACTER;
+const ENGINE = CHARACTERS.map((_, index) => rigFamily(index));
 /** 0x8009e080: four hit-voice ids per engine character (index 1..8) */
 const HIT: number[][] = [[], [3, 4, 5, 6], [0x35, 0x36, 0x37, 0x38], [0x67, 0x68, 0x69, 0x6a], [0x99, 0x9a, 0x9b, 0x9c],
   [0x12f, 0x130, 0x131, 0x132], [0x161, 0x162, 0x163, 0x164], [0xfd, 0xfe, 0xff, 0x100], [0xcb, 0xcc, 0xcd, 0xce]];
@@ -40,11 +41,18 @@ type CueBank = Partial<Record<number, string[]>>;
 const tateCues: CueBank = { 1: ['sfx/custom/top-g/name.mp3'] };
 for (const take of tateQuotes.takes) (tateCues[take.cue] ??= []).push(take.file);
 
-const bijanCues: CueBank = { 1: ['sfx/custom/bijan-bowen/name.mp3'] };
-for (const take of bijanQuotes.takes) {
-  for (const cue of take.cues) (bijanCues[cue] ??= []).push(take.file);
+function recordedCues(id: string, takes: { cues: number[]; file: string }[]): CueBank {
+  const bank: CueBank = { 1: [`sfx/custom/${id}/name.mp3`] };
+  for (const take of takes) {
+    for (const cue of take.cues) (bank[cue] ??= []).push(take.file);
+  }
+  return bank;
 }
-const customBanks: Partial<Record<string, CueBank>> = { 'top-g': tateCues, 'bijan-bowen': bijanCues };
+const customBanks: Partial<Record<string, CueBank>> = {
+  'top-g': tateCues,
+  'bijan-bowen': recordedCues('bijan-bowen', bijanQuotes.takes),
+  'elon-musk': recordedCues('elon-musk', elonQuotes.takes),
+};
 const customBank = (char: number) => customBanks[CHARACTERS[char]?.id];
 
 // Let each taunt and round-win line play once before it can come up again.

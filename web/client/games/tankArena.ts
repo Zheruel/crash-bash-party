@@ -661,6 +661,7 @@ export function createTankArenaView(): ClientMiniGame {
           }
           const hit = damageState === 0x69 || damageState === 0x6a;
           a.update(b, dt, { hidden: damageState === 0x6b, role: hit ? 'hit' : 'idle', freeze: true, keepYaw: win,
+            victoryFrame: win ? winAge - loadTicks : undefined,
             script: win ? (winAge < loadTicks ? leadScript : 0x5c) : damageState === 0x69 ? 0x57 : damageState === 0x6a ? 0x58 : action,
             scriptFrame: win ? (winAge < loadTicks ? winAge : winAge - loadTicks) : hit ? damageFrame : tk?.anim !== undefined ? age : undefined });
           if (win) { a.yaw.rotation.y = face - spin; a.holder.position.y = 0; }

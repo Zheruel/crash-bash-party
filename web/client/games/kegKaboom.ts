@@ -1,8 +1,10 @@
 // Keg Kaboom view: the real village yard (model 0609: dirt ring inside a low stone wall, houses and windmill on the hills),
 // real powder kegs (pack 0738) and the per-character barrel-carrier models (864-878). Fixed camera fitted against the real
 // game (docs/reference/kegKaboom). Everything drawn comes from the 30 Hz sim (`KKData`); players use the game's own anim scripts.
+import { rigScriptPose } from './playerPose';
+import { KK_SCRIPTS, KK_AIR_HIT_SCRIPTS } from '../../shared/games/kegKaboomData';
 import * as THREE from 'three';
-import { CHARACTERS, DISC_CHARACTER } from '../../shared/look';
+import { rigFamily, CHARACTERS, DISC_CHARACTER } from '../../shared/look';
 import { kkFlamePosition, KK_FLAME_STEP, KK_INTRO_TICKS, KK_S, stepKegResultObjects, kkOpeningPoses, kkPose, kkX, kkZ, type KKData, type KKeg, type KNode, type KPick, type KSpark } from '../../shared/games/kegKaboom';
 import type { World, GameEvent } from '../../shared/types';
 import { createCharacter } from '../characters';
@@ -329,15 +331,19 @@ export function createKegKaboomView(): ClientMiniGame {
           const inst = catalogInstance(getCatalog().props['kkCarry_' + id]);
           return inst ? { inst, scale: 1, headY: 1.5, shadow: 0.95 } : { inst: createCharacter(kit.look(s), { ring: false }) };
         });
-        let [clip, frame] = kkPose(P.an);
+        const family = rigFamily(kit.look(s).char, P.ch);
+        const script = family === P.ch ? undefined : P.an.id >= 0x61
+          ? KK_SCRIPTS[family][P.an.id - 0x61] : KK_AIR_HIT_SCRIPTS[family][P.an.id];
+        let [clip, frame] = rigScriptPose(kkPose(P.an), script);
         if (opening !== undefined) {
-          let poses = openingPoses.get(P.ch);
-          if (!poses) { poses = kkOpeningPoses(P.ch); openingPoses.set(P.ch, poses); }
+          let poses = openingPoses.get(family);
+          if (!poses) { poses = kkOpeningPoses(family); openingPoses.set(family, poses); }
           [clip, frame] = poses[opening];
         }
         const body = entry ? { ...b, x: kkX(P.x), y: -P.y / KK_S, z: kkZ(P.z), face: -P.yaw * YAW, vx: 0, vz: 0 } : b;
         if (entry) a.face = body.face;
-        a.update(body, dt, { pose: { clip, frame }, role: 'idle', freeze: true, keepYaw: !!entry });
+        a.update(body, dt, { pose: { clip, frame }, role: 'idle', freeze: true, keepYaw: !!entry,
+          victoryFrame: entry?.celebrating ? entry.winnerAge(resultFrame) : undefined });
         a.holder.scale.setScalar(entry?.scale(resultFrame) ?? 1);
         if (entry?.losing) a.shadow.visible = false;
         const icon = held[s];

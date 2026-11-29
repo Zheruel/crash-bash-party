@@ -6,7 +6,7 @@ import { esc, MENU_PLAYERS, menuTex, selectFace } from './dom';
 export function pickable(): number[] {
   const cat = getCatalog().characters;
   // Keep the original two rows in their disc order; extend each row with custom fighters.
-  const originals = ['crash', 'coco', 'tiny', 'dingodile', 'cortex', 'brio', 'rilla', 'koala'];
+  const originals = ['crash', 'elon-musk', 'tiny', 'dingodile', 'cortex', 'brio', 'rilla', 'koala'];
   const row = (ids: string[]) => ids.map(id => CHARACTERS.findIndex(c => c.id === id)).filter(i => i >= 0);
   const extra = PICKABLE.filter(i => !originals.includes(CHARACTERS[i].id));
   return [...row(originals.slice(0, 4)), ...extra.filter((_, i) => i % 2 === 0),

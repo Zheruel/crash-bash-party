@@ -632,6 +632,11 @@ await step();
 const restored = A.c.room!.seats.find(s => s.clientId === B.c.me)!;
 ok('older Top G selections retain the same hero', CHARACTERS[restored.look.char].id === 'top-g');
 
+B.t.send({ t: 'look', look: { char: 1, characterId: 'coco', color: 1 } });
+await step();
+ok('saved Coco profiles select Elon in slot 1', A.c.room!.seats.find(s => s.clientId === B.c.me)?.look.char === 1
+  && CHARACTERS[1].id === 'elon-musk');
+
 for (const [char, profile] of CHARACTERS.entries()) {
   B.c.setLook({ char, color: 0 });
   await step();

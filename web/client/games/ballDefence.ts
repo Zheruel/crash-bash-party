@@ -8,7 +8,7 @@ import type { Body, GameEvent } from '../../shared/types';
 import type { BlobShadow } from '../fx';
 import { ASSET_BASE, getCatalog, type ModelInstance, type ModelRef } from '../crash';
 import { createCharacter } from '../characters';
-import { CHARACTERS } from '../../shared/look';
+import { rigFamily, CHARACTERS } from '../../shared/look';
 
 const SHIP_SCALE = 4;
 /** Effects started by a pilot's own button: kick swing (1409 + seat) and the Beach Ball launch (1459 + seat). */
@@ -1010,13 +1010,16 @@ export function createBallDefenceView(): ClientMiniGame {
           const body = winner?.body ?? b;
           const openingShip = opening?.ships[b.slot];
           const hover = celebration ? -128 : openingShip?.y ?? pl.y ?? -128;
+          const rig = rigFamily(kit.look(b.slot).char, pl.character);
+          const pilotWord = !opening && !seatedLoser && pl.pilot
+            ? (rig === pl.character ? pl.pilot.word : undefined) ?? playerPose(pl.pilot.script, rig, pl.pilot.frame)
+            : undefined;
           a.update(body, dt, {
-            hidden: gone,
+            hidden: gone, victoryFrame: winner ? result!.age : undefined,
             // The catch and kick enter handlers both start script 0x1d (the seated idle pose).
             script: dying ? 0x20 : seatedLoser ? 0x19 : catching || kicking ? 0x1d : pl.st === 0x1e ? 0x1c : pl.st === 0x1d ? 0x1a : idleGesture ? 0x1b : 0x19,
             scriptFrame: opening?.pose ?? (seatedLoser ? result!.age : idleGesture ? player.f - pl.idleAt : age),
-            renderWord: winner?.pose ?? (!opening && !seatedLoser && pl.pilot
-              ? pl.pilot.word ?? playerPose(pl.pilot.script, pl.character, pl.pilot.frame) : undefined),
+            renderWord: winner?.pose ?? pilotWord,
             hop: -hover / BD_U,
             role: dying ? 'lose' : pl?.st === 0x1e ? 'hit' : pl?.st === 0x1d ? 'run' : 'idle',
             freeze: true,

@@ -1,8 +1,8 @@
 // Every pose word the Polar Push view asks for resolves on every rider model (no bind pose, no hidden frame).
-// Mounted, on foot and MELT models for the eight stock characters and Top G (engine character 3 tables).
+// Mounted, on foot and MELT models for the full playable roster using each model’s animation family.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CHARACTERS, DISC_CHARACTER } from '../shared/look';
+import { CHARACTERS, rigFamily } from '../shared/look';
 import { playerPose, poseTicks } from '../client/games/playerPose';
 
 const ROOT = new URL('../../assets/', import.meta.url);
@@ -58,7 +58,7 @@ function check(who: string, id: number, engine: number, scripts: number[], words
 const MOUNTED = [0x3a, 0x3b, 0x3d, 0x3e, 0x41, 0x44, 0x46];
 const FOOT = [0x42, 0x43, 0x45, 0x3f, 0x3c, 0x47];
 CHARACTERS.forEach((c, look) => {
-  const engine = DISC_CHARACTER[look] ?? 3;
+  const engine = rigFamily(look);
   const entry = catalog.characters.find((e: { id: string }) => e.id === c.id);
   const v = entry?.variants ?? {};
   const rider = RIDERS[c.id];

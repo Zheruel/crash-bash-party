@@ -1,0 +1,224 @@
+{
+  "recordings": {
+    "guardian": {
+      "title": "Guardian News — Elon Musk hits out at X advertisers at New York Times DealBook summit",
+      "page": "https://www.youtube.com/watch?v=hlSUy5MS2b0"
+    },
+    "capital": {
+      "title": "Elon Musk at the Capital One Arena, January 20, 2025",
+      "page": "https://commons.wikimedia.org/wiki/File:Elon_Musk%27s_Speech_at_the_60th_Presidential_Inauguration_Ceremony.webm",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/52/Elon_Musk%27s_Speech_at_the_60th_Presidential_Inauguration_Ceremony.webm/Elon_Musk%27s_Speech_at_the_60th_Presidential_Inauguration_Ceremony.webm.240p.vp9.webm"
+    },
+    "cybertruck": {
+      "title": "The Verge — Tesla Cybertruck event in 5 minutes",
+      "page": "https://www.youtube.com/watch?v=m7atGkba-Z8"
+    },
+    "dealbook": {
+      "title": "CNBC Television — Elon Musk at the 2023 DealBook Summit",
+      "page": "https://www.youtube.com/watch?v=5jaB297pjzA"
+    }
+  },
+  "takes": [
+    {
+      "file": "sfx/custom/elon-musk/earth.mp3",
+      "text": "Let’s see how Earth responds to that.",
+      "recording": "guardian",
+      "start": 91.5,
+      "end": 93.5,
+      "level": -13.9,
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/elon-musk/bleep.mp3",
+      "text": "Go [bleep] yourself.",
+      "recording": "dealbook",
+      "start": 17.36,
+      "end": 18.38,
+      "level": -13.9,
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/elon-musk/heart.mp3",
+      "text": "My heart goes out to you.",
+      "recording": "capital",
+      "start": 87.56,
+      "end": 89.99,
+      "level": -14.2,
+      "cues": [
+        7
+      ]
+    },
+    {
+      "file": "sfx/custom/elon-musk/doge.mp3",
+      "text": "And we’re gonna take DOGE to Mars.",
+      "recording": "capital",
+      "start": 110.62,
+      "end": 112.68,
+      "level": -13.9,
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/elon-musk/basic.mp3",
+      "text": "Basic stuff.",
+      "recording": "capital",
+      "start": 107.07,
+      "end": 108.01,
+      "level": -12.2,
+      "cues": [
+        15
+      ]
+    },
+    {
+      "file": "sfx/custom/elon-musk/thanks.mp3",
+      "text": "Thank you.",
+      "recording": "capital",
+      "start": 80.83,
+      "end": 81.53,
+      "level": -12.2,
+      "cues": [
+        27
+      ]
+    },
+    {
+      "file": "sfx/custom/elon-musk/improvement.mp3",
+      "text": "A little room for improvement.",
+      "recording": "cybertruck",
+      "start": 112.79,
+      "end": 114.24,
+      "level": -13.9,
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/elon-musk/oh-god.mp3",
+      "text": "Oh my fucking God.",
+      "recording": "cybertruck",
+      "start": 80.73,
+      "end": 82.23,
+      "level": -12.2,
+      "cues": [
+        3
+      ]
+    },
+    {
+      "file": "sfx/custom/elon-musk/too-hard.mp3",
+      "text": "Maybe that was a little too hard.",
+      "recording": "cybertruck",
+      "start": 84.05,
+      "end": 85.65,
+      "level": -12.2,
+      "cues": [
+        4
+      ]
+    },
+    {
+      "file": "sfx/custom/elon-musk/glass.mp3",
+      "text": "Don’t mind the glass.",
+      "recording": "cybertruck",
+      "start": 303.75,
+      "end": 304.93,
+      "level": -12.2,
+      "cues": [
+        5
+      ]
+    },
+    {
+      "file": "sfx/custom/elon-musk/didnt-go-through.mp3",
+      "text": "It didn’t go through.",
+      "recording": "cybertruck",
+      "start": 103.24,
+      "end": 104.36,
+      "level": -12.2,
+      "cues": [
+        6
+      ]
+    },
+    {
+      "file": "sfx/custom/elon-musk/nice.mp3",
+      "text": "Nice.",
+      "recording": "cybertruck",
+      "start": 13.28,
+      "end": 14.05,
+      "level": -12.2,
+      "cues": [
+        14
+      ]
+    },
+    {
+      "file": "sfx/custom/elon-musk/yeah.mp3",
+      "text": "Yeah.",
+      "recording": "cybertruck",
+      "start": 77.93,
+      "end": 78.33,
+      "level": -12.2,
+      "cues": [
+        12,
+        24,
+        26
+      ]
+    },
+    {
+      "file": "sfx/custom/elon-musk/wait.mp3",
+      "text": "Oh, wait!",
+      "recording": "cybertruck",
+      "start": 218.57,
+      "end": 219.15,
+      "level": -12.2,
+      "cues": [
+        16
+      ]
+    },
+    {
+      "file": "sfx/custom/elon-musk/clear.mp3",
+      "text": "Is that clear?",
+      "recording": "dealbook",
+      "start": 26.64,
+      "end": 27.65,
+      "level": -13.9,
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/elon-musk/bob.mp3",
+      "text": "Hey, Bob.",
+      "recording": "dealbook",
+      "start": 30.33,
+      "end": 30.92,
+      "level": -12.2,
+      "cues": [
+        23,
+        25
+      ]
+    },
+    {
+      "file": "sfx/custom/elon-musk/no.mp3",
+      "text": "No.",
+      "recording": "dealbook",
+      "start": 9.11,
+      "end": 9.74,
+      "level": -12.2,
+      "cues": [
+        13
+      ]
+    },
+    {
+      "file": "sfx/custom/elon-musk/dont-advertise.mp3",
+      "text": "Don’t advertise.",
+      "recording": "dealbook",
+      "start": 6.46,
+      "end": 7.9,
+      "level": -12.2,
+      "cues": [
+        22
+      ]
+    }
+  ]
+}

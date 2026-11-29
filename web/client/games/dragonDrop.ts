@@ -317,7 +317,7 @@ export function createDragonDropView(): ClientMiniGame {
             const winTick = frame < WIN_START ? -1 : frame - WIN_START + 1;
             const verdict = frame === 0 ? p : undefined;
             a.update(body, dt, { script: verdict ? dragonRiderScript(verdict.st) : 0x4d,
-              scriptFrame: verdict ? verdict.poseFrame : Math.max(0, frame - 1), renderWord: winPose(char, winTick), hidden, freeze: true, keepYaw: true });
+              scriptFrame: verdict ? verdict.poseFrame : Math.max(0, frame - 1), renderWord: winPose(char, winTick), victoryFrame: hidden ? undefined : winTick, hidden, freeze: true, keepYaw: true });
             if (hidden && !burstLosers.has(s)) {
               // FUN_800b62d8 marks losers gone and spawns a one-shot level script 0 at each of them.
               burstLosers.add(s);

@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CHARACTERS, DISC_CHARACTER } from '../shared/look';
+import { CHARACTERS, rigFamily } from '../shared/look';
 import { POGO_HOP, POLAR_REFLECTION_POSES, POSES } from '../client/games/playerPoseData';
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -67,7 +67,7 @@ function resolveWord(ref: Ref, word: number): Verdict {
 const hasRole = (ref: Ref, role: string) => { const i = ref.anims?.[role]; const inf = info(ref.model); return i != null && !!inf && i < inf.clips.length; };
 
 // ---------------------------------------------------------------- characters
-const chars = CHARACTERS.map((c, i) => ({ id: c.id, idx: i, engine: DISC_CHARACTER[i] ?? 1, custom: 'portrait' in c, entry: catalog.characters.find((e) => e.id === c.id)! }));
+const chars = CHARACTERS.map((c, i) => ({ id: c.id, idx: i, engine: rigFamily(i), custom: 'portrait' in c, entry: catalog.characters.find((e) => e.id === c.id)! }));
 
 // ---------------------------------------------------------------- per-game model sources and files
 interface Source { label: string; ref(c: (typeof chars)[number]): Ref | undefined }

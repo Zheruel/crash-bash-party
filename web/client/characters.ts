@@ -107,7 +107,7 @@ interface Style {
 
 const STYLES: Record<string, Style> = {
   crash: { skin: '#f08a2a', pants: '#2a5ad0', hair: '#5a2d14', hairKind: 'spikes', snout: 'short', belly: '#f6c98a' },
-  coco: { skin: '#e8ae78', pants: '#c8527a', hair: '#6a3418', hairKind: 'ponytail', snout: 'short' },
+  'elon-musk': { skin: '#dfaf97', pants: '#333544', hair: '#46312c', hairKind: 'spikes', belly: '#242429' },
   tiny: { skin: '#e8921a', pants: '#3b3f8f', hair: '#2a1a10', hairKind: 'tuft', size: 1.3, head: 0.85, arms: 1.3 },
   dingodile: { skin: '#c9a06a', pants: '#6a4a2a', ears: 'point', earColor: '#8a6a3a', snout: 'long', belly: '#e8d0a0' },
   cortex: { skin: '#d6e8a0', pants: '#6a3a8f', hair: '#e8e060', hairKind: 'wisps', head: 1.4, size: 0.85, eyeColor: '#d03030' },

@@ -1,7 +1,7 @@
 // Shared machinery for the 3D mini-game views: scene setup, player actors, catalog helpers,
 // procedural textures/props. Games compose these; they do not subclass.
 import * as THREE from 'three';
-import { CHARACTERS, DISC_CHARACTER, colorHex, type Look } from '../../shared/look';
+import { rigFamily, CHARACTERS, colorHex, type Look } from '../../shared/look';
 import { getGame } from '../../shared/registry';
 import { SLOT_COLORS, type Body, type GameEvent, type MiniGame } from '../../shared/types';
 import { characterRefs, createCharacter, isProcedural } from '../characters';
@@ -315,6 +315,8 @@ export interface ActorState {
   scriptFrame?: number;
   /** Direct render word used by a state that bypasses the animation script VM. */
   renderWord?: number;
+  /** Time in the winner’s celebration, after any landing or recovery. */
+  victoryFrame?: number;
   /** override anim role */
   role?: string;
   /** vertical hop added on top of body.y */
@@ -360,7 +362,7 @@ export class Actor {
 
   constructor(private kit: Kit, b: Body, parts: ActorParts) {
     this.slot = b.slot;
-    this.engineChar = DISC_CHARACTER[kit.look(b.slot).char] ?? 1;
+    this.engineChar = rigFamily(kit.look(b.slot).char);
     this.baseScale = parts.scale ?? 1.25;
     this.inst = parts.inst;
     this.proc = isProcedural(parts.inst);
@@ -426,7 +428,10 @@ export class Actor {
       this.scriptStart = tick;
     }
     const word = st.renderWord ?? (this.script === undefined ? undefined : playerPose(this.script, this.engineChar, st.scriptFrame ?? tick - this.scriptStart));
-    if (st.pose) this.inst.pose(st.pose.clip, st.pose.frame, st.pose.loop);
+    const victory = this.inst.ref?.anims?.victory;
+    if (victory !== undefined && st.victoryFrame !== undefined && st.victoryFrame >= 0) {
+      this.inst.pose(victory, st.victoryFrame, true);
+    } else if (st.pose) this.inst.pose(st.pose.clip, st.pose.frame, st.pose.loop);
     else if (word === undefined || !this.inst.nativePose(word)) {
       this.inst.play(role);
       this.inst.update(dt * (role === 'run' && !this.steady ? Math.min(1.6, Math.max(0.7, this.speed / 5)) : 1));
