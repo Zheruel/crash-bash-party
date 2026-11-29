@@ -401,8 +401,7 @@ for (const sample of [
 }
 
 // L15 from the stage seed. Tiny catches, boosts left, releases, coasts and kicks.
-// The first three samples precede the native CPU's first taunt. Subsequent samples
-// follow the human pilot while the other players continue chasing the ball.
+// After the kick, Tiny stays seated through a Triangle press and the CPU guards in its idle pose.
 {
   const seats = ['tiny', 'cortex', 'top-g', 'koala'].map((id, slot) => ({
     char: CHARACTERS.findIndex(c => c.id === id), slot, bot: slot > 0, level: 1,
@@ -413,7 +412,11 @@ for (const sample of [
     [10, [0x4000, 0x4215, 0x4186, 0x4095]],
     [29, [0x4080, 0x400d, 0x400c, 0x400d]],
     [42, [0x408d, 0x4006, 0x4005, 0x4006]],
-    [58, [0x4094]], [64, [0x4094]], [73, [0x409a]], [79, [0x4000]],
+    [58, [0x4094, 0x4207, 0x4195, 0x4002]],
+    [64, [0x4094, 0x420d, 0x419b, 0x4008]],
+    [73, [0x409a, 0x4009, 0x4009, 0x4011]],
+    [79, [0x4000, 0x400f, 0x400f, 0x4003]],
+    [90, [0x4008, 0x4006, 0x4006, 0x4080]],
   ]);
   for (let tick = 1; tick <= 90; tick++) {
     const pad = { ...IDLE, x: tick >= 29 && tick < 68 ? -1 : 0, r: tick >= 29 && tick < 58,
@@ -423,7 +426,7 @@ for (const sample of [
     if (pad.c) assert.equal(w.data.pl[0].st, 0x1c);
     const expected = poses.get(tick);
     if (expected) {
-      const actual = (w.data as BallistixData).pl.slice(0, expected.length).map(({ character, pilot }) =>
+      const actual = (w.data as BallistixData).pl.map(({ character, pilot }) =>
         pilot!.word ?? playerPose(pilot!.script, character, pilot!.frame));
       assert.deepEqual(actual, expected, 'seated pilot poses at tick ' + tick);
     }
