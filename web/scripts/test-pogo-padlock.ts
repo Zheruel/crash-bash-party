@@ -4,7 +4,7 @@ import { tilePainter, tidx, tileWorld } from '../shared/games/tilePainter';
 import { cloneWorld, createWorld, stepWorld } from '../shared/sim';
 import { IDLE } from '../shared/types';
 
-const seats = [8, 4, 0, 1].map((char, slot) => ({ slot, char, name: String(slot), bot: false }));
+const seats = [4, 4, 0, 1].map((char, slot) => ({ slot, char, name: String(slot), bot: false }));
 const world = createWorld(tilePainter, seats, [], 123, 'padlock');
 const d = world.data;
 d.arT = d.itT = 10000;

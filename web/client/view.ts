@@ -6,6 +6,7 @@ import { HttpAssetSource } from './assets';
 import type { ClientMiniGame, RenderContext, RenderWorld } from './games/types';
 import { arenaClock } from './ui/ps1hud';
 import { sfx, sfxRate } from './shell/sound';
+import { playLeadTaunt } from './shell/voice';
 import { rumbleFor } from './shell/rumble';
 
 /** One "place" the canvas can show outside of a mini-game (title, lobby, board, podium). */
@@ -32,6 +33,7 @@ export class Stage {
   private gameRadius = 12;
   private token = 0;
   private shakeAmt = 0;
+  private stopLeadVoice?: () => void;
   private lastClock: number | null = null;
   private lastWorld: RenderWorld | null = null;
   private gameBg: THREE.Color | THREE.Texture | null = null;
@@ -159,7 +161,13 @@ export class Stage {
   private preGame: Set<THREE.Object3D> | null = null;
   private hideGame() { this.gameShown = false; this.resize(); }
 
+  endLeadVoice() {
+    this.stopLeadVoice?.();
+    this.stopLeadVoice = undefined;
+  }
+
   unloadGame() {
+    this.endLeadVoice();
     this.token++;
     if (this.game) {
       try { this.game.dispose(this.ctx); } catch (e) { console.error(e); }
@@ -181,6 +189,14 @@ export class Stage {
   /** Forward a sim event to the view. Every game view handles its own events (sound, shake), so there are no defaults. */
   gameEvent(e: GameEvent) {
     if (!this.game || !this.gameShown) return;
+    if (e.k === 'leadTaunt') {
+      const seat = this.ctx.seats[e.s];
+      if (seat) {
+        this.endLeadVoice();
+        this.stopLeadVoice = playLeadTaunt(this.game.id, seat.look.char, e.v);
+      }
+      return;
+    }
     if (this.game.onEvent) {
       try { this.game.onEvent(this.ctx, e); } catch (err) { console.error(err); }
     }

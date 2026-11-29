@@ -1,7 +1,7 @@
 // Dragon Drop view: the real meadow pit (model 0621): stone-walled bowl with x1/x2/x3/x5 floor bands, a bull's-eye target
 // circling outside the wall, archery-range props, tent and castle backdrop; riders are the per-character dino models.
 import * as THREE from 'three';
-import { CHARACTERS, DISC_CHARACTER } from '../../shared/look';
+import { CHARACTERS, rigFamily } from '../../shared/look';
 import { createDragonDropResult, dragonCupFrame, dragonResultFrames, dragonRiderScript, RD_INTRO_GONG, RD_INTRO_TARGETS, RD_S, RD_TARGET_Y, type DragonDropData, type DragonTarget } from '../../shared/games/dragonDrop';
 import type { Body } from '../../shared/types';
 import { getCatalog } from '../crash';
@@ -313,7 +313,7 @@ export function createDragonDropView(): ClientMiniGame {
           if (decided) {
             // FUN_800bcf88 -> FUN_80085890: rider idle 0x4d, then winner script 0x56.
             const hidden = !winners.has(s);
-            const char = DISC_CHARACTER[kit.look(s).char] ?? 1;
+            const char = rigFamily(kit.look(s).char);
             const winTick = frame < WIN_START ? -1 : frame - WIN_START + 1;
             const verdict = frame === 0 ? p : undefined;
             a.update(body, dt, { script: verdict ? dragonRiderScript(verdict.st) : 0x4d,

@@ -32,7 +32,7 @@
  * Events: grab, throw, kick (spin), hit (s victim, o attacker, v = dmg / CT_HP), smash (wood broke), land, explode (v radius, s=kind 0 tnt 1 nitro),
  *   lit, pickup (v 1 fruit 2 boots 3 slow 4 mask 5 weight 6.. weapons), ko, weapon, weaponHit, penguinWake / penguinHit, hole, jump, beep
  */
-import { attackHull, onFootItemMarker, TAUNT_TICKS } from './onFoot';
+import { attackHull, onFootItemMarker } from './onFoot';
 import { CRATE_GRIPS, CT_HULL } from './crateGripData';
 import { DISC_CHARACTER } from '../look';
 import { addBody, discRandomState, drawDiscRandom, emit, rand } from '../physics';
@@ -152,7 +152,7 @@ interface Data {
   cpuFocus?: number;
   variant: string;
   hp: number[]; score: number[]; taken: number[]; elim: number[];
-  stun: number[]; tauntAt?: number[]; act: number[]; st: number[]; stT: number[]; inv: number[]; ic: number[];
+  stun: number[]; act: number[]; st: number[]; stT: number[]; inv: number[]; ic: number[];
   boots: number[]; slow: number[]; mask: number[];
   eff: number[]; effT: number[]; pass: number[];
   weight: number; weightT: number;
@@ -468,8 +468,6 @@ function chestMarker(w: World, d: Data, p: Body) {
     script = grip.gripScript ?? 16; frame = grip.gripFrame ?? 0;
   } else if (d.air[slot]) {
     script = d.jh[slot] ? 6 : 7; frame = d.jumpFrame?.[slot] ?? 0;
-  } else if ((d.tauntAt?.[slot] ?? -1) >= 0) {
-    script = 2; frame = w.tick - d.tauntAt![slot];
   }
   const [x, h, z] = onFootItemMarker(char, script, Math.max(0, frame)) ?? [0, 384, 0];
   const sin = Math.round(-4096 * Math.sin(p.face)), cos = Math.round(4096 * Math.cos(p.face));
@@ -559,8 +557,8 @@ export const crateToss: MiniGame = {
     drain: 'Throw crates at rivals. Break open special crates for weapons. Last standing or most health at the buzzer wins.',
     tie: 'Sudden death for the tied leaders. Throw crates at your rival. Last standing or most health at the buzzer wins.',
   },
-  controls: '{move} walk. {a} pick up or throw. {b} spin to kick crates. {c} jump empty-handed / {d} taunt.',
-  variantControls: { drain: '{move} walk. {a} pick up or throw. {b} spin or fire held weapon. {c} jump empty-handed / {d} taunt.' },
+  controls: '{move} walk. {a} pick up or throw. {b} spin to kick crates. {c} jump empty-handed.',
+  variantControls: { drain: '{move} walk. {a} pick up or throw. {b} spin or fire held weapon. {c} jump empty-handed.' },
   variants: CT_VARIANTS,
   maxTime: 90,
 
@@ -1085,15 +1083,6 @@ function stepPlayer(w: World, d: Data, p: Body, inp: InputState) {
   const free = d.st[slot] === ST_MOVE;
   if (held) csOf(d, held).walking = wasFree && free && moving;
   const drive = free || (wasFree && (d.st[slot] === ST_PICK || d.st[slot] === ST_THROW));
-  const taunt = (d.tauntAt ??= [-1, -1, -1, -1]);
-  if (!free || held || moving || wantJump || d.air[slot]) taunt[slot] = -1;
-  else {
-    if (taunt[slot] >= 0 && w.tick - taunt[slot] >= TAUNT_TICKS[char - 1]) taunt[slot] = -1;
-    if (inp.d && taunt[slot] < 0) {
-      taunt[slot] = w.tick;
-      emit(w, 'taunt', p.x, p.z, slot);
-    }
-  }
   // FUN_800859d4: with no direction held, a CPU's L2 / R2 turns its yaw by 0x100 (the web heading turns the other way).
   if (free && !moving && isCpuSlot(d, slot) && (inp.l || inp.r)) {
     d.f8[slot] += ((inp.l ? 1 : 0) - (inp.r ? 1 : 0)) * 0x100 * TAU / 4096;
@@ -1110,7 +1099,7 @@ function stepPlayer(w: World, d: Data, p: Body, inp: InputState) {
   const grav = w.params.gravity;
   const jumpFrame = d.jumpFrame ??= [-1, -1, -1, -1];
   const landedAt = d.landedAt ??= [-1, -1, -1, -1];
-  if (!free || moving || wantJump || taunt[slot] >= 0) landedAt[slot] = -1;
+  if (!free || moving || wantJump) landedAt[slot] = -1;
   if (wantJump && free) {
     d.air[slot] = true;
     d.jh[slot] = true;
@@ -1143,7 +1132,7 @@ function stepPlayer(w: World, d: Data, p: Body, inp: InputState) {
     d.air[slot] = true; d.jh[slot] = false; d.vy[slot] = 8; jumpFrame[slot] = 0;
   } else p.y = Math.max(0, g);
 
-  stepGroundPose(w, d, p, wasFree && free && moving, !free || !!held || taunt[slot] >= 0);
+  stepGroundPose(w, d, p, wasFree && free && moving, !free || !!held);
   // ---- horizontal velocity (raw/tick) ----
   const sp = w.params.speed;
   const hasHold = !!held || d.st[slot] === ST_THROW;
@@ -1903,15 +1892,15 @@ export interface CrushBot {
   state: number; saved: number;
   /** +0x0c object id (0 = none) and +0x10 target: -1 none, 0..3 a slot, 6 the penguin, 7..15 a station */
   obj: number; tgt: number;
-  /** +0x24 back-off, +0x26 taunt cooldown, +0x30 and +0x32 general timers */
-  t24: number; t26: number; t30: number; t32: number;
+  /** +0x24 back-off, +0x30 and +0x32 general timers */
+  t24: number; t30: number; t32: number;
   /** +0x2a pad heading and motion yaw +0x14 (-1 until the first update reads the player's facing) */
   heading: number; yaw14: number;
   /** pad bits FUN_80013c94 wrote, and whether they held a direction */
   pad: number; dir: boolean;
 }
 
-const newCrushBot = (): CrushBot => ({ state: 1, saved: 0, obj: 0, tgt: -1, t24: 0, t26: 0, t30: 0, t32: 0, heading: 0, yaw14: -1, pad: 0, dir: false });
+const newCrushBot = (): CrushBot => ({ state: 1, saved: 0, obj: 0, tgt: -1, t24: 0, t30: 0, t32: 0, heading: 0, yaw14: -1, pad: 0, dir: false });
 
 /** Party skill rows at 0x800c302c / 30a0 / 3114 / 3188 (Easy, Normal, Hard). */
 const CRUSH_SKILLS: Record<string, number[]> = {
@@ -1924,7 +1913,7 @@ const FRUIT_INTEREST = [100, 20, 15, 10, 8, 5, 4, 3, 3, 2, 2, 1, 1, 1, 0, 0, -1,
 /** Station IDs 7..15 at 0x800c3a58, in game coordinates. */
 const CRUSH_STATIONS: [number, number][] = [[0, 0], [-1920, -1920], [0, -1920], [1920, -1920], [-1920, 0], [1920, 0],
   [-1920, 1920], [0, 1920], [1920, 1920]];
-const PAD_L2 = 0x100, PAD_R2 = 0x200, PAD_TRIANGLE = 0x1000, PAD_CIRCLE = 0x2000, PAD_CROSS = 0x4000, PAD_SQUARE = 0x8000;
+const PAD_L2 = 0x100, PAD_R2 = 0x200, PAD_CIRCLE = 0x2000, PAD_CROSS = 0x4000, PAD_SQUARE = 0x8000;
 
 const gameX = (b: { x: number }) => Math.round(b.x / U);
 const gameZ = (b: { z: number }) => Math.round(-b.z / U);
@@ -1983,14 +1972,13 @@ function crushPower(d: Data, slot: number): number {
   return d.eff[slot] ?? 0;
 }
 
-/** Player state 0x8009d558 as the controller reads it: 0 idle, 2 taunt, 3 walk, 0xd hurt, 0xf/0x10 carry, 0x13 out. */
+/** Player state 0x8009d558 as the controller reads it: 0 idle, 3 walk, 0xd hurt, 0xf/0x10 carry, 0x13 out. */
 function crushPlayerState(w: World, d: Data, slot: number, bot: CrushBot): number {
   if (d.st[slot] === ST_HURT) return (d.dying?.[slot] ?? -2) !== -2 ? 0x13 : 0xd;
   if (d.st[slot] === ST_PICK) return 0xe;
   if (d.st[slot] === ST_THROW) return 0x11;
   if (d.st[slot] === ST_SPIN) return 0xa;
   if (d.air[slot]) return d.jh[slot] ? 4 : 5;
-  if ((d.tauntAt?.[slot] ?? -1) >= 0) return 2;
   const walking = bot.dir && !(d.lock?.[slot]);
   if (holdingCrate(w, slot)) return walking ? 0x10 : 0xf;
   return walking ? 3 : 0;
@@ -2242,7 +2230,6 @@ function crushSearch(ai: CrushPass, slot: number, bot: CrushBot): boolean {
       else if (ai.level === 1) interest += crushKind(d, cargo) === 7 ? 1 : 5;
       else interest += crushKind(d, cargo) === 7 ? 8 : 16;
     }
-    if ((d.tauntAt?.[i] ?? -1) >= 0) interest += 0x20;
     const dist = distTo(p), share = interest << 16 >> 16, shift = bot.tgt === i ? 6 : 0;
     const near = Math.imul(Math.max(0, 0x800 - dist), close + share + armed) >> shift;
     const away = Math.imul(dist, far - share - armed) >> shift;
@@ -2281,7 +2268,6 @@ function crushController(ai: CrushPass, slot: number): CrushPad {
   if (bot.t30) bot.t30--;
   if (bot.t32) bot.t32--;
   if (bot.t24) bot.t24--;
-  if (bot.t26) bot.t26--;
   const state = crushPlayerState(w, d, slot, bot);
   if (state === 0xd || state === 0x13) { bot.tgt = -1; bot.t32 = 5; bot.obj = 0; bot.state = 6; }
   let dist2 = 0;
@@ -2316,11 +2302,6 @@ function crushController(ai: CrushPass, slot: number): CrushPad {
   const air = d.air[slot];
   const go = (h = heading): CrushPad => { bot.heading = h & 0xfff; pad.heading = bot.heading; return pad; };
   const flee = () => { const h = crushFlee(ai, slot); if (h) heading = h; };
-  const taunt = (victim: number): CrushPad => {
-    bot.state = 21; bot.t32 = 4; bot.tgt = victim; bot.t26 = 300;
-    pad.bits |= PAD_TRIANGLE;
-    return pad;
-  };
   /** The obstacle switch shared by the opponent, station and retreat routes. */
   const obstacle = (o: Body | undefined): boolean => {
     if (!o) return false;
@@ -2378,8 +2359,6 @@ function crushController(ai: CrushPass, slot: number): CrushPad {
       if (crushRouteCheck(bot, lanes, false, pad)) return go();
       crushFire(ai, slot, heading, bot, pad);
       if (dist2 < 0x4000) {
-        const victim = crushVictim(ai, slot);
-        if (victim !== -1) return taunt(victim);
         bot.state = 1; bot.tgt = -1; bot.obj = 0;
       }
       if (crushContact(ai, slot) !== -1) { bot.tgt = -1; bot.state = 1; pad.bits |= PAD_SQUARE; }
@@ -2400,7 +2379,7 @@ function crushController(ai: CrushPass, slot: number): CrushPad {
       return pad;
     case 7:
       if (!crushTurnBlocked(lanes)) {
-        if (state === 0) { bot.t26 = 0xb4; bot.t32 = 0x14; bot.tgt = -1; bot.obj = 0; bot.state = 5; }
+        if (state === 0) { bot.t32 = 0x14; bot.tgt = -1; bot.obj = 0; bot.state = 5; }
         return pad;
       }
       pad.bits |= PAD_L2;
@@ -2445,28 +2424,10 @@ function crushController(ai: CrushPass, slot: number): CrushPad {
       if (bot.t32 === 0 && (state === 0xf || state === 0x10) && angleGap(facing, heading) < 0x155) pad.bits |= PAD_CIRCLE;
       return go();
     }
-    case 21: {
-      const h = crushFlee(ai, slot);
-      if (h) { bot.state = 4; return go(h); }
-      if (bot.t32 !== 0) return pad;
-      if (state === 2) {
-        ai.ps.forEach((p, i) => {
-          if (i === slot || !p || !isCpuSlot(d, i) || ai.cpu[i].tgt !== slot) return;
-          if ((gameX(p) - x) ** 2 + (gameZ(p) - z) ** 2 < 0x240000) { bot.tgt = -1; bot.state = 1; }
-        });
-        return go();
-      }
-      bot.tgt = -1; bot.state = 1; pad.bits = 0;
-      return pad;
-    }
     default: {
       pad.bits = 0;
       if (held) bot.state = 10;
       if (state !== 0) return pad;
-      if (bot.t30 === 0 && bot.t26 === 0 && ai.skill[slot] * 0x20 + 0x400 < crushNearest(ai, slot)) {
-        const victim = crushVictim(ai, slot);
-        if (victim !== -1) return taunt(victim);
-      }
       if (ai.level === 3) crushFire(ai, slot, heading, bot, pad);
       if (bot.t32 === 0 && crushSearch(ai, slot, bot)) {
         bot.state = bot.obj ? 2 : 3;
@@ -2487,7 +2448,6 @@ function crushInput(pad: CrushPad): InputState {
   if (pad.bits & PAD_SQUARE) input.b = true;
   if (pad.bits & PAD_CIRCLE) input.a = true;
   if (pad.bits & PAD_CROSS) input.c = true;
-  if (pad.bits & PAD_TRIANGLE) input.d = true;
   if (pad.bits & PAD_L2) input.l = true;
   if (pad.bits & PAD_R2) input.r = true;
   return input;

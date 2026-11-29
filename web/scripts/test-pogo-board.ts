@@ -5,7 +5,7 @@ import { pogoArrowRotation, pogoBoardCell, pogoFloorPlacements } from '../client
 import { finishPogoHop, pogoResultWindowTicks, tilePainter, tickPogoTiles, tidx, tileWorld, TP_TILE } from '../shared/games/tilePainter';
 import { cloneWorld, createWorld, stepWorld } from '../shared/sim';
 
-const seats = [8, 4].map((char, slot) => ({ slot, char, name: String(slot), bot: false }));
+const seats = [4, 4].map((char, slot) => ({ slot, char, name: String(slot), bot: false }));
 const readAsset = (path: string) => JSON.parse(readFileSync(new URL('../../assets/' + path, import.meta.url), 'utf8'));
 for (const level of [10, 11, 12, 13]) {
   const placements = readAsset(`stages/placements/L${level}.json`);
@@ -93,7 +93,7 @@ for (const over of [false, true]) {
   assert.equal(world.data.st[firstMine], 1);
 }
 // The last arena tick follows the winner's character cue and any hop left at the verdict.
-const nativeTails = [209, 208, 208, 211, 211, 208, 211, 208, 220];
+const nativeTails = [209, 219, 208, 211, 211, 228, 211, 220];
 for (const variant of tilePainter.variants!) {
   for (const [char, tail] of nativeTails.entries()) {
     const w = createWorld(tilePainter, [{ slot: 0, char, name: 'Winner', bot: false }], [], 83, variant.id);

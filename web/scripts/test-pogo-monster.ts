@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { cloneWorld, createWorld, stepWorld } from '../shared/sim';
 import { createPogoResult, tickPogoResultObjects, tidx, tilePainter } from '../shared/games/tilePainter';
 
-const seats = [8, 4].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
+const seats = [4, 4].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
 const world = createWorld(tilePainter, seats, [], 5, 'elpogoloco');
 const d = world.data, m = d.mon;
 const tick = () => stepWorld(world, tilePainter, []);
@@ -15,7 +15,7 @@ d.arT = d.itT = 9999;
 // Drop the crates placed under the countdown and keep the seeded draws of the recorded approach.
 d.crates = []; d.arN = d.itN = 0; world.bodies = world.bodies.filter(b => b.kind !== 'power' && b.kind !== 'arrow');
 world.rng = 5;
-// Top G uses Cortex's family, whose jet flame (FUN_800b5b1c) draws from the shared RNG on every
+// Cortex's jet flame (FUN_800b5b1c) draws from the shared RNG on every
 // update. Pogo-only families keep the stream of the recorded approach; the hits below do not depend on family.
 d.fam = [1, 5, 6, 8];
 Object.assign(m, {
@@ -40,7 +40,7 @@ for (let age = 1; age <= 140; age++) {
     fires.push([age, m.yaw]);
   }
   if (age === 19) {
-    // Position either custom rider in the first shot's path on its first movement callback.
+    // Position either rider in the first shot's path on its first movement callback.
     for (const { slot } of seats) {
       const copy = cloneWorld(world), c = copy.data;
       c.fx[slot] = c.px[slot] = 229 / 512 + 3.5;

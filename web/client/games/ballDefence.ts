@@ -15,8 +15,8 @@ const SHIP_SCALE = 4;
 const OWN_ACTION = (id: number) => (id >= 1409 && id <= 1412) || (id >= 1459 && id <= 1462);
 const BALL_REST_Y = 96 / BD_U;
 import { sfx, sfxRate } from '../shell/sound';
-import { charVoice, matrixHit, winnerVoice } from '../shell/voice';
-import { BallistixAudio, BD_BANK, BD_FULL } from './ballDefenceAudio';
+import { matrixHit, winnerVoice } from '../shell/voice';
+import { BallistixAudio, BD_BANK } from './ballDefenceAudio';
 import { BallistixResult, ballistixResultEntry } from './ballDefenceResult';
 import type { ActorParts } from './kit';
 import { catalogInstance, disposeTree, Kit, preloadCatalogFor } from './kit';
@@ -971,8 +971,9 @@ export function createBallDefenceView(): ClientMiniGame {
           const a = kit.actor(b, () => shipParts(b.slot));
           const gone = pl.st === 0x25;
           const dying = pl.st === 0x24;
+          const rig = rigFamily(kit.look(b.slot).char, pl.character);
           const celebration = !!result && result.age >= 0;
-          const winner = celebration && result!.slot === b.slot ? result!.winnerBody(b, stageData) : undefined;
+          const winner = celebration && result!.slot === b.slot ? result!.winnerBody(b, stageData, rig) : undefined;
           const seatedLoser = celebration && !winner && pl.score > 0;
           const catching = pl.st === 0x21 && !winner && !seatedLoser;
           const kicking = pl.st === 0x1f && !winner && !seatedLoser;
@@ -1010,7 +1011,6 @@ export function createBallDefenceView(): ClientMiniGame {
           const body = winner?.body ?? b;
           const openingShip = opening?.ships[b.slot];
           const hover = celebration ? -128 : openingShip?.y ?? pl.y ?? -128;
-          const rig = rigFamily(kit.look(b.slot).char, pl.character);
           const pilotWord = !opening && !seatedLoser && pl.pilot
             ? (rig === pl.character ? pl.pilot.word : undefined) ?? playerPose(pl.pilot.script, rig, pl.pilot.frame)
             : undefined;
@@ -1202,10 +1202,6 @@ export function createBallDefenceView(): ClientMiniGame {
         }
         case 'goal':
           matrixHit('a2', ctx.seats[e.s]?.look.char, e.s, audio && camera ? audio.voiceAt(camera, e) : undefined);
-          break;
-        case 'taunt':
-          // FUN_800b68c8 passes the ship's position: block * 0x32 + 7, or the roster's own line.
-          if (audio && camera) charVoice('a2', ctx.seats[e.s]?.look.char, 2, 0, BD_FULL, e.o, audio.voiceAt(camera, e));
           break;
         case 'gone':
         case 'machine':

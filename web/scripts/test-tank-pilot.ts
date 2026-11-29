@@ -25,22 +25,17 @@ for (const variant of ['desert', 'metal']) {
   assert.equal(t.animN, 0);
 }
 
-// FUN_800b6ed8: each finished pilot script advances the CPU counter. At 80 it taunts with script 0x5a.
+// An idle CPU pilot keeps driving the normal script through repeated completions.
 {
   const w = createWorld(tankArena, humans.map((s, slot) => ({ ...s, bot: slot > 0 })), [], 3, 'jungle');
   const cpu = w.data.tk[1];
-  cpu.ai.idle = 78;
-  Object.assign(cpu, { anim: 0x59, animN: 19, hp: 1 });
-  cpu.ai.timer = 99; // keep the AI from replacing the pad this tick
-  step(w);
-  assert.equal(cpu.ai.idle, 79);
-  assert.equal(cpu.anim, 0x59);
-  cpu.animN = 19;
-  step(w);
-  assert.equal(cpu.ai.idle, 0);
-  assert.equal(cpu.anim, 0x5a);
-  assert.equal(cpu.taunt, 0, 'the CPU taunt leaves the human taunt cooldown alone');
-  assert(w.ev.some(e => e.k === 'taunt' && e.s === 1));
+  cpu.ai.timer = 999; // Hold the same pad so a shot or turn cannot replace the idle script.
+  for (let i = 0; i < 81; i++) {
+    Object.assign(cpu, { anim: 0x59, animN: 19 });
+    step(w);
+    assert.equal(cpu.anim, 0x59);
+    assert.ok(!w.ev.some(e => e.k === 'taunt'));
+  }
 }
 
 // FUN_800ba964 draws the hurt voice take; FUN_800bc27c lands at y = -0x104 and plays script 1 there.

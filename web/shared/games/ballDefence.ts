@@ -137,7 +137,6 @@ interface Pl {
   skill: number;
   pa: boolean; // previous A
   pb: boolean;
-  pc: boolean;
   shield: number; // frames of force field left
   dead: number; // 0 alive, else frame of elimination
   dieT: number;
@@ -340,10 +339,10 @@ export const ballDefence: MiniGame = {
     nballism: "Defend your goal from N. Gin's ball launcher. Grab the corner shield. Last ship in play wins.",
     sky: 'Guard your goal as the arena tilts. Last ship in play wins.',
   },
-  controls: '{move} slide. {a} kick. Hold {r} to boost. {c} taunt when stopped.',
+  controls: '{move} slide. {a} kick. Hold {r} to boost.',
   variantControls: {
-    beach: '{move} slide / hold {r} to boost. {a} kick. Hold {b} to catch, release to fire. {c} taunt when stopped.',
-    sky: '{move} orbit. {a} kick. Hold {r} to boost. {c} taunt when stopped.',
+    beach: '{move} slide / hold {r} to boost. {a} kick. Hold {b} to catch, release to fire.',
+    sky: '{move} orbit. {a} kick. Hold {r} to boost.',
   },
   variants: BD_VARIANTS,
   maxTime: Infinity, // Individual versus ends when one ship remains. The disc starts no round clock.
@@ -386,7 +385,7 @@ export const ballDefence: MiniGame = {
         score: start, kcd: 0, kpen: 0, kfr: 0, st: 0x1c, stateAt: -BALLISTIX_OPENING_TICKS, pilot: seatedPilot(BALLISTIX_OPENING_TICKS), hold: 0, arm: 0, cpu: !!seat?.bot,
         skill: BOT_SKILLS[variant][seat?.level ?? 2] ?? BOT_SKILLS[variant][2],
         character: DISC_CHARACTER[seat?.char ?? 0] ?? 1, idleT: idleTimers[i], idleAt: -1,
-        pa: false, pb: false, pc: false, shield: 0, dead: 0, dieT: 0, pushed: false, last: 0, boost: false,
+        pa: false, pb: false, shield: 0, dead: 0, dieT: 0, pushed: false, last: 0, boost: false,
       });
     }
     for (const s of slots) {
@@ -748,10 +747,8 @@ function spit(w: World, d: Data, m: Mach) {
 // ---------------------------------------------------------------- players
 /** Top and bottom goals take horizontal input. The side goals take vertical input, including on Sky Balls. */
 export const ballistixSlidesHorizontally = (slot: number) => slot === 0 || slot === 1;
-/** Clip lengths in the character scripts 0x1b (idle gesture) and 0x1c (Triangle taunt). */
+/** Clip lengths of idle gesture 0x1b. */
 const IDLE_POSE_TICKS = [0, 109, 41, 60, 56, 46, 60, 31, 75];
-const TAUNT_POSE_TICKS = [0, 52, 49, 52, 50, 42, 42, 61, 40];
-const TAUNT_VOICES = [0, 7, 0x39, 0x6b, 0x9d, 0x133, 0x165, 0x101, 0xcf];
 const BEACH_WIN_VOICE_TICKS = [90, 24, 23, 26, 23, 23, 23, 26, 26];
 
 /** FUN_800b8a68 is the CPU; the kick cooldown +0x66 / penalty +0x68 count down in the seat update. */
@@ -791,7 +788,6 @@ function playerFrame(w: World, d: Data, p: number, inp: InputState, cpu = d.pl[p
   const catchB = !!inp.b && beach;
   const edgeA = !!inp.a && !pl.pa; pl.pa = !!inp.a;
   const edgeB = catchB && !pl.pb; pl.pb = catchB;
-  const edgeC = !!inp.c && !pl.pc; pl.pc = !!inp.c;
   // --- slide (FUN_800b558c / FUN_800b566c; Sky FUN_800b58e8 / FUN_800b5a40). FUN_800b3a9c is a tail of FUN_800b36cc.
   let max = sky ? 0x28 : 0x68, acc = sky ? 0xd : 0x22, dec = sky ? 6 : 0x12;
   if (p === 1) acc = sky ? 0x15 : 0x2a;
@@ -825,7 +821,7 @@ function playerFrame(w: World, d: Data, p: number, inp: InputState, cpu = d.pl[p
   const pilot = pl.pilot ??= seatedPilot(Math.max(0, d.f - 1 - pl.stateAt));
   const steering = dirv ? pl.vel : 0;
   // The idle callback runs before the catch, kick and movement transitions.
-  if (previous === 0x1c && !edgeC) idleFrame(w, d, pl);
+  if (previous === 0x1c) idleFrame(w, d, pl);
   if (pl.st === 0x1f) {
     kickUpdate(w, d, p);
   } else if (pl.st === 0x21) {
@@ -845,12 +841,8 @@ function playerFrame(w: World, d: Data, p: number, inp: InputState, cpu = d.pl[p
     // then a 30-tick announcer pause before the result flag.
     d.beachResultAt = d.f + 63 + BEACH_WIN_VOICE_TICKS[pl.character];
   } else {
-    const taunting = previous === 0x1e && d.f - pl.stateAt < TAUNT_POSE_TICKS[pl.character];
-    pl.st = pl.vel !== 0 ? 0x1d : taunting ? 0x1e : 0x1c;
-    if (previous === 0x1c && edgeC) {
-      pl.st = 0x1e;
-      if (rnd(w, 3) === 0 || !cpu) emit(w, 'taunt', pl.x / BD_U, -pl.z / BD_U, p, 1, TAUNT_VOICES[pl.character ?? 1]);
-    } else if (edgeB) { pl.st = 0x21; pl.hold = 0x96; pl.kfr = 0; }
+    pl.st = pl.vel !== 0 ? 0x1d : 0x1c;
+    if (edgeB) { pl.st = 0x21; pl.hold = 0x96; pl.kfr = 0; }
     else if (edgeA) {
       if (pl.kcd === 0) { pl.st = 0x1f; pl.kfr = 0; pl.kpen = Math.min(pl.kpen + 0x1e, 0x5a); pl.kcd = pl.kpen; emit(w, 'kick', pl.x / BD_U, -pl.z / BD_U, p, 1); emit(w, 'sfx', pl.x / BD_U, -pl.z / BD_U, p, 1, KICK_SFX[p]); }
     }
@@ -1772,11 +1764,7 @@ function ballistixCpuPad(w: World, d: Data, slot: number): InputState {
       break;
     case 5:
       if (threat) state.mode = 3;
-      else if (state.wait === 0) { state.mode = 0x15; input.c = true; }
-      break;
-    case 0x15:
-      if (threat) state.mode = 3;
-      else if (pl.st !== 0x1e) state.mode = 1;
+      else if (state.wait === 0) state.mode = 1; // Pick the next defensive position.
       break;
     default:
       state.roamX = lateralX ? draw(1024) - 512 : pl.x;

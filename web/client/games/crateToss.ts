@@ -6,7 +6,7 @@ import type { Body, GameEvent } from '../../shared/types';
 import { ASSET_BASE, getCatalog } from '../crash';
 import type { BlobShadow } from '../fx';
 import { sfx, sfxRate } from '../shell/sound';
-import { charVoice, hitVoice, matrixHit, spinVoice, tauntVoice, winnerVoice } from '../shell/voice';
+import { charVoice, hitVoice, matrixHit, spinVoice, winnerVoice } from '../shell/voice';
 import { discStereo } from '../shell/discStereo';
 import { poseTicks } from './playerPose';
 import { createCharacter } from '../characters';
@@ -691,8 +691,7 @@ export function createCrateTossView(): ClientMiniGame {
           const jumpFrame = d.jumpFrame?.[b.slot];
           const stun = d.stun?.[b.slot] ?? 0;
           const action = d.act?.[b.slot] ?? 0;
-          const taunt = d.tauntAt?.[b.slot] ?? -1;
-          let role = taunt >= 0 ? 'taunt' : stun > 0 ? 'hit' : action > 0 ? 'action' : undefined;
+          let role = stun > 0 ? 'hit' : action > 0 ? 'action' : undefined;
           let pose: { clip: number; frame: number; loop?: boolean } | undefined;
           const anims = a.inst.ref?.anims;
           if (!kit.over.done && !b.fall && !stun && anims?.carry != null) {
@@ -702,8 +701,6 @@ export function createCrateTossView(): ClientMiniGame {
               const total = ctActionTicks(d.char?.[b.slot] ?? 3, action);
               pose = { clip: anims[scriptedRole], frame: total - remaining };
               if (scriptedRole === 'spin') a.face = b.face;
-            } else if (taunt >= 0) {
-              pose = { clip: anims.taunt, frame: kit.poseTick(b.slot) - taunt };
             } else if (d.air?.[b.slot]) {
               const vy = d.vy[b.slot] ?? 0;
               const frame = d.jh?.[b.slot] ? Math.min(10, jumpFrame ?? 10 * (1 - Math.min(1, vy / 108)))
@@ -734,9 +731,9 @@ export function createCrateTossView(): ClientMiniGame {
           const crushed = !b.alive && d.outBy?.[b.slot] === 1;
           const spiritAt = crushed ? CT_WEIGHT_OUT : poseTicks(0x13, character);
           const script = b.fall ? 7 : crushed ? 1 : !b.alive ? 0x13 : stun ? 9 : action === 1 ? 0xf : action === 2 ? 0x12 : action === 3 ? 10
-            : taunt >= 0 ? 2 : held ? (d.cs?.[carriedBody.id]?.gripScript ?? (moving ? 0x11 : 0x10)) : d.air[b.slot] ? (d.jh[b.slot] ? 6 : 7) : ground?.script || (landing ? 8 : moving ? 5 : 1);
+            : held ? (d.cs?.[carriedBody.id]?.gripScript ?? (moving ? 0x11 : 0x10)) : d.air[b.slot] ? (d.jh[b.slot] ? 6 : 7) : ground?.script || (landing ? 8 : moving ? 5 : 1);
           const frame = !b.alive ? deadAge : action >= 1 && action <= 3 ? ctActionTicks(character, action) - d.stT[b.slot]
-            : stun ? ctHurtTicks(character) - d.stT[b.slot] - 1 : taunt >= 0 ? kit.poseTick(b.slot) - taunt : carriedBody ? d.cs?.[carriedBody.id]?.gripFrame
+            : stun ? ctHurtTicks(character) - d.stT[b.slot] - 1 : carriedBody ? d.cs?.[carriedBody.id]?.gripFrame
             : d.air[b.slot] ? jumpFrame : groundFrame ?? (landing ? landingFrame : undefined);
           const hidden = !b.alive && (b.fall || deadAge >= spiritAt) || (inv && (tick & 2) !== 0);
           if (crushed && !hidden && !anims?.carry) pose = undefined;
@@ -871,9 +868,6 @@ export function createCrateTossView(): ClientMiniGame {
           break;
         case 'grab':
           charVoice('c', ctx.seats[e.s]?.look.char, 0xf);
-          break;
-        case 'taunt':
-          tauntVoice('c', ctx.seats[e.s]?.look.char);
           break;
         case 'carryStep':
           charVoice('c', ctx.seats[e.s]?.look.char, e.v === 0 ? 0xa : 0xb, 0, 1);

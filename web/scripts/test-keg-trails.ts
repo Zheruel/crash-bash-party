@@ -4,7 +4,7 @@ import { cloneWorld, createWorld, stepWorld } from '../shared/sim';
 import { IDLE } from '../shared/types';
 import { discStereo } from '../client/shell/discStereo';
 
-const seats = [8, 4, 0, 2].map((char, slot) => ({ char, slot, bot: false, name: String(slot) }));
+const seats = [4, 4, 0, 2].map((char, slot) => ({ char, slot, bot: false, name: String(slot) }));
 for (const slot of [0, 1]) {
   const w = createWorld(kegKaboom, seats, [], 9);
   const d = w.data as KKData;

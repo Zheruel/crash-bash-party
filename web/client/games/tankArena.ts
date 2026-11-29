@@ -21,7 +21,7 @@ import type { ModelRef } from '../crash';
 import { fxPartTemplate, pickupShadow, preloadFx } from './realFx';
 import { TankSupplyPickup } from './tankSupplies';
 import { createTankShell } from './tankShell';
-import { charVoice, hitVoice, winnerVoice } from '../shell/voice';
+import { hitVoice, winnerVoice } from '../shell/voice';
 import { knockoutGhostRef, makeKnockoutGhost } from './knockoutGhost';
 import { MetalWallView } from './tankArenaMetalWalls';
 
@@ -789,9 +789,6 @@ export function createTankArenaView(): ClientMiniGame {
         case 'crateBreak':
         case 'crateLand':
           kit.real.play(PACK, 3, e.x, e.v, e.z);
-          break;
-        case 'taunt': // Triangle taunt (clip 0x5a): voice id 0x800c94a8[char-1] = block*0x32 + 2, from the Tank Wars voice banks
-          charVoice('tank', ctx.seats[e.s]?.look.char, 2);
           break;
         case 'hitVoice': // FUN_800ba964: 0x800c9428[char][rand(4)]
           hitVoice('tank', ctx.seats[e.s]?.look.char, undefined, e.v, undefined, undefined, e.s);

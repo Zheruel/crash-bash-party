@@ -41,7 +41,7 @@ assert(takeoverDirections.has(0x10) && takeoverDirections.has(0x40));
 // USA L18–21. Each live rider has 20 ranking points regardless of position or dash charge.
 for (const variant of ['tilt', 'polar', 'melt', 'manic']) {
   for (const survivors of [0, 1, 2, 3, 4]) {
-    const w = createWorld(pushOff, seats([8, 4, 0, 2]), [], 123, variant);
+    const w = createWorld(pushOff, seats([4, 4, 0, 2]), [], 123, variant);
     w.tick = w.data.t = POLAR_TIMEOUT_TICK - 1;
     w.time = w.tick / 30;
     for (const [s, q] of w.data.P.entries()) {
@@ -59,7 +59,7 @@ for (const variant of ['tilt', 'polar', 'melt', 'manic']) {
 }
 
 // The uninterrupted USA Polar Panic recording counts the first playable update as tick 1.
-const polar = createWorld(pushOff, seats([8, 4, 0, 2]), [], 21, 'polar');
+const polar = createWorld(pushOff, seats([4, 4, 0, 2]), [], 21, 'polar');
 polar.data.m100 = 9999;
 for (let t = 1; t <= 2699; t++) {
   stepWorld(polar, pushOff, []);

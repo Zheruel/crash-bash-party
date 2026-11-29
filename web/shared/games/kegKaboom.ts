@@ -52,7 +52,7 @@ const LEGACY_END_G = 2813;
 export const KK_MAX_TIME = VERSUS_CLOCK_END / 30;
 
 const START: [number, number, number][] = [[-933, -1176, 3584], [-1141, 1343, 512], [1059, 1295, 1536], [1038, -1145, 2560]];
-/** Engine character ID per roster look. Both custom carriers use Cortex's physics. */
+/** Collision and movement use the original carrier in each roster slot. */
 export const KK_CHAR = DISC_CHARACTER;
 // FUN_800b46bc caches marker 0x40 at the collision pose in table 0x800bc188.
 // Coco, Brio and Koala also have no fallback cylinder in their Keg animation frames.

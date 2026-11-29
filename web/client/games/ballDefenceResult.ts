@@ -114,15 +114,14 @@ export class BallistixResult {
     return { slot: this.slot, x, y: ballistixFloor(data.tilt, x, z) - 128, z, face: face & 4095, roll, vel };
   }
 
-  winnerBody(body: Body, data: BallistixData) {
-    const player = data.pl[this.slot];
+  winnerBody(body: Body, data: BallistixData, rig = data.pl[this.slot].character) {
     const age = Math.max(0, this.age);
     const { x, y, z, face, roll } = this.winnerMotion(data, age);
     return {
       body: { ...body, x: x / BD_U, z: -z / BD_U, face: -face * Math.PI / 2048, vx: 0, vz: 0 },
       roll,
       y,
-      pose: age > 0 ? playerPose(0x1f, player.character, age) : undefined,
+      pose: age > 0 ? playerPose(0x1f, rig, age) : undefined,
     };
   }
 

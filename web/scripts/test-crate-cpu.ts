@@ -58,7 +58,7 @@ for (const variant of variants) for (const level of [0, 1, 2]) {
   assert.deepEqual(w.data.cpuWeight, [16, 16, 16, 16]);
 }
 
-// The first update: every CPU stands idle with no one within 0x7fffff squared, so it skips the taunt and searches.
+// The first update: every CPU starts a target search.
 // That is one FUN_80015590(0x100) in the preamble plus 0x100, 0x1000 and the stage's roaming draw in FUN_800b62ec.
 for (const variant of variants) for (const humans of [0, 1]) {
   const w = match(variant, 99, 1, humans);
@@ -153,7 +153,7 @@ for (const variant of variants) {
     tick(w);
     assert.equal(cpu(w).state, 7);
     tick(w);
-    assert.deepEqual([cpu(w).state, cpu(w).t26, cpu(w).t32], [5, 180, 20]);
+    assert.deepEqual([cpu(w).state, cpu(w).t32], [5, 20]);
   }
   // State 7 holds L2 while a lane is blocked, and the facing turns 0x100 per update.
   {
@@ -166,17 +166,15 @@ for (const variant of variants) {
     assert.equal(cpu(w).yaw14, 0xb00);
     assert.ok(near(w.data.f8[0], Math.PI / 2 + 0x100 * TAU / 4096, 1e-9));
   }
-  // Within 128 units of a station, state 4 draws a victim and taunts with a four-update wait and a 300-update cooldown.
+  // On reaching a station the CPU immediately returns to target search.
   {
     const w = fixture(variant);
     Object.assign(cpu(w), { state: 4, tgt: 8 });
     place(w, 0, -1920 + 100 - O[0], -1920 - O[1]);
     const inp = botInput(crateToss, w, 0);
-    assert.equal(inp.d, true);
-    assert.equal(inp.x, 0);
+    assert.ok(!inp.d);
     tick(w);
-    assert.deepEqual([cpu(w).state, cpu(w).t26, cpu(w).t32], [21, 300, 4]);
-    assert.ok(cpu(w).tgt >= 1 && cpu(w).tgt <= 3 || cpu(w).tgt === 6);
+    assert.deepEqual([cpu(w).state, cpu(w).tgt], [1, -1]);
   }
   // State 13 throws with Circle once the facing is within 0x155 of the bearing to the victim.
   {

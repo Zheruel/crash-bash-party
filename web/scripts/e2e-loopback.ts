@@ -6,13 +6,14 @@ import { InlineHostCore, pickGames, pickVariants } from '../client/net/hostCore'
 import { LoopbackTransport } from '../client/net/loopback';
 import { TransportError, type ClientTransport } from '../client/net/transport';
 import { GameClient } from '../client/session';
+import { padLayout } from '../client/pad';
 import { Predictor } from '../client/predict';
 import { FAST_TIMING, NORMAL_TIMING, Party } from '../shared/party';
 import { DEFAULT_CUPS_TO_WIN, MAX_CUPS_TO_WIN, MIN_CUPS_TO_WIN, isCupsToWin } from '../shared/protocol';
 import type { C2S, ResultsMsg, S2C } from '../shared/protocol';
 import { POINTS } from '../shared/types';
 import { GAMES, getGame } from '../shared/registry';
-import { CHARACTERS } from '../shared/look';
+import { CHARACTERS, DISC_CHARACTER, rigFamily } from '../shared/look';
 import { createWorld, defaultParams, roundOver, stepWorld } from '../shared/sim';
 import { modifiersFor } from '../shared/modifiers';
 import { botInput } from '../shared/bots';
@@ -252,7 +253,7 @@ await playFinishes(getGame('tilePainter')!, setScore, [[9, 3, 1, 2], [8, 9, 9, 2
     },
     close() { host.close(1); },
   };
-  const driver = new GameClient(() => peer, { name: 'Racer', look: { char: 8, color: 0 } });
+  const driver = new GameClient(() => peer, { name: 'Racer', look: { char: 4, color: 0 } });
   let now = 1000;
   const advance = async () => { host.step(now += 34); await tick(); };
   const deliver = (n: number) => host.message(1, JSON.stringify(wire[n]));
@@ -286,7 +287,7 @@ await playFinishes(getGame('tilePainter')!, setScore, [[9, 3, 1, 2], [8, 9, 9, 2
 for (const variant of ['tilt', 'polar', 'melt', 'manic']) {
   const host = new InlineHostCore('BEAR', { auto: false, games: pickGames(['pushOff']), variants: { pushOff: variant }, timing: FAST_TIMING });
   const links = [0, 1, 2].map(() => new LoopbackTransport(host));
-  const riders = links.map((link, i) => new GameClient(() => link, { name: 'Rider' + i, look: { char: [8, 4, 0][i], color: i } }));
+  const riders = links.map((link, i) => new GameClient(() => link, { name: 'Rider' + i, look: { char: [4, 4, 0][i], color: i } }));
   const press = { x: 0, y: 0, a: true, b: false };
   const release = { ...press, a: false };
   let now = 1000;
@@ -314,19 +315,36 @@ for (const variant of ['tilt', 'polar', 'melt', 'manic']) {
   }
 }
 
-// USA L5–L8 read the edges for weapons, mines and shields, but the held bit for taunts.
+// The former taunt key must neither claim a touch/gamepad button nor change a match.
+for (const [id, key] of [['ballDefence', 'c'], ['tankArena', 'c'], ['crateToss', 'd'], ['ringDing', 'd']] as const) {
+  const game = getGame(id)!;
+  const slots = [0, 1, 2, 3].map(slot => ({ slot, bot: false }));
+  for (const variant of game.variants?.map(v => v.id) ?? [undefined]) {
+    ok(`${id}/${variant}: retired button hidden`, padLayout(id, variant)[key] === undefined);
+    const held = createWorld(game, slots, [], 31, variant);
+    const neutral = structuredClone(held);
+    for (let frame = 0; frame < 90; frame++) {
+      const pad = { ...IDLE, b: frame === 45, x: frame > 60 ? 1 : 0 };
+      stepWorld(held, game, [{ ...pad, [key]: true }, IDLE, IDLE, IDLE]);
+      stepWorld(neutral, game, [pad, IDLE, IDLE, IDLE]);
+    }
+    ok(`${id}/${variant}: former taunt key is inert while idle, attacking and moving`, isDeepStrictEqual(held, neutral));
+  }
+}
+
+// USA L5–L8 read the edges for weapons, mines and shields.
 for (const variant of ['swamp', 'desert', 'jungle', 'metal']) {
   const host = new InlineHostCore('TANK', { auto: false, games: pickGames(['tankArena']), variants: { tankArena: variant }, timing: FAST_TIMING });
-  const pilots = [8, 4].map((char, color) => new GameClient(() => new LoopbackTransport(host), { name: 'Pilot' + color, look: { char, color } }));
+  const pilots = [4, 4].map((char, color) => new GameClient(() => new LoopbackTransport(host), { name: 'Pilot' + color, look: { char, color } }));
   const pressed = { x: 0, y: 0, a: true, b: true, c: true, d: true };
   const neutral = { x: 0, y: 0, a: false, b: false };
   let now = 1000;
   const advance = async () => { host.step(now += 34); await tick(); };
   const actions = (w: World, slot: number) => {
     const t = w.data.tk[slot];
-    return [t.cd > 0, t.mines, !!t.shield, t.taunt > 0];
+    return [t.cd > 0, t.mines, !!t.shield];
   };
-  const fired = [true, 2, variant === 'swamp', true];
+  const fired = [true, 2, variant === 'swamp'];
   try {
     for (const pilot of pilots) { await pilot.start(); await tick(); pilot.ready(true); }
     await tick();
@@ -341,7 +359,7 @@ for (const variant of ['swamp', 'desert', 'jungle', 'metal']) {
     const first = pilots[0].snaps.at(-1)!.w;
     const actual = pilots.map((_, slot) => actions(first, slot));
     ok(variant + ': GO respects held and freshly pressed tank controls', first.tick === 1 &&
-      isDeepStrictEqual(actual, [[false, 3, false, true], fired]) && isDeepStrictEqual(actual, predicted));
+      isDeepStrictEqual(actual, [[false, 3, false], fired]) && isDeepStrictEqual(actual, predicted));
     pilots[0].sendInput(neutral); await tick(); await advance();
     pilots[0].sendInput(pressed); await tick(); await advance();
     ok(variant + ': releasing and pressing again arms the tank controls', isDeepStrictEqual(actions(pilots[0].snaps.at(-1)!.w, 0), fired));
@@ -626,16 +644,23 @@ A.c.config({ rounds: 3, botLevel: 2 });
 B.c.config({ rounds: 9 }); // non-host cannot configure
 await step();
 ok('host config applied, guest config ignored', A.c.room!.totalRounds === 3 && A.c.room!.botLevel === 2);
-// Profiles created before Top G moved to the last roster slot still select him on the host.
-B.t.send({ t: 'look', look: { char: 9, color: 1 } });
-await step();
-const restored = A.c.room!.seats.find(s => s.clientId === B.c.me)!;
-ok('older Top G selections retain the same hero', CHARACTERS[restored.look.char].id === 'top-g');
-
-B.t.send({ t: 'look', look: { char: 1, characterId: 'coco', color: 1 } });
-await step();
-ok('saved Coco profiles select Elon in slot 1', A.c.room!.seats.find(s => s.clientId === B.c.me)?.look.char === 1
-  && CHARACTERS[1].id === 'elon-musk');
+const savedSelections = [
+  [{ char: 1, characterId: 'coco' }, 1, 'elon-musk', 2],
+  [{ char: 5, characterId: 'brio' }, 5, 'bijan-bowen', 4],
+  [{ char: 7, characterId: 'rilla' }, 7, 'top-g', 6],
+  [{ char: 8 }, 7, 'top-g', 6],
+  [{ char: 9 }, 7, 'top-g', 6],
+  [{ char: 8, characterId: 'top-g' }, 7, 'top-g', 6],
+  [{ char: 9, characterId: 'bijan-bowen' }, 5, 'bijan-bowen', 4],
+] as const;
+ok('the roster covers the eight original gameplay families', CHARACTERS.length === 8 && new Set(DISC_CHARACTER).size === 8);
+for (const [saved, slot, id, family] of savedSelections) {
+  B.t.send({ t: 'look', look: { ...saved, color: 1 } });
+  await step();
+  const restored = A.c.room!.seats.find(s => s.clientId === B.c.me)!.look.char;
+  ok(`saved selection ${JSON.stringify(saved)} reaches ${id} with its native gameplay family and Cortex rig`,
+    restored === slot && CHARACTERS[restored].id === id && DISC_CHARACTER[restored] === family && rigFamily(restored) === 3);
+}
 
 for (const [char, profile] of CHARACTERS.entries()) {
   B.c.setLook({ char, color: 0 });
@@ -644,12 +669,12 @@ for (const [char, profile] of CHARACTERS.entries()) {
   ok(`${profile.name} retains its roster identity online`, seats.find(s => s.clientId === B.c.me)?.look.char === char
     && seats.filter(s => s.clientId == null).every(s => s.look.char !== char));
 }
-const brioIdx = CHARACTERS.findIndex((c) => c.id === 'brio');
-ok('N. Brio is selectable', brioIdx >= 0);
-B.c.setLook({ char: brioIdx, color: 0 });
+const bijanIdx = CHARACTERS.findIndex((c) => c.id === 'bijan-bowen');
+ok('Bijan Bowen is selectable', bijanIdx >= 0);
+B.c.setLook({ char: bijanIdx, color: 0 });
 A.c.setLook({ char: 2, color: 5 });
 await step();
-ok('character choice applied', A.c.room!.seats.find((s) => s.clientId === B.c.me)!.look.char === brioIdx);
+ok('character choice applied', A.c.room!.seats.find((s) => s.clientId === B.c.me)!.look.char === bijanIdx);
 ok('colour clash rejected', A.c.room!.seats.find((s) => s.clientId === B.c.me)!.look.color !== A.c.room!.seats.find((s) => s.clientId === A.c.me)!.look.color);
 
 let seqT = 0;
@@ -726,7 +751,7 @@ ok('Bob drop: seat held, bot plays', sawBotTakeover);
 ok('3 rounds played', A.log.rounds.length === 3 && A.log.results.length === 3);
 ok('legacy wheel, round, and results messages omit the cup battle marker',
   [...A.log.wheels, ...A.log.rounds, ...A.log.results].every(msg => !('cupsToWin' in msg)));
-ok('N. Brio reaches gameplay', A.log.rounds[0].seats.some((s: { name: string; look: { char: number } }) => s.name === 'Bob' && s.look.char === brioIdx));
+ok('Bijan Bowen reaches gameplay', A.log.rounds[0].seats.some((s: { name: string; look: { char: number } }) => s.name === 'Bob' && s.look.char === bijanIdx));
 ok('the roulette offers distinct arenas, only ones not played yet', A.log.wheels.length === 3
   && A.log.wheels.every((w, i) => {
     const ids = w.options.map((s: { id: string }) => s.id);

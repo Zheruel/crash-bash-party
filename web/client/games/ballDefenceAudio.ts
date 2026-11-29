@@ -75,7 +75,7 @@ export class BallistixAudio {
     return [left * gain, right * gain];
   }
 
-  /** A roster voice at the ship (the Triangle taunt passes the ship's position). */
+  /** Position a roster voice at the ship. */
   voiceAt(camera: PS1Cam, e: GameEvent) {
     const stereo = this.levels(camera, e.x * BD_U, SHIP_Y, -e.z * BD_U);
     return (file: string, volume: number, rate: number) => sfx.startSample(file, null, volume, rate, 0, stereo)?.stop;

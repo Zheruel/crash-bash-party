@@ -8,7 +8,7 @@ import { getCatalog } from '../crash';
 import { sfx, sfxRate } from '../shell/sound';
 import { charVoice, matrixHit, VOICE_VOL } from '../shell/voice';
 import { discStereo } from '../shell/discStereo';
-import { CHARACTERS, DISC_CHARACTER } from '../../shared/look';
+import { CHARACTERS, DISC_CHARACTER, rigFamily } from '../../shared/look';
 import { onFootSpinGlow } from '../../shared/games/onFoot';
 import { Actor, Kit, catalogInstance, nativeCharScale, preloadCatalogFor } from './kit';
 import { poseTicks } from './playerPose';
@@ -56,10 +56,10 @@ const DD_SFX: Record<number, [string, number]> = {
   0x448: ['sfx/0164/32.mp3', 0.944],
   0x449: ['sfx/0164/33.mp3', 0.944],
 };
-/** Script voices: jump 0x2c, taunt 2 and spin 10 use `0x800a` (the player's handle, no position; Koala's spin is a plain
+/** Script voices: jump 0x2c and spin 10 use `0x800a` (the player's handle, no position; Koala's spin is a plain
  *  `0x8008`), landing 8 and hit 0x2b use `0x8009` (at the player). Footsteps (FUN_80087b8c) and the hit's 0x11 call
  *  (FUN_800b937c) are positional too. */
-const POSE_VOICE: Record<string, number> = { jump: 0xc, land: 0xd, taunt: 2, hurt: 3, hitland: 0x11 };
+const POSE_VOICE: Record<string, number> = { jump: 0xc, land: 0xd, hurt: 3, hitland: 0x11 };
 const HANDLE_CUES = new Set([2, 0xc, 0xe]);
 /** DAT_8005a5d8: the floor's native Y (Y points down). */
 const FLOOR_Y = -16;
@@ -373,12 +373,12 @@ export function createRingDingView(): ClientMiniGame {
           const ending = result?.players[s];
           const p = ending ?? playerData.P[s];
           const char = p?.id ?? 1;
+          const rig = rigFamily(kit.look(s).char, char);
           const a = actor(b);
           const st = ending?.st ?? playerData.st?.[s];
           const spin = st === 1, hit = st === 2, air = !!(ending?.ph ?? playerData.ph?.[s]), moving = p?.moving;
-          const taunt = p?.tauntAt;
           const landing = p?.landing ?? 0;
-          const script = hit ? 0x2b : spin ? 10 : air ? 0x2c : landing ? 8 : moving ? 5 : taunt !== undefined ? 2 : 1;
+          const script = hit ? 0x2b : spin ? 10 : air ? 0x2c : landing ? 8 : moving ? 5 : 1;
           const body = ending ? { ...b, x: ending.x * DD_S, z: -ending.z * DD_S, y: ending.h * DD_S,
             face: ending.face, vx: 0, vz: 0, vy: (ending.ph === 1 ? ending.vv : -ending.vv) * DD_S * 30 }
             : p ? { ...b, y: p.h * DD_S } : b;
@@ -392,7 +392,7 @@ export function createRingDingView(): ClientMiniGame {
             const scale = win ? 0x1000 : 0x1000 - DD_LOSE_SCALE_STEP * resultTick;
             const hidden = ending.hidden;
             if (win) a.face = resultFace(body.face, resultTick);
-            a.update(body, dt, { script: win ? 0xc : 1, scriptFrame: resultTick, renderWord: win ? winLoopPose(char, resultTick) : undefined,
+            a.update(body, dt, { script: win ? 0xc : 1, scriptFrame: resultTick, renderWord: win ? winLoopPose(rig, resultTick) : undefined,
               victoryFrame: win ? resultTick - WIN_LOAD_TICKS[char - 1] : undefined, hidden, keepYaw: win });
             a.holder.scale.setScalar(hidden ? 1 : scale / 0x1000);
             if (hidden && !poppedLosers.has(s)) {
@@ -401,9 +401,6 @@ export function createRingDingView(): ClientMiniGame {
             }
           } else {
             const tick = kit.poseTick(s);
-            const tauntFrame = taunt === undefined ? undefined : Math.max(0, tick - taunt - 1);
-            const keepTaunt = script === 2 && tauntFrame !== undefined && tauntFrame < poseTicks(2, char);
-            const activeScript = done && script === 2 && !keepTaunt ? 1 : script;
             const jumpFrame = p?.jumpAt === undefined ? undefined : tick - p.jumpAt;
             const landFrame = DD_LANDING_TICKS[char - 1] - landing;
             const anims = a.inst.ref?.anims;
@@ -414,7 +411,7 @@ export function createRingDingView(): ClientMiniGame {
             const customProgress = landing ? flightProgress + (1 - flightProgress) * (landFrame + 1) / DD_LANDING_TICKS[char - 1]
               : flightProgress;
             const idleTick = !done && p?.idleAt === d.P[s]?.idleAt ? w.tick : tick;
-            const idleFrame = activeScript === 1 && p?.idleAt !== undefined
+            const idleFrame = script === 1 && p?.idleAt !== undefined
               ? introFrame ?? (idleTick - p.idleAt) : undefined;
             let pose: { clip: number; frame: number; loop?: boolean } | undefined;
             if (idleFrame !== undefined && custom?.idle !== undefined) {
@@ -423,16 +420,14 @@ export function createRingDingView(): ClientMiniGame {
               pose = { clip: custom.spin, frame: spinFrame };
             } else if (custom?.jump !== undefined && (script === 0x2c || script === 8)) {
               pose = { clip: custom.jump, frame: customProgress * CUSTOM_JUMP_FRAMES };
-            } else if (activeScript === 2 && tauntFrame !== undefined && a.inst.ref?.anims?.taunt !== undefined) {
-              pose = { clip: a.inst.ref.anims.taunt, frame: tauntFrame };
             }
             if (win) a.face = body.face;
-            a.update(body, dt, { script: activeScript, keepYaw: win, pose,
-              renderWord: script === 8 ? LAND_POSE[char - 1] + landFrame : undefined,
+            a.update(body, dt, { script, keepYaw: win, pose,
+              renderWord: script === 8 ? LAND_POSE[rig - 1] + landFrame : undefined,
               scriptFrame: hit ? p?.hitFrame : spin ? spinFrame
-                : script === 0x2c ? jumpFrame : activeScript === 2 ? tauntFrame
+                : script === 0x2c ? jumpFrame
                 : script === 5 && p?.runAt !== undefined ? tick - p.runAt : idleFrame, // run: the sim times footsteps on script 5
-              role: hit ? 'hit' : taunt !== undefined ? 'taunt' : spin ? 'spin' : air ? 'jump' : moving ? 'run' : 'idle' });
+              role: hit ? 'hit' : spin ? 'spin' : air ? 'jump' : moving ? 'run' : 'idle' });
             a.holder.scale.setScalar(1);
           }
           updateAttackGlow(s, !resultState && spin && p ? poseTicks(10, char) - p.t : undefined, body, a.face, ctx.camera);

@@ -8,7 +8,7 @@ import { versusClock } from '../shared/games/common';
 import { createDragonDropResult, dragonCupFrame, dragonDrop, dragonResultFrames, dragonRiderScript, RD_INTRO_GONG, RD_INTRO_TARGETS, RD_TICKS, type DragonDropData } from '../shared/games/dragonDrop';
 import { createWorld, roundOver, stepWorld } from '../shared/sim';
 
-const seats = [8, 4, 0, 2].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
+const seats = [4, 4, 0, 2].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
 const start = () => createWorld(dragonDrop, seats, [], 0);
 const initial = start();
 assert.equal(RD_INTRO_GONG, 80);
@@ -62,7 +62,7 @@ for (let tick = 1; tick <= 51; tick++) {
   if (tick === 51) assert.equal(runner.tracks, undefined);
 }
 
-// A disconnected custom rider gets the same inputs, speed and throw boost as a roster CPU.
+// A disconnected rider gets the same inputs, speed and throw boost as a roster CPU.
 for (const slot of [0, 1]) {
   const host = start();
   const reference = start();

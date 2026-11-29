@@ -29,7 +29,6 @@ function controlled(level: number, mixed: boolean, seed?: number) {
   const player = d.P[0]!;
   const ai = player.cpu!;
   ai.timer = 0;
-  ai.cooldown = 55;
   return { w, d, player, ai };
 }
 
@@ -130,12 +129,12 @@ for (const level of [0, 1, 2]) for (const mixed of [true, false]) {
   {
     const { w, d, player, ai } = controlled(level, mixed);
     [[2160, 100], [1650, -1500], [-2000, 300]].forEach(([x, z], i) => Object.assign(d.P[i+1]!, { x, z }));
-    ai.cooldown = 0;
-    balloon(w, d, 800, 35, 0);
+    const own = balloon(w, d, 800, 35, 0);
     tick(w);
-    assert.deepEqual([ai.mode, ai.rival, ai.pad, ai.taunt], [21, 3, 0x1000, [600, 840, 960][level]]);
+    assert.deepEqual([ai.mode, ai.target, ai.rival], [2, own, -1]);
     tick(w);
-    assert.equal(player.tauntAt, 1);
+    assert.ok(ai.pad & 0xf0, 'the CPU chases its balloon even when rivals are far away');
+    assert.equal(player.st, 0);
   }
 }
 

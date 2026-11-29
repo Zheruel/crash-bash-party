@@ -1,4 +1,4 @@
-import { onFootItemMarker, TAUNT_TICKS } from './onFoot';
+import { onFootItemMarker } from './onFoot';
 import { createPlayerDispatch, nextPlayerOrder, tickVersusTally, VERSUS_CLOCK_END } from './common';
 import { CRATE_ATTACK, CT_HULL } from './crateGripData';
 import { at2, ps1SqrtFixed } from './dragonDrop';
@@ -99,7 +99,6 @@ export interface DDPlayer {
   heading?: number; // movement yaw, independent of the rendered actor yaw
   moving?: boolean;
   idleAt?: number; // first frame of the current idle script, including the pre-GO loop
-  tauntAt?: number;
   pA: boolean; pB: boolean;
   face: number; // radians, 0 = +z (body space)
   cpu?: RingDingCpu;
@@ -423,7 +422,7 @@ function enterHit(q: DDPlayer) {
   q.hitFrame = 0;
   delete q.hitLandCue;
   q.idleAt = undefined;
-  q.landing = 0; q.moving = false; q.tauntAt = undefined;
+  q.landing = 0; q.moving = false;
   q.pu = q.put = 0;
 }
 
@@ -587,7 +586,7 @@ function stepPlayer(w: World, d: RingDingData, p: DDPlayer, slot: number, inp: I
   const hit = p.st === 2;
   const free = p.st === 0;
   const moving = !hit && Math.hypot(inp.x, inp.y) > 0.25;
-  p.moving = moving && ((free && p.tauntAt === undefined) || (wasSpinning && p.id <= 2));
+  p.moving = moving && (free || (wasSpinning && p.id <= 2));
   const drive = p.moving; // Native pads set speed before the handler changes state.
   p.heading ??= actorYaw(p.face);
   if (moving) {
@@ -599,7 +598,7 @@ function stepPlayer(w: World, d: RingDingData, p: DDPlayer, slot: number, inp: I
   if (touchdown) {
     if (free) emit(w, 'land', p.x * DD_S, -p.z * DD_S, slot, 0);
   } else if (p.landing) {
-    p.landing = p.moving || pressA || (pressB && !p.spinLock) || inp.d ? 0 : p.landing - 1;
+    p.landing = p.moving || pressA || (pressB && !p.spinLock) ? 0 : p.landing - 1;
   }
 
   const attackPressed = free && !wasAirborne && pressB;
@@ -607,11 +606,7 @@ function stepPlayer(w: World, d: RingDingData, p: DDPlayer, slot: number, inp: I
   // The disc clears the previous pad bit on a blocked press. Holding that new press retries it.
   if (attackPressed && p.spinLock) p.pB = false;
   const jump = !hit && !wasAirborne && !spin && pressA;
-  const cancelToTaunt = wasSpinning && !jump && inp.d;
-  if (wasSpinning && (jump || cancelToTaunt)) {
-    p.st = p.t = 0;
-    if (cancelToTaunt) p.moving = false;
-  }
+  if (wasSpinning && jump) p.st = p.t = 0;
   if (jump) {
     p.ph = 1; p.vv = p.v0; p.jumpAt = w.tick + 1;
     emit(w, 'jump', p.x * DD_S, -p.z * DD_S, slot);
@@ -622,14 +617,6 @@ function stepPlayer(w: World, d: RingDingData, p: DDPlayer, slot: number, inp: I
     emit(w, 'punch', p.x * DD_S, -p.z * DD_S, slot, 1);
   }
 
-  if (p.moving || p.ph || p.st || p.landing) p.tauntAt = undefined;
-  else if (p.tauntAt !== undefined) {
-    if (w.tick - p.tauntAt >= TAUNT_TICKS[p.id - 1]) p.tauntAt = undefined;
-  } else if (inp.d) {
-    p.tauntAt = w.tick;
-    emit(w, 'taunt', p.x * DD_S, -p.z * DD_S, slot);
-  }
-
   if (hit) {
     stepHit(w, p, d.P, slot);
     if (p.kn > 0) {
@@ -638,20 +625,20 @@ function stepPlayer(w: World, d: RingDingData, p: DDPlayer, slot: number, inp: I
     }
     touchCrates(w, d, p, slot, false);
     touchBalloons(w, d, p, slot, false);
-  } else if (!jump && !spin && !cancelToTaunt && (wasSpinning || wasAirborne || p.moving || wasLanding)) {
+  } else if (!jump && !spin && (wasSpinning || wasAirborne || p.moving || wasLanding)) {
     if (wasSpinning) spinContact(p, d.P, d.C, slot, false);
     shovePlayers(p, d.P);
     touchCrates(w, d, p, slot, true);
     touchBalloons(w, d, p, slot, true);
     if (wasSpinning) finishSpin(w, p, slot);
-  } else if (!jump && !spin && !wasMoving && p.tauntAt === undefined) {
+  } else if (!jump && !spin && !wasMoving) {
     touchCrates(w, d, p, slot, false);
     touchBalloons(w, d, p, slot, false);
   }
-  if (!wasSpinning || jump || cancelToTaunt || p.id > 2) turnPlayer(p);
+  if (!wasSpinning || jump || p.id > 2) turnPlayer(p);
   advanceJump(p, w.params.gravity, !hit && p.pA);
   integrateHorizontal(p, drive ? Math.round(p.spd * w.params.speed) : 0);
-  if (p.moving || p.ph || p.st || p.landing || p.tauntAt !== undefined) p.idleAt = undefined;
+  if (p.moving || p.ph || p.st || p.landing) p.idleAt = undefined;
   else p.idleAt ??= w.tick + 1;
   runSteps(w, p, slot);
 }
@@ -694,7 +681,7 @@ function stepResultPlayer(p: RingResultPlayer, slot: number, players: (RingResul
       shovePlayers(p, players);
       touchCrates(w, d, p, slot, true);
       touchBalloons(w, d, p, slot, true);
-    } else if (!wasMoving && p.tauntAt === undefined) {
+    } else if (!wasMoving) {
       touchCrates(w, d, p, slot, false);
       touchBalloons(w, d, p, slot, false);
     }
@@ -1020,7 +1007,7 @@ function trackCrateActor(w: World, d: RingDingData, p: DDPlayer | RingResultPlay
   const hidden = 'hidden' in p && p.hidden;
   const age = resultTick - entered;
   let script = p.st === 2 ? 0x2b : p.st === 1 ? 10 : p.ph ? 0x2c : p.landing ? 8 :
-    p.moving ? 5 : p.tauntAt !== undefined ? 2 : 1;
+    p.moving ? 5 : 1;
   if (entered >= 0) script = won ? (age < DD_WIN_LOAD[p.id - 1] ? 12 : 13) : 1;
   const a = actors[slot] = {
     script, frame: previous?.script === script ? previous.frame + 1 : 0,
@@ -1032,7 +1019,6 @@ function trackCrateActor(w: World, d: RingDingData, p: DDPlayer | RingResultPlay
   else if (script === 10) a.frame = Math.max(0, SPIN_TICKS[p.id] - p.t);
   else if (script === 0x2c && p.jumpAt !== undefined) a.frame = Math.max(0, w.tick + (resultTick ? 0 : 1) - p.jumpAt) + 1;
   else if (script === 8) a.frame = DD_LANDING_TICKS[p.id - 1] + 1 - p.landing!;
-  else if (script === 2) a.frame = w.tick - p.tauntAt!;
   else if (script === 12) a.frame = age;
   else if (script === 13) a.frame = age - DD_WIN_LOAD[p.id - 1] + 1;
   if (carried && (p.pu || carried === 1) && !hidden) a.yaw = (a.yaw + 0xaa) & 0xfff;
@@ -1150,14 +1136,12 @@ function updateCrate(w: World, d: RingDingData, c: DDCrate, resultTick = 0, winn
 
 // ---------- CPU pad synthesis (US overlay 0720, FUN_800b7508) ----------
 
-enum CpuMode { Search = 1, Object = 2, Rival = 3, Wait = 6, Jump = 13, Taunt = 21 }
+enum CpuMode { Search = 1, Object = 2, Rival = 3, Wait = 6, Jump = 13 }
 interface RingDingCpu {
   mode: CpuMode;
   target: number; // object body id, or 0
   rival: number; // seat, or -1
   timer: number;
-  cooldown: number;
-  taunt: number;
   heading: number;
   pad: number;
 }
@@ -1165,18 +1149,18 @@ interface RingDingCpu {
 const CPU_CONTROL = Symbol('Ring Ding CPU control');
 const cpuRequest = { ...IDLE, [CPU_CONTROL]: true };
 const CPU_DIR = [0x10, 0x30, 0x20, 0x60, 0x40, 0xc0, 0x80, 0x90]; // 0x80051244
-const JUMP = 0x4000, SPIN = 0x8000, TAUNT = 0x1000;
+const JUMP = 0x4000, SPIN = 0x8000;
 type CpuObject = DDBalloon | DDCrate;
 
 function newCpu(rng: [number, number]): RingDingCpu {
-  return { mode: CpuMode.Search, target: 0, rival: -1, timer: 8, cooldown: 30 + drawDiscRandom(rng, 60), taunt: 0, heading: 0, pad: 0 };
+  drawDiscRandom(rng, 60); // Preserve the stage's seeded CPU sequence.
+  return { mode: CpuMode.Search, target: 0, rival: -1, timer: 8, heading: 0, pad: 0 };
 }
 
 const dist2 = (a: { x: number; z: number }, b: { x: number; z: number }) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2;
 const isCrate = (o: CpuObject): o is DDCrate => !('ty' in o);
 const liveRival = (p: DDPlayer | null | undefined): p is DDPlayer => !!p && p.st !== 3;
-const taunting = (p: DDPlayer) => p.st === 0 && p.ph === 0 && p.tauntAt !== undefined;
-const idle = (p: DDPlayer) => p.st === 0 && p.ph === 0 && !p.moving && !p.landing && !taunting(p);
+const idle = (p: DDPlayer) => p.st === 0 && p.ph === 0 && !p.moving && !p.landing;
 
 /** FUN_800b85a4 uses one distance roll for the entire scan. */
 function selectCpuTarget(d: RingDingData, slot: number, p: DDPlayer, ai: RingDingCpu, objects: CpuObject[],
@@ -1218,7 +1202,7 @@ function selectCpuTarget(d: RingDingData, slot: number, p: DDPlayer, ai: RingDin
   let rivalScore = 0, opponent = -1;
   for (let s = 0; s < MAX_SEATS; s++) {
     const q = d.P[s];
-    if (s === slot || !liveRival(q) || !(taunting(q) || q.pu)) continue;
+    if (s === slot || !liveRival(q) || !q.pu) continue;
     let value = distanceWeight(q) * rival;
     if (ai.rival >= 0) value >>= 4; // applies to every rival while this CPU has a rival target
     if (value > rivalScore) { rivalScore = value; opponent = s; }
@@ -1258,9 +1242,7 @@ function nearbyCpuRival(d: RingDingData, p: DDPlayer) {
 function tickCpu(d: RingDingData, slot: number, p: DDPlayer, ai: RingDingCpu, objects: CpuObject[], rng: [number, number]) {
   const draw = (n: number) => drawDiscRandom(rng, n);
   const skill = p.skill ?? 20, noise = 33 - skill;
-  if (ai.cooldown > 0) ai.cooldown--;
   if (ai.timer > 0) ai.timer--;
-  if (ai.taunt > 0) ai.taunt--;
   if (p.st === 2) {
     ai.target = 0; ai.rival = -1;
     ai.mode = CpuMode.Wait; ai.timer = 5;
@@ -1329,16 +1311,6 @@ function tickCpu(d: RingDingData, slot: number, p: DDPlayer, ai: RingDingCpu, ob
       case CpuMode.Wait:
         if (ai.timer === 0 && idle(p)) { ai.mode = CpuMode.Search; ai.timer = 5; }
         return 0;
-      case CpuMode.Taunt:
-        if (ai.timer !== 0) return 0;
-        if (!taunting(p)) {
-          ai.mode = CpuMode.Search; ai.timer = noise; ai.rival = -1;
-          return 0;
-        }
-        if (d.P.some((q) => q !== p && q?.cpu?.rival === slot && dist2(p, q) < 0x240000)) {
-          ai.mode = CpuMode.Search; ai.timer = noise; ai.rival = -1;
-        }
-        return steer();
     }
   } else {
     ai.target = 0;
@@ -1347,20 +1319,11 @@ function tickCpu(d: RingDingData, slot: number, p: DDPlayer, ai: RingDingCpu, ob
   }
 
   if (!idle(p)) return 0;
-  const rivals = d.P.flatMap((q, s) => s !== slot && liveRival(q) ? [s] : []);
-  let far = false;
-  if (p.pu === 0 && ai.cooldown === 0 && ai.taunt === 0) {
-    const nearest = rivals.reduce((best, s) => Math.min(best, dist2(p, d.P[s]!)), 0x7fffff);
-    far = nearest < 0x7fffff && (ps1SqrtFixed(nearest) >> 6) > skill * 32 + 0x400;
-  }
-  if (!far && selectCpuTarget(d, slot, p, ai, objects, skill, draw)) return 0;
+  if (selectCpuTarget(d, slot, p, ai, objects, skill, draw)) return 0;
 
   // Party gives each eligible rival the same weight (16) in FUN_800b8b5c.
+  const rivals = d.P.flatMap((q, s) => s !== slot && liveRival(q) ? [s] : []);
   ai.rival = rivals[draw(rivals.length * 16) >> 4] ?? -1;
-  if (far || draw(noise) >= 9) {
-    ai.mode = CpuMode.Taunt; ai.timer = 4; ai.taunt = far ? (skill + 8) * 30 : 300;
-    return TAUNT;
-  }
   ai.mode = CpuMode.Rival;
   return 0;
 }
@@ -1375,7 +1338,7 @@ function cpuPad(d: RingDingData, p: DDPlayer, slot: number, objects: CpuObject[]
   else p.cpuYaw ??= actorYaw(p.face);
   return {
     x: moving ? trig(ai.heading - 0x400) / 4096 : 0, y: moving ? -trig(ai.heading) / 4096 : 0,
-    a: (pad & JUMP) !== 0, b: (pad & SPIN) !== 0, d: (pad & TAUNT) !== 0,
+    a: (pad & JUMP) !== 0, b: (pad & SPIN) !== 0,
   };
 }
 
@@ -1385,7 +1348,7 @@ export const ringDing: MiniGame = {
   id: 'ringDing',
   name: 'Ring Ding',
   description: 'Pop balloons of your color to score. Black balloons can reverse the ring. Highest score wins.',
-  controls: '{move} run. Tap {a} to hop, hold to jump higher. {b} spin on the ground to hit rivals or open crates. {d} taunt when stopped.',
+  controls: '{move} run. Tap {a} to hop, hold to jump higher. {b} spin on the ground to hit rivals or open crates.',
   maxTime: 90,
   settlesAfterTimeout: true,
 

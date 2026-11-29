@@ -3,7 +3,7 @@ import { IDLE } from '../shared/types';
 import { createWorld, stepWorld } from '../shared/sim';
 import { tankArena, swampShieldFrame } from '../shared/games/tankArena';
 
-const seats = [8, 4, 0, 2].map((char, slot) => ({ char, slot, bot: false, name: String(slot) }));
+const seats = [4, 4, 0, 2].map((char, slot) => ({ char, slot, bot: false, name: String(slot) }));
 const w = createWorld(tankArena, seats, [], 10, 'swamp');
 const d = w.data, pilot = d.tk[0];
 d.spawnT = 9999;

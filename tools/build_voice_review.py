@@ -59,8 +59,7 @@ def scenarios():
 
     # Show the newest taunts first while keeping each take’s scenario number.
     for i in reversed(range(len(takes[2]))):
-        row('On foot', f'Taunt · take {i+1}', cut(2,i), bank('c',2))
-        row('Crate Crush', f'Taunt · take {i+1}', cut(2,i), None)
+        row('Round lead', f'Automatic taunt · take {i+1}', cut(2,i), bank('c',2))
     announcer = audio('sfx/custom/top-g/name.mp3', 'Top G · announcer')
     row('Roster & results', 'Character select · create or join party', announcer, bank('c', 1))
     row('Roster & results', 'Announcer name call', announcer, bank('c', 1))

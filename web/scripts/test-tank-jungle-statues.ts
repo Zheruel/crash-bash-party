@@ -4,7 +4,7 @@ import { statueStopsShot, type JungleStatue } from '../shared/games/tankJungleSt
 import { createWorld, stepWorld } from '../shared/sim';
 import { IDLE } from '../shared/types';
 
-const seats = [8, 4, 0, 2].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
+const seats = [4, 4, 0, 2].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
 const jungle = () => createWorld(tankArena, seats, [], 37, 'jungle');
 const pose = (a: JungleStatue) => [a.x, a.y, a.z, a.yaw, a.pose];
 

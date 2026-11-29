@@ -5,13 +5,8 @@ import { esc, MENU_PLAYERS, menuTex, selectFace } from './dom';
 
 export function pickable(): number[] {
   const cat = getCatalog().characters;
-  // Keep the original two rows in their disc order; extend each row with custom fighters.
-  const originals = ['crash', 'elon-musk', 'tiny', 'dingodile', 'cortex', 'brio', 'rilla', 'koala'];
-  const row = (ids: string[]) => ids.map(id => CHARACTERS.findIndex(c => c.id === id)).filter(i => i >= 0);
-  const extra = PICKABLE.filter(i => !originals.includes(CHARACTERS[i].id));
-  return [...row(originals.slice(0, 4)), ...extra.filter((_, i) => i % 2 === 0),
-    ...row(originals.slice(4)), ...extra.filter((_, i) => i % 2 === 1)]
-    .filter(i => !cat?.length || cat.some(c => c.id === CHARACTERS[i].id));
+  // The disc puts Koala Kong's slot before Rilla Roo's in the bottom row.
+  return [0, 1, 2, 3, 4, 5, 7, 6].filter(i => !cat?.length || cat.some(c => c.id === CHARACTERS[i].id));
 }
 export const PICKABLE = CHARACTERS.map((_, i) => i);
 

@@ -18,7 +18,7 @@ const xyz = (p: DDPlayer) => [p.x, p.z, p.h];
 const yaw = (p: DDPlayer) => Math.round(-p.face / ANGLE) & 0xfff;
 
 {
-  const w = createWorld(ringDing, [8, 4, 8, 0].map((char, slot) => ({ slot, char, name: String(slot), bot: false })), [], 27);
+  const w = createWorld(ringDing, [4, 4, 4, 0].map((char, slot) => ({ slot, char, name: String(slot), bot: false })), [], 27);
   const d = w.data as RingDingData;
   assert.deepEqual(d.P.map(p => [p!.x, p!.z, yaw(p!)]),
     [[-4, -646, 4], [667, -5, 3077], [-697, -19, 1006], [7, 682, 2055]]);
@@ -257,7 +257,7 @@ for (const [pad, frames] of [
   }
 }
 
-// Exercise Square, queued hits, body mirrors and the custom Cortex profiles through the normal step.
+// Exercise Square, queued hits, body mirrors and every roster slot through the normal step.
 for (let slot = 0; slot < 4; slot++) {
   for (const bot of [false, true]) {
     for (const [look, nativeId] of DISC_CHARACTER.entries()) {
@@ -587,7 +587,7 @@ for (const [look] of DISC_CHARACTER.entries()) for (let slot = 0; slot < 4; slot
     }
     if (frame === 46) resumed = JSON.parse(JSON.stringify(w));
     if (frame === 133) assert.deepEqual([player.st, player.ph], [0, 1]);
-    if (frame === 153) assert.deepEqual([player.st, player.tauntAt], [0, frame - 1]);
+    if (frame === 153) assert.equal(player.st, 1, 'the retired button leaves the spin running');
   }
   assert.deepEqual(attacks, [[3, 15], [23, 25], [48, 40], [130, 15], [152, 23]]);
 }

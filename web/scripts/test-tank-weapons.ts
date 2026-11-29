@@ -10,13 +10,13 @@ const step = (w: World, fire = false) => stepWorld(w, tankArena, [{ ...IDLE, a: 
 // USA L5–L8. The mixed-room AI has 52 cooldown ticks left before the first live step.
 for (const variant of variants) {
   const swamp = variant === 'swamp';
-  const looks = [0, 0, 8, 4];
+  const looks = [0, 0, 4, 4];
   for (const level of [0, 1, 2]) {
     const lineup = looks.map((char, slot) => ({ char, slot, level, bot: slot > 0, name: String(slot) }));
     const w = createWorld(tankArena, lineup, [], 42, variant);
-    const customSpeed = (swamp ? [30, 36, 39] : [24, 25, 27])[level];
+    const cortexSpeed = (swamp ? [30, 36, 39] : [24, 25, 27])[level];
     assert.deepEqual(w.data.tk.map((t: { speed: number }) => t.speed),
-      [swamp ? 42 : 28, (swamp ? [35, 42, 46] : [28, 30, 32])[level], customSpeed, customSpeed]);
+      [swamp ? 42 : 28, (swamp ? [35, 42, 46] : [28, 30, 32])[level], cortexSpeed, cortexSpeed]);
     for (let tick = 0; tick <= 52; tick++) {
       assert.deepEqual(w.data.tk.map((t: { cd: number }) => t.cd), [0, 52 - tick, 52 - tick, 52 - tick]);
       step(w);

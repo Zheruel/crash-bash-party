@@ -39,7 +39,7 @@ Ported from the real code (`re/notes/ballistix.md`), 30 Hz, all constants per fr
 Four ships guard a goal each: slot 0 bottom, 1 top, 2 right, 3 left. A ball over your line costs 1 point (start score: CRASHBALL 15,
 BEACH BALL 12, N.BALLISM 20, SKY BALLS 20); at 0 your goal is walled up and your ship dies; last ship with points wins (timeout 240 s: most points).
 Ship slides along its wall (max 0x68/frame, 0xa0 with a shoulder button; accel 0x22, decay 0x12) and is pushed out of the corner bumpers.
-On a QWERTY keyboard, use **← / →** at the top and bottom goals or **↑ / ↓** at either side goal. Hold **E** to boost on all four stages. **Z** kicks (4-frame sweep, cooldown grows 30 frames per kick up to 90, a hit clears it). **C** taunts from idle. In Beach Ball, hold **X** to catch and release it to fire (0xe0, auto-release after 0x96 frames).
+On a QWERTY keyboard, use **← / →** at the top and bottom goals or **↑ / ↓** at either side goal. Hold **E** to boost on all four stages. **Z** kicks (4-frame sweep, cooldown grows 30 frames per kick up to 90, a hit clears it). In Beach Ball, hold **X** to catch and release it to fire (0xe0, auto-release after 0x96 frames).
 Ships also bat balls: the ball's speed gains the ship's velocity and the heading is the ball-ship normal mixed with the ship's facing.
 Balls: spawn at a corner, fall in, bounce, roll (speed 0x50, target rises 4 per hit up to 0x90); count = 1 + 1 per 10 s (max 5, beach 4).
 
@@ -90,7 +90,7 @@ The HUD shows each seat’s banked score as it counts up after a cash-in.
 
 Real-code port (`re/notes/tankWars.md`): game units (1/512 tile, 30 Hz frames), world = (g - pen centre) * `TA_K`/1024, z flipped. Levels: swamp = 5 (hover boats,
 open pen), desert = 6 (4x4 crates, grid driving, mines throw 4 flames), jungle = 7 (free driving, centre pedestal, area mines), metal = 8 (4x3 crates, grid, flames).
-On PC, arrows drive, Z fires, X drops a mine, and C taunts. Q and E turn the turret on tracked tanks.
+On PC, arrows drive, Z fires, and X drops a mine. Q and E turn the turret on tracked tanks.
 In Swamp Fox, Left and Right steer, Up or E accelerates, and V shields the boat. Each pilot starts with three mines.
 A floating mine arms once every boat has moved clear. Each pilot can have one in the water at a time.
 Desert and Jungle Fox receive supply crates by air. Metal Fox spawns its mines, fruit and bombs on the floor.
@@ -101,7 +101,7 @@ Each tank starts at 99 HP. At the 90-second timeout, a sole health leader wins. 
 0x6a dying, 0x6b dead), `shells`, `mines`, `flames`, `bombs`, `pickups`, `dropper`. Bodies (world units): `tank` (`face` = turret), `bullet` (`dash` = weapon),
 `mine` (`cd` counts down for timed mines, and `data.mines[].drift` tracks floating mines), `flame`, `bomb`, `pickup` (`cd` = type 2 double / 3 bomb / 4 fruit / 5 mine / 6 bad crate), `dropper`.
 Events: `sfx` (`v` = game sound id, mapped per level by `TANK_SFX`), `shoot`, `mine`, `explode`, `boom`, `hit` (`v` = dmg/`TA_HP`), `ko`, `bounce`, `fizzle`, `pickup` (`v` type),
-`spawn`, `shield`, `floatingMineBlast`, `taunt`. Not honoured: `params.bounces` (shells live a fixed number of frames); `params.fireRate` shortens the cooldown.
+`spawn`, `shield`, `floatingMineBlast`. Not honoured: `params.bounces` (shells live a fixed number of frames); `params.fireRate` shortens the cooldown.
 
 ## Crate Crush (`crateToss`)
 

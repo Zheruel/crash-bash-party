@@ -396,24 +396,23 @@ for (const [bot, roll, item] of [[false, 12, MAGNET], [false, 13, HOVER], [true,
   assert.equal((old.data as RingDingData).C[0].flight?.rising, false);
 }
 
-// Custom human seats use Cortex's disc marker geometry, including the live spin entry.
-for (const [roll, item] of [[0, MAGNET], [31, HOVER]]) {
-  const stock = room([4, 1, 6, 3]), custom = room([8, 1, 6, 3]);
-  for (const { w, d } of [stock, custom]) {
+// Both replacement seats can collect and hold an item with their native spin geometry.
+for (const [look, family] of [[5, 4], [7, 6]]) {
+  for (const [roll, item] of [[0, MAGNET], [31, HOVER]]) {
+    const { w, d } = room([look, 1, 6, 3]);
+    assert.equal(d.P[0]!.id, family);
     Object.assign(d.P[0]!, { x: 0, z: 0, face: -3072 * ANGLE, heading: 3072 });
-    addCrate(w, d, 1, 0, 205, 30);
+    addCrate(w, d, 1, 0, 120, 30);
     setRoll(w, roll, true);
+    for (let frame = 0; frame < 50; frame++) {
+      stepWorld(w, ringDing, [{ ...IDLE, b: frame < 8 }, IDLE, IDLE, IDLE]);
+    }
+    assert.equal(d.P[0]?.pu, item);
   }
-  for (let frame = 0; frame < 42; frame++) {
-    const input = [{ ...IDLE, b: frame < 8 }, IDLE, IDLE, IDLE];
-    for (const { w } of [stock, custom]) stepWorld(w, ringDing, input);
-    assert.deepEqual(custom.w, stock.w);
-  }
-  assert.equal(custom.d.P[0]?.pu, item);
 }
 
 // No fixture placements or inputs. Both items must be collected in full CPU rounds.
-for (const [seed, chars] of [[7, ROSTER], [432, [8, 4, 4, 3]], [1234, [8, 4, 6, 1]]] as const) {
+for (const [seed, chars] of [[7, ROSTER], [432, [4, 4, 4, 3]], [1234, [4, 4, 6, 1]]] as const) {
   const w = createWorld(ringDing, chars.map((char, slot) => ({ char, slot, bot: true })), [], seed);
   const gained = new Set<number>();
   while (!ringDing.isOver(w)) {

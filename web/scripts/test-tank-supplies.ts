@@ -3,7 +3,7 @@ import { tankArena, type TankPickup } from '../shared/games/tankArena';
 import { createWorld, stepWorld } from '../shared/sim';
 import { IDLE, type World } from '../shared/types';
 
-const seats = [8, 4, 0, 2].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
+const seats = [4, 4, 0, 2].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
 const round = (variant: string) => createWorld(tankArena, seats, [], 42, variant);
 const step = (w: World) => stepWorld(w, tankArena, []);
 

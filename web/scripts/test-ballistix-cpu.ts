@@ -55,9 +55,10 @@ for (const stage of stages) {
     assert.equal(roam.pl.beachCpu!.roamX, stage === 'crashball' ? -50 : -160);
     assert.equal(roam.pl.beachCpu!.mode, 4);
     const wait = fixture(stage, level, 5);
-    assert.equal(wait.step().c, true);
+    assert.ok(!wait.step().c);
+    assert.equal(wait.pl.beachCpu!.mode, 1);
     wait.step();
-    assert.equal(wait.pl.st, 0x1e);
+    assert.equal(wait.pl.beachCpu!.mode, 4);
 
     if (stage === 'nballism') {
       const shield = fixture(stage, level);
@@ -127,4 +128,4 @@ for (const stage of stages) {
   assert.equal(sounds.filter(id => id === 451 || id === 452).length, 1);
   assert.equal(pl.beachSmoke?.length, 3);
 }
-console.log('Ballistix defensive lines, kicks, taunts, shield targeting and CPU takeover matched.');
+console.log('Ballistix defensive lines, kicks, roaming, shield targeting and CPU takeover matched.');

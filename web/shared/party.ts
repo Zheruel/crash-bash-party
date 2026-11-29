@@ -9,6 +9,8 @@ import { dragonResultFrames } from './games/dragonDrop';
 import { pogoResultWindowTicks } from './games/tilePainter';
 import { modifiersFor } from './modifiers';
 import { createWorld, roundOver, stepWorld } from './sim';
+import { emit } from './physics';
+import { LeadLineDeck, RoundTaunts } from './leadTaunts';
 import { botInput } from './bots';
 import { COLORS, CHARACTERS, EMOTES, sanitizeLook, winnerCheerFrame, type Look } from './look';
 import { DEFAULT_CUPS_TO_WIN, INPUT_HISTORY, NUMBERED_COUNTDOWN_TICKS, isCupsToWin, readsCountdownPad } from './protocol';
@@ -110,6 +112,8 @@ export class Party {
 
   private game: MiniGame | null = null;
   private world: World | null = null;
+  private leadLines = new LeadLineDeck();
+  private roundTaunts: RoundTaunts | null = null;
   private frozen: SeatInfo[] = [];
   /** Stages already played this party: the draw leaves them out until every stage has had a turn. */
   private played: StageOption[] = [];
@@ -597,6 +601,7 @@ export class Party {
     const duel = variant?.id === CT_TIE.id ? this.tieBreak ?? [0, 1] : null;
     const players = this.frozen.map((f, slot) => ({ slot, name: f.name, bot: f.bot, char: f.look.char, level: this.botLevel }))
       .filter((p) => !duel || duel.includes(p.slot));
+    this.roundTaunts = new RoundTaunts(players.map(p => p.slot));
     this.world = createWorld(game, players, mod ? [mod] : [], (Math.random() * 2 ** 32) >>> 0, variant?.id);
     this.lastEv = 0;
     for (const m of this.members.values()) { m.queue = []; m.cur = IDLE; m.lastRecv = 0; m.applied = 0; m.idleTicks = 0; }
@@ -654,6 +659,13 @@ export class Party {
     }
     const finished = roundOver(game, world) || world.time >= this.timing.playCap;
     if (finished) world.finished = true;
+    else {
+      const speaker = this.roundTaunts?.update(game.id, world, Math.min(game.maxTime, this.timing.playCap));
+      if (speaker !== undefined) {
+        const character = CHARACTERS[this.frozen[speaker].look.char].id;
+        emit(world, 'leadTaunt', 0, 0, speaker, this.leadLines.draw(character));
+      }
+    }
     this.broadcastSnap(finished);
     if (finished) this.finishRound(this.now);
   }

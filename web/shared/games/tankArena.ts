@@ -6,14 +6,14 @@
  *
  * Levels (variant -> level id): swamp = 5 (SWAMP FOX, open pen, hover boats), desert = 6 (4x4 crates, grid driving),
  * jungle = 7 (centre pedestal, free driving), metal = 8 (4x3 raised crates, grid driving).
- *   Stick = d-pad (L5: left/right turn, up thrust), A = fire (square, tap), B = lay a mine (circle), C = taunt (triangle),
+ *   Stick = d-pad (L5: left/right turn, up thrust), A = fire (square, tap), B = lay a mine (circle),
  *   L / R (keyboard Q / E) = L1 / R1: turn the turret 0x40 per frame like the disc (R1 also thrusts on L5).
  * Cross activates Swamp Fox's shield. CPU tanks run the original AI inside step().
  *
  * world.data (see Data): lv, f, tk (per tank), shells, mines, flames, bombs, pickups, dropper, spawner, over.
  * Bodies (world units): 'tank' (face = turret yaw, y = hop), 'bullet', 'mine', 'flame', 'bomb', 'pickup' (cd = type),
  * 'dropper'. Events: sfx (v = game sound id, mapped per level by the view), shoot, mine, boom, hit, ko, pickup, spawn,
- * bounce, taunt, shield.
+ * bounce, shield.
  */
 import { DISC_CHARACTER, winnerCheerFrame } from '../look';
 import { addBody, emit, rand } from '../physics';
@@ -87,13 +87,13 @@ export const TANK_TIMEOUT_TICK = 2698;
 export const TANK_HIT_TICKS = [27, 22, 30, 30, 30, 30, 28, 30];
 export const TANK_WRECK_TICKS = [58, 50, 41, 41, 41, 41, 51, 41];
 const S_HIT = 0x69, S_DIE = 0x6a, S_DEAD = 0x6b, S_RUN = 0x6e, S_TURN = 0x6f;
-/** Pilot script lengths: 0x59 idle, 0x5a taunt, 0x5b mine and 0x5d fire, by engine character. */
+/** Pilot script lengths: 0x59 idle, 0x5b mine and 0x5d fire, by engine character. */
 const PILOT_TICKS: Record<number, number[]> = {
-  0x59: [19, 20, 20, 20, 20, 20, 20, 20], 0x5a: [41, 40, 40, 60, 41, 45, 31, 45],
+  0x59: [19, 20, 20, 20, 20, 20, 20, 20],
   0x5b: [50, 44, 39, 57, 40, 50, 62, 50], 0x5d: [19, 20, 20, 20, 20, 20, 20, 20],
 };
 
-interface Ai { mode: number; timer: number; target: number; pad: number; tx: number; tz: number; shoot: number; mref: number; mineId?: number; idle: number }
+interface Ai { mode: number; timer: number; target: number; pad: number; tx: number; tz: number; shoot: number; mref: number; mineId?: number }
 // 1321 emits script 4 at ages 1, 5, 10 and 15. Its mesh lasts four updates.
 const SHIELD_FRAMES = [-1, 0, 1, 2, 3, 0, 1, 2, 3, -1, 0, 1, 2, 3, -1, 0, 1, 2, 3];
 export const swampShieldFrame = (age: number) => SHIELD_FRAMES[age] ?? -1;
@@ -107,7 +107,7 @@ interface Tk {
   ghostAt?: number; resultVoiceTicks?: number; anim?: number; animAt?: number; animN?: number; prevSt?: number; rotor?: number;
   /** FUN_800c8090 / FUN_800c8008 looping channels (sound id or 0) and the manual turret countdown at 0x800cad94. */
   motor?: number; turretSnd?: number; turretT?: number;
-  aim: number; inv: number; shieldCd: number; dodge: boolean; taunt: number; hy: number; hvy: number; kills: number;
+  aim: number; inv: number; shieldCd: number; dodge: boolean; hy: number; hvy: number; kills: number;
   elim: number; hpAt: number; ai: Ai; body: number; bot: number;
 
 }
@@ -156,17 +156,10 @@ function pilotScript(w: World, t: Tk, script: number, afterAdvance = false) {
 }
 
 /** FUN_8008502c in the drive and turn updates, then FUN_800b6ed8 when the script ends. */
-function stepPilot(w: World, d: Data, p: number, t: Tk) {
+function stepPilot(w: World, t: Tk) {
   const n = (t.animN ?? 0) + 1;
   t.animN = n;
   if (n < (PILOT_TICKS[t.anim ?? 0x59]?.[t.char - 1] ?? 20)) return;
-  if (t.cpu && ++t.ai.idle >= 80 && !d.over) {
-    R(w, 30); // FUN_800b6ed8 stores this draw and then clears the counter.
-    t.ai.idle = 0;
-    pilotScript(w, t, 0x5a, true);
-    emit(w, 'taunt', 0, 0, p);
-    return;
-  }
   pilotScript(w, t, 0x59, true);
 }
 
@@ -885,7 +878,6 @@ function humanPad(inp: InputState, lv: number): number {
   if (inp.y < -0.3) pad |= lv === 5 ? 0x800 : 0x10; else if (inp.y > 0.3 && lv !== 5) pad |= 0x40;
   if (inp.a) pad |= 0x8000;
   if (inp.b) pad |= 0x2000;
-  if (inp.c) pad |= 0x1000;
   if (inp.d) pad |= 0x4000;
   if (inp.l) pad |= 0x400;
   if (inp.r) pad |= 0x800;
@@ -913,7 +905,6 @@ function tankStep(w: World, d: Data, p: number, t: Tk, inp: InputState) {
   if (t.inv > 0) t.inv--;
   const shieldReady = t.shieldCd === 0;
   if (!shieldReady) t.shieldCd--;
-  if (t.taunt > 0) t.taunt--;
   if (t.st === S_HIT) {
     t.hvy += 12; t.hy += t.hvy;
     if (t.hy > 0) { t.hvy = -Math.trunc(t.hvy / 2); t.hy = 0; }
@@ -954,7 +945,7 @@ function tankStep(w: World, d: Data, p: number, t: Tk, inp: InputState) {
         if (lv === 7) t.hull = (t.hull - 0x15) & 0xfff;
       }
     }
-    if (t.st === S_RUN || t.st === S_TURN) stepPilot(w, d, p, t);
+    if (t.st === S_RUN || t.st === S_TURN) stepPilot(w, t);
     stepGun(w, d, p, t);
     return;
   }
@@ -987,10 +978,8 @@ function tankStep(w: World, d: Data, p: number, t: Tk, inp: InputState) {
     t.inv = 10; t.shieldCd = t.cpu ? (((0x20 - t.skill) * 0x3c) >> 5) + 0xf : 60;
     sfx(w, 0x510 + p, px(L, t.x), pz(L, t.z), p); emit(w, 'shield', px(L, t.x), pz(L, t.z), p);
   }
-  // Triangle held (0x80051388), taunt cooldown run out, in the idle / drive / turn states 0x6c 0x6e 0x6f: clip 0x5a + voice
-  if ((pad & 0x1000) && t.taunt <= 0 && (t.st === S_RUN || t.st === S_TURN)) { t.taunt = 0x5a; pilotScript(w, t, 0x5a); emit(w, 'taunt', 0, 0, p); }
-  // The drive and turn updates advance the pilot script after the weapon routine. A CPU counts each finished script.
-  stepPilot(w, d, p, t);
+  // The drive and turn updates advance the pilot script after the weapon routine.
+  stepPilot(w, t);
   // movement
   const sp0 = t.speed;
   t.speed = Math.max(1, Math.round(sp0 * w.params.speed));
@@ -1182,8 +1171,8 @@ export const tankArena: MiniGame = {
     jungle: 'Destroy rival tanks and dodge the statues’ shockwaves. Last standing or most health at the buzzer wins.',
     metal: 'Destroy rival tanks. Lob bombs over rising walls. Last standing or most health at the buzzer wins.',
   },
-  controls: '{move} drive. {l} / {r} aim turret. {a} fire / {b} lay mine. {c} taunt.',
-  variantControls: { swamp: '{lr} steer. Hold {r} or {up} to thrust. {a} fire / {b} drop floating mine. {d} shield / {c} taunt.' },
+  controls: '{move} drive. {l} / {r} aim turret. {a} fire / {b} lay mine.',
+  variantControls: { swamp: '{lr} steer. Hold {r} or {up} to thrust. {a} fire / {b} drop floating mine. {d} shield.' },
   variants: TA_VARIANTS,
   maxTime: 90,
   settlesAfterTimeout: true,
@@ -1219,17 +1208,17 @@ export const tankArena: MiniGame = {
       const weapon = TANK_STOCK_WEAPON[char - 1];
       const boatFrame = L.level === 5 ? TANK_INTRO_TICKS % 6 : 0;
       const id = mk(w, d, 'tank', i, x, z, 0xe0);
-      // FUN_800b6658 enters idle first (FUN_800b8ec4 draws the 0x8009d57a timer), then seeds the CPU taunt counter.
+      // FUN_800b6658 enters idle first (FUN_800b8ec4 draws the 0x8009d57a timer), then advances the stage RNG.
       R(w, 0x96);
-      const tauntCount = R(w, 0x1e);
+      R(w, 0x1e); // Preserve the stage RNG sequence used to place pickups.
       d.tk.push({
         x, z, yaw, hull: L.level === 7 ? 0 : HULL[dir], st: S_RUN, stT: 0, dir, tn: 0, td: 0, vx: 0, vz: 0, bank: 0,
         ...(L.level === 5 ? { rotor: BOAT_ROTOR_AT_GO } : {}),
         wpn: weapon, ammo: 999, cd, busy: -1, gunFrame: L.level === 5 ? (boatFrame + 1) % 6 : 0,
         gunPose: tankGunIdle(L.level, weapon, boatFrame), mines: 3, mcd: 0, hp: TA_HP, cpu,
         skill, char, resultVoiceTicks: winnerCheerFrame(s?.char ?? i), speed, pad: 0, prev: 0, aim: -1, inv: 0, shieldCd: 0,
-        dodge: false, taunt: 0, hy: 0, hvy: 0, kills: 0, elim: -1, hpAt: 0,
-        ai: { mode: 0, timer: 1, target: -1, pad: 0, tx: 0, tz: 0, shoot: ((L.skill[lvl] * 0x55) >> 5) + 5, mref: 0, idle: tauntCount }, body: id, bot: -1,
+        dodge: false, hy: 0, hvy: 0, kills: 0, elim: -1, hpAt: 0,
+        ai: { mode: 0, timer: 1, target: -1, pad: 0, tx: 0, tz: 0, shoot: ((L.skill[lvl] * 0x55) >> 5) + 5, mref: 0 }, body: id, bot: -1,
       });
       byId(w, id)!.face = (-yaw * TAU) / 4096;
     }

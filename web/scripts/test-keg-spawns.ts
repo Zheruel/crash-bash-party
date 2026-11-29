@@ -66,9 +66,9 @@ assert.deepEqual(hard.data.p.map((p: { score: number }) => p.score), [0, 286, 17
 assert.equal(hard.tick, 2735);
 assert.equal(hard.data.winner, 3);
 
-// Top G uses Cortex's solid marker. Coco's carrier has no such marker.
-for (const [look, blocks] of [[8, true], [4, true], [1, false]] as const) {
-  const players = [look, 8, 0, 0].map((char, slot) => ({ ...seats[slot], char }));
+// The three replacements inherit the solid marker of the slot's original carrier.
+for (const [look, expectedX] of [[7, 333], [5, 200], [4, 367], [1, 200]] as const) {
+  const players = [look, 4, 0, 0].map((char, slot) => ({ ...seats[slot], char }));
   const contact = createWorld(kegKaboom, players, [], 19);
   const d = contact.data as KKData;
   d.o = [];
@@ -76,7 +76,7 @@ for (const [look, blocks] of [[8, true], [4, true], [1, false]] as const) {
   Object.assign(d.p[0]!, { x: 0, z: 0 });
   Object.assign(d.p[1]!, { x: 140, z: 0, st: 0x72 });
   stepWorld(contact, kegKaboom, [IDLE, { ...IDLE, x: 1 }]);
-  assert.equal(d.p[1]!.x, blocks ? 367 : 200);
+  assert.equal(d.p[1]!.x, expectedX);
 }
 
 // A peer predicts a disconnected human from the snapshot with no further pad for that seat.

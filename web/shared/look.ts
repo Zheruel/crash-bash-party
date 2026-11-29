@@ -12,13 +12,10 @@ export const CHARACTERS = [
   { id: 'tiny', name: 'Tiny', discId: 5 },
   { id: 'dingodile', name: 'Dingodile', discId: 7 },
   { id: 'cortex', name: 'Cortex', discId: 3 },
-  { id: 'brio', name: 'N. Brio', discId: 4 },
-  // The ids are asset keys from before the two were told apart: `koala` is the disc's Rilla Roo (engine 8, model 978,
-  // the ape in striped trunks) and `rilla` its Koala Kong (engine 6, model 976, the grey koala). Proof: docs/audio.md.
+  { id: 'bijan-bowen', name: 'Bijan Bowen', discId: 4, rigId: 3, portrait: 'portraits/bijan-bowen.png', hud: 'hud/bijan-bowen-ps1.png' },
+  // The original asset key for Rilla Roo is 'koala'. Koala Kong used 'rilla' and now hosts Top G.
   { id: 'koala', name: 'Rilla Roo', discId: 8 },
-  { id: 'rilla', name: 'Koala Kong', discId: 6 },
-  { id: 'top-g', name: 'Top G', discId: 3, portrait: 'portraits/top-g.png', hud: 'hud/top-g-ps1.png' },
-  { id: 'bijan-bowen', name: 'Bijan Bowen', discId: 3, portrait: 'portraits/bijan-bowen.png', hud: 'hud/bijan-bowen-ps1.png' },
+  { id: 'top-g', name: 'Top G', discId: 6, rigId: 3, portrait: 'portraits/top-g.png', hud: 'hud/top-g-ps1.png' },
 ] as const;
 
 /**
@@ -61,13 +58,16 @@ export function identifyLook(look: Look): SavedLook {
   return { ...look, characterId: CHARACTERS[look.char]?.id };
 }
 
+const replacedIds: Readonly<Record<string, string>> = { coco: 'elon-musk', brio: 'bijan-bowen', rilla: 'top-g' };
+
 export function sanitizeLook(l: unknown): Look {
   const o = (l ?? {}) as Partial<SavedLook>;
   const n = (v: unknown, len: number) => (typeof v === 'number' && isFinite(v) ? ((Math.floor(v) % len) + len) % len : 0);
-  // Top G previously occupied slot 9 in saved profiles and older clients.
-  const id = o.characterId === 'coco' ? 'elon-musk' : o.characterId;
+  // Numeric-only profiles from earlier rosters used both 8 and 9 for Top G.
+  // The ten-fighter roster saved Bijan at 9 with his stable ID.
+  const id = o.characterId && (replacedIds[o.characterId] ?? o.characterId);
   const saved = CHARACTERS.findIndex(c => c.id === id);
-  const legacy = o.char === 9 ? CHARACTERS.findIndex(c => c.id === 'top-g') : o.char;
+  const legacy = o.char === 8 || o.char === 9 ? CHARACTERS.findIndex(c => c.id === 'top-g') : o.char;
   const char = saved >= 0 ? saved : legacy;
   return { char: n(char, CHARACTERS.length), color: n(o.color, COLORS.length) };
 }

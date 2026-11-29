@@ -17,7 +17,7 @@ export interface InputState {
   a: boolean;
   /** secondary button: dash / bump */
   b: boolean;
-  /** Third action, used to taunt in Tank Wars and jump in Crate Crush. */
+  /** Third action, used to jump in Crate Crush. */
   c?: boolean;
   /** Fourth face button, used for the Swamp Fox shield. */
   d?: boolean;

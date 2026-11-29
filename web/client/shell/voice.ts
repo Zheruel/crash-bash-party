@@ -6,6 +6,7 @@
 import elonQuotes from '../../../assets/audio/elon-quotes.json';
 import bijanQuotes from '../../../assets/audio/bijan-quotes.json';
 import tateQuotes from '../../../assets/audio/tate-quotes.json';
+import { leadLines } from '../../shared/leadTaunts';
 import { sfx, sfxRate } from './sound';
 import { CHARACTERS, rigFamily, WINNER_NAME_FRAME, winnerCheerFrame } from '../../shared/look';
 import { ASSET_BASE } from '../crash';
@@ -52,7 +53,7 @@ const customBanks: Partial<Record<string, CueBank>> = {
 };
 const customBank = (char: number) => customBanks[CHARACTERS[char]?.id];
 
-// Shuffle taunts, wins and Tate’s Matrix complaints without repeating a take until all have played.
+// Shuffle wins and Tate’s Matrix complaints without repeating a take until all have played.
 const rotations = new Map<string[], { remaining: string[]; last?: string }>();
 
 function customCue(char: number, n: number): string | undefined {
@@ -61,7 +62,7 @@ function customCue(char: number, n: number): string | undefined {
   const files = customBank(char)?.[matrix ? 3 : n];
   if (!files?.length) return undefined;
   if (files.length === 1) return files[0];
-  if (!matrix && n !== 2 && n !== 7) return files[Math.floor(Math.random() * files.length)];
+  if (!matrix && n !== 7) return files[Math.floor(Math.random() * files.length)];
 
   let rotation = rotations.get(files);
   if (!rotation) {
@@ -144,16 +145,22 @@ export function vehicleVoice(char: number, cue: number, stock: () => void) {
   else stock();
 }
 
-/** Taunts use the custom line or the script's authored cue, if it has one. */
-export function tauntVoice(family: VoiceFamily, char: number | undefined, discId?: number) {
-  if (char != null && customBank(char)?.[2]) charVoice(family, char, 2);
-  else if (discId != null) playVoiceId(family, discId);
-}
-
 const RESULT_BANK: Record<string, VoiceFamily> = {
   ballDefence: 'a2', tilePainter: 'a2', dashRace: 'a2', tankArena: 'tank',
   pushOff: 'b', ringDing: 'c', crateToss: 'c', dragonDrop: 'b', malletMash: 'c', kegKaboom: 'c',
 };
+
+/** The host picks the speaker and take. Keep a handle so the result call can cut in. */
+export function playLeadTaunt(game: string, char: number, take: number): () => void {
+  const custom = leadLines[CHARACTERS[char]?.id]?.[take];
+  if (custom) return sfx.startSample(custom, null, VOICE_VOL, 1)?.stop ?? (() => {});
+  let cancelled = false;
+  let stop: void | (() => void);
+  playVoiceId(RESULT_BANK[game], voiceBlock(char) * 50 + 2, VOICE_VOL, (file, volume, rate) => {
+    if (!cancelled) stop = playCue(file, volume, rate);
+  });
+  return () => { cancelled = true; stop?.(); };
+}
 
 /** The announcer's name call of the result sequence (id block*0x32 + 1, FUN_8008a200 case 0). */
 export function announceHero(char: number, family: VoiceFamily = 'c') {
@@ -216,8 +223,8 @@ export function preloadRoundVoices(game: string, chars: number[]) {
       }
       const block = voiceBlock(char);
       const bank = data.families[family][block];
-      const ids = [...HIT[engineOf(char)], block * 50 + 1, block * 50 + 7];
-      if (game === 'ringDing') ids.push(...[2, 0xc, 0xd, 0xe].map(n => block * 50 + n));
+      const ids = [...HIT[engineOf(char)], block * 50 + 1, block * 50 + 2, block * 50 + 7];
+      if (game === 'ringDing') ids.push(...[0xc, 0xd, 0xe].map(n => block * 50 + n));
       if (game === 'pushOff') ids.push(...POLAR_VOICES.map(n => block * 50 + n));
       for (const id of ids) {
         const file = data.ids[bank]?.[id];

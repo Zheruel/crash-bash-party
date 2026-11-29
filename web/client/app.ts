@@ -443,7 +443,11 @@ export class App {
       phase: (p, ms) => this.onPhase(p, ms),
       results: (m) => this.onResults(m),
       emote: (slot, id) => this.onEmote(slot, id),
-      event: (e) => this.stage.gameEvent(e),
+      event: (e) => {
+        // The reliable result can overtake an in-flight gameplay snapshot.
+        if (e.k === 'leadTaunt' && (c.phase !== 'play' || c.results || c.snaps.at(-1)?.w.finished)) return;
+        this.stage.gameEvent(e);
+      },
       error: (m) => this.toast(m),
     };
   }
@@ -808,6 +812,7 @@ export class App {
   }
 
   private onResults(m: ResultsMsg) {
+    this.stage.endLeadVoice();
     const replay = this.lastResults?.round === m.round;
     this.lastResults = m;
     const inResultPhase = this.client?.phase === 'results' || this.client?.phase === 'final';

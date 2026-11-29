@@ -71,7 +71,7 @@ for (const [look] of CHARACTERS.entries()) {
 }
 
 {
-  const { w, d } = terminal([8, 4, 0, 3]);
+  const { w, d } = terminal([4, 4, 0, 3]);
   const [idle, charge] = d.p;
   for (const p of [idle, charge]) {
     p.yaw = p.hd = 3072;

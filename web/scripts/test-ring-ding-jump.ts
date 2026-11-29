@@ -1,6 +1,7 @@
 // Run with npx tsx scripts/test-ring-ding-jump.ts from web/.
 import assert from 'node:assert/strict';
 import { DD_S, ringDing, type RingDingData } from '../shared/games/ringDing';
+import { CHARACTERS } from '../shared/look';
 import { addBody } from '../shared/physics';
 import { createWorld, stepWorld } from '../shared/sim';
 import { IDLE, type InputState } from '../shared/types';
@@ -65,11 +66,12 @@ function sample({ w, d, p }: ReturnType<typeof room>, slot: number, profile: Pro
   assert.equal(p.jumpAt, w.tick - frame);
 }
 
-for (const [slot, char] of [0, 6, 8, 4].entries()) {
+const topG = CHARACTERS.findIndex(c => c.id === 'top-g');
+for (const [slot, char] of [0, 6, topG, 4].entries()) {
   const run = room(slot, char);
   const boots = room(slot, char);
   boots.p.pu = 0x13; boots.p.put = 240;
-  const profile = char === 6 ? heavy : light;
+  const profile = char === 6 || char === topG ? heavy : light;
   const start = [boots.p.x, boots.p.z];
   let takeoff: number[] = [];
   for (let frame = 0; frame < profile.heights.length; frame++) {
@@ -91,12 +93,11 @@ for (const [slot, char] of [0, 6, 8, 4].entries()) {
 }
 
 for (let slot = 0; slot < 4; slot++) {
-  const run = room(slot, [6, 8, 4, 1][slot], true);
+  const run = room(slot, [6, topG, 4, 1][slot], true);
   const { d, p, tick, balloon } = run;
   p.x = p.z = 0; // isolate the CPU pad sequence on the hub
   d.P[(slot + 1) % 4]!.x = -1800;
   d.cpuRng = [944, 170];
-  p.cpu!.cooldown = 55;
   const o = balloon(800, 35, slot, 1600);
   for (let attempts = 0; attempts < 20 && !p.ph; attempts++) tick(null);
   assert.equal(p.ph, 1, `CPU takeoff in seat ${slot}`);

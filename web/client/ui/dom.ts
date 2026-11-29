@@ -49,7 +49,7 @@ export function selectFace(char: number) {
 }
 
 /** Background colours of the character-select squares (same order as the roster). */
-const FACE_BG = ['#f5a30f', '#f06cae', '#1fa85c', '#2f6be0', '#86c53a', '#d634b6', '#8a40d4', '#18bfc6', '#b56a32', '#3456a4'];
+const FACE_BG = ['#f5a30f', '#f06cae', '#1fa85c', '#2f6be0', '#86c53a', '#d634b6', '#8a40d4', '#18bfc6'];
 
 /** Character face icon in a coloured square (bare = no square, like the in-game HUD). */
 export function face(char: number, bare = false, cls = ''): string {

@@ -4,7 +4,7 @@ import { createWorld, stepWorld } from '../shared/sim';
 import { IDLE, type World } from '../shared/types';
 
 // USA L18. Ages are 30 Hz ticks from the creation of object 0x1610.
-const seats = [8, 4, 0, 2].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
+const seats = [4, 4, 0, 2].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
 const pads = seats.map(() => IDLE);
 const samples = [
   [0, 0, 0, 1024, -1, 2396, 1966, -2397, -1967],

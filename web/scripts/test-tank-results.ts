@@ -6,7 +6,7 @@ import { IDLE } from '../shared/types';
 import { ghostSparkFrames } from '../client/games/ghostSparks';
 import { poseTicks } from '../client/games/playerPose';
 
-const seats = [8, 4, 0, 2].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
+const seats = [4, 4, 0, 2].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
 for (const { id } of tankArena.variants!) {
   for (const health of [[99, 99, 99, 99], [40, 99, 99, 40], [40, 40, 20, 20], [0, 0, 0, 0], [99, 40, 40, 40], [40, 99, 40, 40]]) {
     const w = createWorld(tankArena, seats, [], 13, id);
