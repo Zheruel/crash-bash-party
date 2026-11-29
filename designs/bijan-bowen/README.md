@@ -2,7 +2,7 @@
 
 Bijan’s outfit and expression come from his November 25 “influencer status” photo. The green cable-knit crewneck, loose hair and straight face carry over into his empty-handed poses. Two of his seated Jetson demos provided additional views of his jawline, neck and shoulders. [Outfit reference](https://x.com/bijanbowen/status/2125635425419092277) · [Jetson RAG at 0:30](https://www.youtube.com/watch?v=vp6i1YjtqS4&t=30s) · [Jetson setup](https://www.youtube.com/watch?v=-PjMC0gyH9s)
 
-The voice bank uses clips from Bijan’s own videos. In a sample of eight recent uploads, “look at that” appeared 25 times across all eight. His reactions to failed tests and fighting-game combos supply the hits, taunts and wins. The name announcement is a separate generated announcer take. [Recordings and timestamps](../../assets/audio/bijan-quotes.json)
+The voice bank uses a voice cloned from Bijan’s own commentary to perform lines from his videos. In a sample of eight recent uploads, “look at that” appeared 25 times across all eight. His reactions to failed tests and fighting-game combos supply the hits, taunts and wins. The name announcement is a separate generated announcer take. [Recordings and timestamps](../../assets/audio/bijan-quotes.json)
 
 ## Art
 

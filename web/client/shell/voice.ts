@@ -5,6 +5,7 @@
 // assets/audio/voices.json {families, ids} and pitch.json from the VABs. Proofs: docs/audio.md.
 import { characterTakes, type VoiceTake } from '../../shared/characterVoices';
 import { leadLines } from '../../shared/leadTaunts';
+import { Speech } from './dialogueMix';
 import { sfx, sfxRate } from './sound';
 import { CHARACTERS, rigFamily, WINNER_NAME_FRAME, winnerCheerFrame } from '../../shared/look';
 import { ASSET_BASE } from '../crash';
@@ -89,30 +90,29 @@ const hitHandles = new Map<string, () => void>();
 
 /**
  * The game's hit voice: rand(4) of the character's four hit ids (0x8009e080). Keyed on the player's handle, so a new take
- * cuts the last one; pass `slot` (the player's seat) so two players with one character keep separate handles.
+ * cuts the last stock sample. Spoken quotes use the foreground mix so a second hit can’t truncate a sentence. Pass `slot` (the player's seat) so two players with one character keep separate handles.
  */
 export function hitVoice(family: VoiceFamily, char: number | undefined, vol = VOICE_VOL, variation = -1, play: PlayCue = playCue, stockCue?: () => void, slot?: number) {
   if (char == null) return;
   const take = variation >= 0 ? variation & 3 : Math.floor(Math.random() * 4);
   const custom = customCue(char, 3 + take);
   if (!custom && stockCue) { stockCue(); return; }
+  if (custom) {
+    play(custom, vol, 1);
+    return;
+  }
   const key = `${family}:${slot ?? 'c' + char}`;
   const onHandle: PlayCue = (file, volume, rate) => {
     hitHandles.get(key)?.();
     const stop = play(file, volume, rate);
     if (stop) hitHandles.set(key, stop); else hitHandles.delete(key);
   };
-  if (custom) {
-    onHandle(custom, vol, 1);
-    return;
-  }
   playVoiceId(family, HIT[engineOf(char)][take], vol, onHandle);
 }
 
 // Give the scripted cast a hit reaction in stages that otherwise only play an impact effect.
-const hitBarkCharacters = new Set(['top-g', ...Object.keys(characterTakes).filter(id => characterTakes[id].some(take => take.synthetic))]);
 export function hitBark(family: VoiceFamily, char: number | undefined, slot: number, play?: PlayCue) {
-  if (char == null || !hitBarkCharacters.has(CHARACTERS[char]?.id)) return false;
+  if (char == null || !customBank(char)?.[3]?.length) return false;
   hitVoice(family, char, VOICE_VOL, -1, play, undefined, slot);
   return true;
 }
@@ -148,7 +148,7 @@ const RESULT_BANK: Record<string, VoiceFamily> = {
 /** The host picks the speaker and take. Keep a handle so the result call can cut in. */
 export function playLeadTaunt(game: string, char: number, take: number): () => void {
   const custom = leadLines[CHARACTERS[char]?.id]?.[take];
-  if (custom) return sfx.startSample(custom, null, VOICE_VOL, 1)?.stop ?? (() => {});
+  if (custom) return sfx.startSample(custom, null, VOICE_VOL, 1, 0, undefined, undefined, Speech.Lead)?.stop ?? (() => {});
   let cancelled = false;
   let stop: void | (() => void);
   playVoiceId(RESULT_BANK[game], voiceBlock(char) * 50 + 2, VOICE_VOL, (file, volume, rate) => {
@@ -184,7 +184,8 @@ export function winnerVoice(game: string, char: number, previousFrame: number, f
   const crosses = (at: number) => previousFrame < at && at <= frame;
   if (crosses(WINNER_NAME_FRAME)) announceHero(char, family);
   if (crosses(cheerFrame - 31)) sfx.playFile(WINS, VOICE_VOL, true, sfxRate('0278', 0x1b0));
-  if (crosses(cheerFrame)) charVoice(family, char, 7);
+  if (crosses(cheerFrame)) charVoice(family, char, 7, 0, VOICE_VOL, undefined,
+    (file, volume, rate) => sfx.startSample(file, null, volume, rate, 0, undefined, undefined, Speech.Result)?.stop);
 }
 /** "wins", id 0x1b0 of the versus announcer bank 0278 */
 const WINS = 'sfx/0278/14.mp3';

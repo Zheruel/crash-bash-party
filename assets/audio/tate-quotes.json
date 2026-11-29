@@ -53,10 +53,10 @@
       "recording": "reuniting",
       "start": 87.46,
       "end": 88.82,
-      "level": -13.9,
       "cues": [
         2
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/breathe-air.mp3",
@@ -64,10 +64,10 @@
       "recording": "reuniting",
       "start": 839.66,
       "end": 840.84,
-      "level": -13.9,
       "cues": [
         2
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/youre-a-loser.mp3",
@@ -75,10 +75,10 @@
       "recording": "learning",
       "start": 10.18,
       "end": 11.27,
-      "level": -13.9,
       "cues": [
         2
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/brokie-wagey.mp3",
@@ -86,10 +86,12 @@
       "recording": "reuniting",
       "start": 312.72,
       "end": 314.43,
-      "level": -13.9,
       "cues": [
         2
-      ]
+      ],
+      "synthetic": true,
+      "spoken": "You're a brokie. You're a wage-ee.",
+      "seed": 76
     },
     {
       "file": "sfx/custom/top-g/recordings/diamond-glare.mp3",
@@ -97,10 +99,10 @@
       "recording": "adventures",
       "start": 417.23,
       "end": 419.47,
-      "level": -13.9,
       "cues": [
         2
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/family-hates-you.mp3",
@@ -108,10 +110,10 @@
       "recording": "learning",
       "start": 11.48,
       "end": 13.6,
-      "level": -13.9,
       "cues": [
         2
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/fucking-idiot.mp3",
@@ -119,10 +121,10 @@
       "recording": "deadbeat",
       "start": 583.39,
       "end": 585.75,
-      "level": -13.9,
       "cues": [
         2
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/calm-down.mp3",
@@ -130,10 +132,10 @@
       "recording": "reuniting",
       "start": 539.54,
       "end": 540.17,
-      "level": -12.2,
       "cues": [
         23
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/fucking-losers.mp3",
@@ -141,10 +143,10 @@
       "recording": "adventures",
       "start": 120.285,
       "end": 121.56,
-      "level": -12.2,
       "cues": [
         7
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/you-suck.mp3",
@@ -152,10 +154,10 @@
       "recording": "learning",
       "start": 9.15,
       "end": 10.16,
-      "level": -12.2,
       "cues": [
         2
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/debt-debt-debt.mp3",
@@ -163,10 +165,10 @@
       "recording": "debt",
       "start": 33.5,
       "end": 34.86,
-      "level": -12.2,
       "cues": [
         14
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/house-on-fire.mp3",
@@ -174,10 +176,10 @@
       "recording": "awareness",
       "start": 375.005,
       "end": 376.51,
-      "level": -12.2,
       "cues": [
         22
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/shut-up.mp3",
@@ -185,10 +187,10 @@
       "recording": "deadbeat",
       "start": 593.54,
       "end": 594.15,
-      "level": -12.2,
       "cues": [
         16
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/duh.mp3",
@@ -196,10 +198,10 @@
       "recording": "learning",
       "start": 359.9,
       "end": 360.5,
-      "level": -12.2,
       "cues": [
         23
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/matrix-attacked.mp3",
@@ -207,13 +209,13 @@
       "recording": "awareness",
       "start": 442.72,
       "end": 444.22,
-      "level": -12.2,
       "cues": [
         3,
         4,
         5,
         6
-      ]
+      ],
+      "synthetic": true
     },
     {
       "cues": [
@@ -227,7 +229,7 @@
       "recording": "em71",
       "start": 987.915,
       "end": 989.13,
-      "level": -12.2
+      "synthetic": true
     },
     {
       "cues": [
@@ -241,7 +243,7 @@
       "recording": "em71",
       "start": 1273.82,
       "end": 1276.55,
-      "level": -12.2
+      "synthetic": true
     },
     {
       "cues": [
@@ -255,7 +257,7 @@
       "recording": "em71",
       "start": 1363.88,
       "end": 1365.56,
-      "level": -12.2
+      "synthetic": true
     },
     {
       "cues": [
@@ -269,7 +271,7 @@
       "recording": "gear",
       "start": 825.99,
       "end": 828.08,
-      "level": -12.2
+      "synthetic": true
     },
     {
       "cues": [
@@ -283,7 +285,7 @@
       "recording": "construction",
       "start": 664.8,
       "end": 666.75,
-      "level": -12.2
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/dont-worry-brokie.mp3",
@@ -291,10 +293,10 @@
       "recording": "reuniting",
       "start": 546.63,
       "end": 547.77,
-      "level": -14.2,
       "cues": [
         7
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/bank-account.mp3",
@@ -302,10 +304,10 @@
       "recording": "adventures",
       "start": 100.79,
       "end": 104.1,
-      "level": -14.2,
       "cues": [
         7
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/watching-porn.mp3",
@@ -313,10 +315,10 @@
       "recording": "learning",
       "start": 6.07,
       "end": 9.04,
-      "level": -14.2,
       "cues": [
         7
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/fucking-coward.mp3",
@@ -324,10 +326,10 @@
       "recording": "adventures",
       "start": 344.89,
       "end": 347.88,
-      "level": -14.2,
       "cues": [
         7
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/jump.mp3",
@@ -335,10 +337,10 @@
       "recording": "reuniting",
       "start": 633.07,
       "end": 633.4,
-      "level": -22,
       "cues": [
         12
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/easy.mp3",
@@ -346,10 +348,10 @@
       "recording": "learning",
       "start": 187.92,
       "end": 188.35,
-      "level": -21.6,
       "cues": [
         13
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/do-it-again.mp3",
@@ -357,10 +359,10 @@
       "recording": "reuniting",
       "start": 491.9,
       "end": 492.38,
-      "level": -16,
       "cues": [
         14
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/in-the-bag.mp3",
@@ -368,10 +370,10 @@
       "recording": "reuniting",
       "start": 543.58,
       "end": 544.76,
-      "level": -20,
       "cues": [
         15
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/take-a-seat.mp3",
@@ -379,10 +381,10 @@
       "recording": "reuniting",
       "start": 540.33,
       "end": 541.22,
-      "level": -19.5,
       "cues": [
         16
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/we-got-balls.mp3",
@@ -390,10 +392,12 @@
       "recording": "learning",
       "start": 374.248,
       "end": 375.09,
-      "level": -16.2,
       "cues": [
         22
-      ]
+      ],
+      "synthetic": true,
+      "spoken": "We got balls!",
+      "seed": 83
     },
     {
       "file": "sfx/custom/top-g/recordings/wagey.mp3",
@@ -401,10 +405,12 @@
       "recording": "reuniting",
       "start": 313.46,
       "end": 314.43,
-      "level": -18.9,
       "cues": [
         23
-      ]
+      ],
+      "synthetic": true,
+      "spoken": "You're a wage-ee.",
+      "seed": 76
     },
     {
       "file": "sfx/custom/top-g/recordings/quickly.mp3",
@@ -412,10 +418,10 @@
       "recording": "reuniting",
       "start": 400.47,
       "end": 401.0,
-      "level": -20.5,
       "cues": [
         24
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/brokie.mp3",
@@ -423,10 +429,10 @@
       "recording": "reuniting",
       "start": 312.72,
       "end": 313.4,
-      "level": -21,
       "cues": [
         25
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/just-me.mp3",
@@ -434,10 +440,10 @@
       "recording": "reuniting",
       "start": 533.28,
       "end": 533.88,
-      "level": -21,
       "cues": [
         26
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/top-g/recordings/hard-way.mp3",
@@ -445,10 +451,22 @@
       "recording": "learning",
       "start": 371.36,
       "end": 372.44,
-      "level": -21,
       "cues": [
         27
-      ]
+      ],
+      "synthetic": true
     }
-  ]
+  ],
+  "voiceReference": {
+    "page": "https://substack.cobratate.com/p/andrew-tate-on-awareness-and-life",
+    "language": "english",
+    "voice": "Qwen3-TTS conditioned on the speaker’s public recording",
+    "reference": {
+      "title": "Andrew Tate on Awareness and Life",
+      "url": "https://api.substack.com/api/v1/audio/upload/2e0e7991-f6a6-406a-9c40-7aee64e0967d/src",
+      "start": 0.48,
+      "end": 6.43,
+      "text": "Let's be professional, shall we? Isn't the primary objective of living to feel alive?"
+    }
+  }
 }

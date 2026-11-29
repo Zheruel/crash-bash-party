@@ -15,7 +15,7 @@ export async function titleIntro(host: HTMLElement, menuPad: MenuPad) {
   video.disablePictureInPicture = true;
   video.poster = poster;
   video.setAttribute('aria-label', 'Crash Bash: Artificial Belligerence opening film');
-  video.volume = sfx.effectVolume(VOICE_VOL);
+  video.volume = sfx.voiceVolume(VOICE_VOL);
   const muted = sfx.muted || video.volume === 0;
   video.muted = muted;
 

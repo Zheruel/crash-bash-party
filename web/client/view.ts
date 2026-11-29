@@ -174,6 +174,7 @@ export class Stage {
     this.endLeadVoice();
     this.token++;
     if (this.game) {
+      sfx.clearDialogue();
       try { this.game.dispose(this.ctx); } catch (e) { console.error(e); }
     }
     this.game = null;

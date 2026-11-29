@@ -123,6 +123,12 @@ Nothing was listened to by a human.
   All tones: volume 127, pan 64, no reverb. `tools/sfx_pitch.py` writes `voices.json` and `pitch.json` from the VABs and the exe table.
 * Scripts can name another character's id (Keg Kaboom: Cortex's jump is Tiny's 0x138, Dingodile's landing is Tiny's 0x139).
 
+## Gameplay dialogue
+
+The Sound menu saves Music, Effects and Voices separately. A spoken line sits in front of the arena mix. The music drops by 6 dB and effects by 4 dB with a 12 ms attack and a 100 ms release. The original winner-music reduction already makes room for results. Spatial dialogue retains the speaker’s direction while keeping distant words audible.
+
+A hit can interrupt a movement bark. A repeated hit leaves the current sentence playing. A lead taunt takes priority over both, and the announcer can interrupt a taunt. The win reaction waits for the recorded “Wins” to finish. The scheduled countdown keeps its original timing. At zero Voices, the music and effects play at their ordinary levels.
+
 ## Announcer
 
 The 39 custom announcer calls share one voice reference made from the NTSC disc recordings of “Coco”, “Cortex”, “Tiny” and “Wins”. The builder trims the four samples, separates them with 75 ms pauses and supplies that audio and its transcript to the pinned Qwen3-TTS Base checkpoint. Every take passes through the same equalizer, tempo, compressor and 12 kHz mono mastering pass. The source paths, phonetic spellings, seeds and original batch positions are in the [announcer generator](../tools/generate_stage_voices.py).
@@ -172,9 +178,9 @@ To regenerate all 39 custom takes, run `python tools/generate_stage_voices.py --
 
 ## Top G and Bijan Bowen
 
-Both characters run Cortex's scripts (engine 3). Their voice banks use excerpts from their own recordings. Each manifest lists the source links, timestamps, in-game cues and mastering level for every clip. [Top G cuts](../assets/audio/tate-quotes.json) · [Bijan Bowen cuts](../assets/audio/bijan-quotes.json)
+Both characters run Cortex's scripts (engine 3). Their gameplay dialogue uses 24 kHz mono performances cloned from their own speech. Each sourced quote retains its original video or interview and timestamps in the manifest. The mastering pass measures decoded mono speech at −16 LUFS (±0.85 LU) with at least 1 dB of true-peak headroom. For a bark shorter than two seconds it repeats the utterance to give the loudness meter enough gated blocks. Run `python tools/master_fighter_voices.py` to audit the playable banks. [Top G](../assets/audio/tate-quotes.json) · [Bijan Bowen](../assets/audio/bijan-quotes.json)
 
-To rebuild a bank, run `python3 tools/cut_tate_quotes.py --manifest assets/audio/tate-quotes.json --help` to see the recording keys, then supply a local audio file for each key. Use `assets/audio/bijan-quotes.json` for Bijan. After editing Tate’s cuts, run `python3 tools/build_voice_review.py` to refresh the [Top G and Crash listening page](../assets/audio/voice-review.html).
+To rebuild any fighter, supply their manifest key and the matching full-length source file: `python tools/generate_parody_voices.py --key bijan --source video.webm`. The manifest identifies the speaker reference recording, its exact excerpt and transcript under `voiceReference` or `recordings.parody.reference`. Run `python tools/build_voice_review.py` after modifying Tate's clips to refresh the [Top G and Crash comparison](../assets/audio/voice-review.html).
 
 Cue 1 is the announcer’s name call, 2 is an automatic taunt for a sustained round lead, 3–6 are hits, and 7 is the winner's reaction. Each character cycles through its taunts and round-win lines in random order before reusing a line. All four Top G hit cues share one rotation of Matrix complaints, so the same line cannot repeat on consecutive hits. The movement cues cover jump, land, spin, pickup and throw (0xc–0x10), dash start, call and dash (0x16–0x18), and the Polar victory beats (0x19–0x1b). The on-foot Polar dash uses 0x1a for a custom rider. Footsteps and landing impacts come from Cortex's bank. The original leaves defeats and draws silent.
 

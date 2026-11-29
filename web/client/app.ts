@@ -208,15 +208,16 @@ export class App {
     const top = div('topbar', `<button class="icon-btn" id="mute" title="Sound" aria-label="Sound settings" aria-expanded="false" aria-controls="sound-settings"><span class="sound-symbol"></span><span class="game-menu-label gt">Menu</span></button><button class="icon-btn hidden" id="leave" title="Leave" aria-label="Leave party">&times;</button>
       <div id="sound-settings" class="soundpanel pnl hidden"><div class="band"><h2 class="gt or">SOUND</h2></div><div class="pbody"><details class="round-controls hidden"><summary>Controls</summary><ul class="ctl" aria-label="Stage controls"></ul></details>
       <label class="chk sm"><input type="checkbox" id="mutechk"> MUTE ALL</label>
-      <label class="sm" for="vmusic">MUSIC</label><input type="range" id="vmusic" min="0" max="100"><label class="sm" for="vsfx">EFFECTS</label><input type="range" id="vsfx" min="0" max="100">
+      <label class="sm" for="vmusic">MUSIC</label><input type="range" id="vmusic" min="0" max="100"><label class="sm" for="vsfx">EFFECTS</label><input type="range" id="vsfx" min="0" max="100"><label class="sm" for="vvoices">VOICES</label><input type="range" id="vvoices" min="0" max="100">
         <details class="round-reactions"><summary>React</summary><div class="reaction-choices">${EMOTE_LABELS.map((label, i) => `<button data-emote="${i}">${label}</button>`).join('')}</div></details>
       </div></div>`);
     root.append(this.title.el, this.lobby.el, this.hud.el, this.vote.el, this.wheel.el, this.intro.el, this.count.el, this.results.el, this.final.el, top, this.statusEl, this.toastEl);
     const mute = $('#mute', top);
     const panel = $('.soundpanel', top);
     const chk = $('#mutechk', top) as HTMLInputElement, vm = $('#vmusic', top) as HTMLInputElement, vs = $('#vsfx', top) as HTMLInputElement;
+    const vv = $('#vvoices', top) as HTMLInputElement;
     const paintMute = () => { chk.checked = sfx.muted; $('.sound-symbol', mute).innerHTML = sfx.muted ? '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>'; };
-    for (const [slider, kind] of [[vm, 'music'], [vs, 'sfx']] as const) {
+    for (const [slider, kind] of [[vm, 'music'], [vs, 'sfx'], [vv, 'voices']] as const) {
       slider.value = String(Math.round(sfx.vol[kind] * 100));
       const paint = () => slider.style.setProperty('--volume', slider.value + '%');
       paint();

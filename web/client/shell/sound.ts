@@ -1,5 +1,6 @@
 // WebAudio: disc samples (menu blips, announcer, voices, effects) plus lazily-streamed Crash Bash music (assets/audio)
-// with seamless loops and crossfades. Nothing here is synthesised: every sound is a sample the game itself plays.
+// with seamless loops, crossfades and a separate foreground mix for recorded dialogue.
+import { DialogueMix, speechType, Speech } from './dialogueMix';
 import { ASSET_BASE } from '../crash';
 
 interface MusicMeta { file: string; loopStart: number | null; loopEnd: number | null }
@@ -10,7 +11,7 @@ const RESULT_MUSIC_GAIN = (0x55 / 0x7f) ** 2;
 // The disc's default balance (music option 70, effects 100), measured on emulator captures of four arenas: against a
 // full-level effect (FUN_80022660 volume 0x1000) the music sits 1.3-7.5 dB (mean 3.9 dB) above what our RMS-normalised
 // tracks gave at the default sliders. The two trims move the default mix there and keep the summed peak where it was.
-const MUSIC_TRIM = 1.25, SFX_TRIM = 0.8;
+const MUSIC_TRIM = 1.25, SFX_TRIM = 0.8, VOICE_TRIM = 1.22;
 // FUN_8007d9dc ducks a draw (FUN_8002c29c) and only clears it (FUN_8002c290) when its 120-tick result timer runs out, on the
 // tick the round leaves, so a draw stays ducked through the whole result like a win.
 const DRAW_DUCK_MS = Infinity;
@@ -33,8 +34,10 @@ class SoundSystem {
   private master: GainNode | null = null;
   private sfxBus: GainNode | null = null;
   private musicBus: GainNode | null = null;
+  private dialogue: DialogueMix | null = null;
+  private dialogueEpoch = 0;
   muted = false;
-  vol = { music: 0.6, sfx: 0.8 };
+  vol = { music: 0.6, sfx: 0.8, voices: 1 };
   // music
   private want: string | null = null;
   private musicScope?: 'intro' | 'round';
@@ -48,6 +51,9 @@ class SoundSystem {
     try {
       this.muted = localStorage.getItem('cbp-muted') === '1';
       const m = parseFloat(localStorage.getItem('cbp-vol-music') ?? ''), f = parseFloat(localStorage.getItem('cbp-vol-sfx') ?? '');
+      const voices = parseFloat(localStorage.getItem('cbp-vol-voices') ?? '');
+      if (isFinite(voices)) this.vol.voices = Math.min(1, Math.max(0, voices));
+      else if (isFinite(f)) this.vol.voices = Math.min(1, Math.max(0, f / .8));
       if (isFinite(m)) this.vol.music = Math.min(1, Math.max(0, m));
       if (isFinite(f)) this.vol.sfx = Math.min(1, Math.max(0, f));
     } catch { /* no storage */ }
@@ -117,6 +123,8 @@ class SoundSystem {
   }
 
   private updateResultGain() {
+    const ducked = this.musicScope === 'round' && this.resultDuckUntil !== null && this.resultDuckUntil > performance.now();
+    this.dialogue?.setResultMusic(ducked);
     if (this.cur && this.cur.key === this.want) this.setResultGain(this.cur.resultGain.gain);
   }
 
@@ -175,10 +183,16 @@ class SoundSystem {
     src.onended = () => { if (this.cur?.src === src) this.cur = null; };
   }
 
-  setVolume(kind: 'music' | 'sfx', v: number) {
+  setVolume(kind: keyof typeof this.vol, v: number) {
     this.vol[kind] = Math.min(1, Math.max(0, v));
-    try { localStorage.setItem('cbp-vol-' + kind, String(this.vol[kind])); } catch { /* ignore */ }
+    try {
+      localStorage.setItem('cbp-vol-' + kind, String(this.vol[kind]));
+      // Once the sliders are independent, a subsequent effects adjustment
+      // must not be mistaken for a legacy voice preference on the next load.
+      if (kind === 'sfx') localStorage.setItem('cbp-vol-voices', String(this.vol.voices));
+    } catch { /* storage unavailable */ }
     if (kind === 'music' && this.musicBus) this.musicBus.gain.value = this.vol.music * MUSIC_TRIM;
+    if (kind === 'voices') this.dialogue?.setLevel(this.vol.voices * VOICE_TRIM);
     if (kind === 'sfx' && this.sfxBus) this.sfxBus.gain.value = this.vol.sfx * SFX_TRIM;
   }
 
@@ -192,6 +206,10 @@ class SoundSystem {
     if (!c || this.muted || !bus) return false;
     let p = this.buffers.get(path);
     if (!p) { const q = this.loadBuffer(path); if (!late) return false; p = q; }
+    if (speechType(path)) {
+      this.startSample(path, null, vol, rate);
+      return true;
+    }
     void p.then((b) => {
       if (!b || this.muted) return;
       const s = c.createBufferSource(), g = c.createGain();
@@ -203,8 +221,13 @@ class SoundSystem {
     return true;
   }
 
-  /** Match a media element to the effect bus and master gain. */
-  effectVolume(volume: number) { return this.vol.sfx * SFX_TRIM * 0.5 * volume; }
+  /** The opening film contains its own announcer track. */
+  voiceVolume(volume: number) { return Math.min(1, this.vol.voices * VOICE_TRIM * 0.5 * volume); }
+
+  clearDialogue() {
+    this.dialogueEpoch++;
+    this.dialogue?.clear();
+  }
 
   /** Decode once while the arena loads so the first cue keeps its place in the sequence. */
   preloadFile(path: string) {
@@ -218,8 +241,9 @@ class SoundSystem {
 
   /** Offset is in source seconds. An optional cue window uses performance.now() milliseconds. */
   startSample(path: string, loopStart: number | null, vol: number, rate: number, offset = 0, stereo?: [number, number],
-    schedule?: { at: number; until: number }) {
-    const ctx = this.ctx, bus = this.sfxBus;
+    schedule?: { at: number; until: number }, priority: Speech | undefined = speechType(path)) {
+    const ctx = this.ctx, mix = this.dialogue, bus = priority ? mix?.voice : this.sfxBus;
+    const epoch = this.dialogueEpoch;
     if (!ctx || !bus) return null;
     const audioOrigin = schedule ? ctx.currentTime - performance.now() / 1000 : 0;
     const startAt = schedule ? audioOrigin + schedule.at / 1000 : 0;
@@ -227,16 +251,32 @@ class SoundSystem {
     let stopped = false;
     let source: AudioBufferSourceNode | undefined;
     let channels: [GainNode, GainNode] | undefined;
+    let release: (() => void) | undefined;
     const setStereo = (levels: [number, number]) => {
       stereo = levels;
       if (channels) {
-        channels[0].gain.value = levels[0];
-        channels[1].gain.value = levels[1];
+        // Keep voices near the listener while retaining the direction of the speaker.
+        const floor = priority && (levels[0] > 0 || levels[1] > 0) ? .68 : 0;
+        channels[0].gain.value = floor + (1 - floor) * levels[0];
+        channels[1].gain.value = floor + (1 - floor) * levels[1];
       }
     };
     void this.loadBuffer(path).then((buffer) => {
       const expired = stopAt !== undefined && (ctx.currentTime >= stopAt || ctx.currentTime - startAt > .25);
       if (stopped || expired || !buffer || (loopStart ?? offset) >= buffer.duration) { stopped = true; return; }
+      let start = Math.max(ctx.currentTime, startAt);
+      if (priority === Speech.Result || path === 'sfx/0278/14.mp3') start = mix?.afterAnnouncer(start) ?? start;
+      if (priority && mix) {
+        if (this.muted || !this.vol.voices || epoch !== this.dialogueEpoch || stereo?.every(v => v === 0)) { stopped = true; return; }
+        const end = Math.min(stopAt ?? Infinity, start + (buffer.duration - offset) / rate);
+        release = mix.reserve({start, end, priority, cut: at => {
+          if (!source) return;
+          gain.gain.setValueAtTime(vol, at);
+          gain.gain.linearRampToValueAtTime(0, at + .012);
+          source.stop(at + .012);
+        }});
+        if (!release) { stopped = true; return; }
+      }
       const gain = ctx.createGain();
       gain.gain.value = vol;
       source = ctx.createBufferSource();
@@ -256,6 +296,7 @@ class SoundSystem {
       } else gain.connect(bus);
       source.onended = () => {
         stopped = true;
+        release?.();
         source?.disconnect();
         gain.disconnect();
         channels?.forEach(channel => channel.disconnect());
@@ -264,7 +305,7 @@ class SoundSystem {
       };
       const position = loopStart !== null && offset >= buffer.duration
         ? loopStart + (offset - loopStart) % (buffer.duration - loopStart) : offset;
-      source.start(Math.max(0, startAt), position);
+      source.start(start, position);
       if (stopAt !== undefined) source.stop(stopAt);
     });
     return {
@@ -279,6 +320,7 @@ class SoundSystem {
       stop() {
         if (stopped) return;
         stopped = true;
+        release?.();
         source?.stop();
       },
     };
@@ -292,13 +334,22 @@ class SoundSystem {
       this.ctx = new AC();
       this.master = this.ctx.createGain();
       this.master.gain.value = this.muted ? 0 : 0.5;
-      this.master.connect(this.ctx.destination);
+      // Unity gain below the knee, with headroom for simultaneous full-level impacts.
+      // A dynamics compressor here would add makeup gain even to music playing alone.
+      const limiter = this.ctx.createWaveShaper();
+      limiter.curve = Float32Array.from({length: 2049}, (_, i) => {
+        const x = (i - 1024) / 1024, knee = .78;
+        return Math.abs(x) <= knee ? x : Math.sign(x) * (knee + (1 - knee) * Math.tanh((Math.abs(x) - knee) / (1 - knee)));
+      });
+      this.master.connect(limiter).connect(this.ctx.destination);
+      this.dialogue = new DialogueMix(this.ctx, this.master);
+      this.dialogue.setLevel(this.vol.voices * VOICE_TRIM);
       this.sfxBus = this.ctx.createGain();
       this.sfxBus.gain.value = this.vol.sfx * SFX_TRIM;
-      this.sfxBus.connect(this.master);
+      this.sfxBus.connect(this.dialogue.effects);
       this.musicBus = this.ctx.createGain();
       this.musicBus.gain.value = this.vol.music * MUSIC_TRIM;
-      this.musicBus.connect(this.master);
+      this.musicBus.connect(this.dialogue.music);
       for (const m of Object.values(MENU)) void this.loadBuffer(m.file);
     }
     if (this.ctx.state === 'suspended') void this.ctx.resume();

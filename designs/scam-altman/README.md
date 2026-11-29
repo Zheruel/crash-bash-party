@@ -13,4 +13,4 @@ magick designs/scam-altman/icon.png -crop 764x1033+361+0 +repage -resize 176x176
 magick designs/scam-altman/icon.png -crop 764x1033+361+0 +repage -resize '54x27!' -background none -gravity north -extent 64x32 +dither -colors 248 -strip assets/hud/scam-altman-ps1.png
 ```
 
-The [voice manifest](../../assets/audio/sam-quotes.json) lists the source and cut times for each interview clip. The announcer uses a separate game voice.
+The [voice manifest](../../assets/audio/sam-quotes.json) lists the source and timestamps for each interview quote. An interview-conditioned clone performs the dialogue. The announcer uses a separate game voice.

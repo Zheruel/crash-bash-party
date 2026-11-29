@@ -36,10 +36,10 @@
       "recording": "mini",
       "start": 3.29,
       "end": 5.32,
-      "level": -13.9,
       "cues": [
         2
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/sandwich.mp3",
@@ -47,10 +47,10 @@
       "recording": "inkling",
       "start": 463.0,
       "end": 465.05,
-      "level": -13.9,
       "cues": [
         2
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/bozo.mp3",
@@ -58,10 +58,10 @@
       "recording": "inkling",
       "start": 1225.69,
       "end": 1226.88,
-      "level": -13.9,
       "cues": [
         23
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/beefcakes.mp3",
@@ -69,11 +69,11 @@
       "recording": "inkling",
       "start": 2.39,
       "end": 3.91,
-      "level": -13.9,
       "cues": [
         3,
         15
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/perish.mp3",
@@ -81,10 +81,10 @@
       "recording": "inkling",
       "start": 1047.36,
       "end": 1048.61,
-      "level": -13.9,
       "cues": [
         4
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/done.mp3",
@@ -92,10 +92,10 @@
       "recording": "astra",
       "start": 1864.57,
       "end": 1866.42,
-      "level": -13.9,
       "cues": [
         5
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/combo.mp3",
@@ -103,10 +103,10 @@
       "recording": "glm",
       "start": 2011.48,
       "end": 2012.78,
-      "level": -13.9,
       "cues": [
         27
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/gigachad.mp3",
@@ -114,10 +114,10 @@
       "recording": "neon",
       "start": 1612.77,
       "end": 1614.16,
-      "level": -13.9,
       "cues": [
         2
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/savage.mp3",
@@ -125,10 +125,10 @@
       "recording": "inkling",
       "start": 1253.06,
       "end": 1254.26,
-      "level": -13.9,
       "cues": [
         22
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/hairy-arms.mp3",
@@ -136,10 +136,10 @@
       "recording": "astra",
       "start": 1814.11,
       "end": 1816.44,
-      "level": -13.9,
       "cues": [
         3
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/ko-this-fool.mp3",
@@ -147,10 +147,10 @@
       "recording": "astra",
       "start": 1841.93,
       "end": 1844.48,
-      "level": -13.9,
       "cues": [
         7
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/boom.mp3",
@@ -158,12 +158,12 @@
       "recording": "neon",
       "start": 1463.95,
       "end": 1464.29,
-      "level": -13.9,
       "cues": [
         12,
         16,
         25
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/benchmaxed.mp3",
@@ -171,11 +171,13 @@
       "recording": "mini",
       "start": 1159.23,
       "end": 1160.15,
-      "level": -13.9,
       "cues": [
         14,
         24
-      ]
+      ],
+      "synthetic": true,
+      "spoken": "Bench-maxed!",
+      "seed": 76
     },
     {
       "file": "sfx/custom/bijan-bowen/nope.mp3",
@@ -183,10 +185,10 @@
       "recording": "mini",
       "start": 1161.07,
       "end": 1161.6,
-      "level": -13.9,
       "cues": [
         13
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/ko.mp3",
@@ -194,10 +196,10 @@
       "recording": "mini",
       "start": 2030.0,
       "end": 2030.7,
-      "level": -13.9,
       "cues": [
         27
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/smackdown.mp3",
@@ -205,10 +207,10 @@
       "recording": "qwen",
       "start": 725.84,
       "end": 730.02,
-      "level": -13.9,
       "cues": [
         2
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/face-plant.mp3",
@@ -216,10 +218,10 @@
       "recording": "carbon",
       "start": 1874.68,
       "end": 1876.87,
-      "level": -13.9,
       "cues": [
         6
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/chad-meter.mp3",
@@ -227,11 +229,11 @@
       "recording": "qwen",
       "start": 714.98,
       "end": 716.47,
-      "level": -13.9,
       "cues": [
         15,
         26
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/destroyed.mp3",
@@ -239,10 +241,10 @@
       "recording": "qwen",
       "start": 907.83,
       "end": 909.08,
-      "level": -13.9,
       "cues": [
         27
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/none-good.mp3",
@@ -250,10 +252,10 @@
       "recording": "astra",
       "start": 1816.62,
       "end": 1819.72,
-      "level": -13.9,
       "cues": [
         7
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/little-outfits.mp3",
@@ -261,10 +263,10 @@
       "recording": "astra",
       "start": 9.54,
       "end": 11.73,
-      "level": -13.9,
       "cues": [
         2
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/genuinely-horrible.mp3",
@@ -272,10 +274,10 @@
       "recording": "qwen",
       "start": 1618.16,
       "end": 1620.95,
-      "level": -13.9,
       "cues": [
         2
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/sore-loser.mp3",
@@ -283,11 +285,11 @@
       "recording": "carbon",
       "start": 2118.42,
       "end": 2119.72,
-      "level": -14.2,
       "cues": [
         7,
         23
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/cop-out.mp3",
@@ -295,11 +297,11 @@
       "recording": "mini",
       "start": 766.9,
       "end": 768.17,
-      "level": -12.2,
       "cues": [
         4,
         5
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/model-trash.mp3",
@@ -307,10 +309,10 @@
       "recording": "astra",
       "start": 2118.06,
       "end": 2119.08,
-      "level": -14.2,
       "cues": [
         7
-      ]
+      ],
+      "synthetic": true
     },
     {
       "file": "sfx/custom/bijan-bowen/no-stupid.mp3",
@@ -318,10 +320,22 @@
       "recording": "qwen",
       "start": 732.71,
       "end": 734.06,
-      "level": -12.2,
       "cues": [
         6
-      ]
+      ],
+      "synthetic": true
     }
-  ]
+  ],
+  "voiceReference": {
+    "page": "https://www.youtube.com/watch?v=90vN0xFeLcQ",
+    "language": "english",
+    "voice": "Qwen3-TTS conditioned on the speaker’s public recording",
+    "reference": {
+      "title": "Gemini 4 Neon Is INSANE – Is THIS Google's BEST Model Yet?",
+      "url": "https://www.youtube.com/watch?v=90vN0xFeLcQ",
+      "start": 10.28,
+      "end": 14.41,
+      "text": "For the third time in the last ten days, Google has released another frontier model."
+    }
+  }
 }

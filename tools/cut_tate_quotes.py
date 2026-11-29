@@ -46,5 +46,7 @@ if __name__ == '__main__':
     for key in dict.fromkeys(take['recording'] for take in excerpts):
         parser.add_argument('--' + key, type=Path, required=True, help=manifest['recordings'][key]['title'])
     sources = vars(parser.parse_args())
+    if not excerpts:
+        parser.exit(message='All takes are cloned. Use tools/generate_parody_voices.py with the voice reference.\n')
     for take in excerpts:
         cut(sources[take['recording']], take)

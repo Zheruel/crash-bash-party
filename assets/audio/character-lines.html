@@ -70,7 +70,7 @@
       }
       list.append(item);
     }
-    const parodyActors = { sam:'Sam Altman', potato:'Lauren Tan', tibo:'Thibault Sottiaux', dario:'Dario Amodei', jensen:'Jensen Huang' };
+    const speakers = { bijan:'Bijan Bowen', tate:'Andrew Tate', elon:'Elon Musk', sam:'Sam Altman', potato:'Lauren Tan', tibo:'Thibault Sottiaux', dario:'Dario Amodei', jensen:'Jensen Huang' };
     for (const [key, name, folder] of [['bijan','Bijan Bowen','bijan-bowen'],['tate','Top G','top-g'],['elon','Elon Musk','elon-musk'],['sam','Scam Altman','scam-altman'],['potato','Potato','potato'],['tibo','Tibo','tibo'],['dario','Dario Asmodeus','dario-asmodeus'],['jensen','Jensen Hung','jensen-hoard']]) {
       const h = document.createElement('h2');
       h.id = key;
@@ -80,26 +80,26 @@
       row(list,'sfx/custom/'+folder+'/name.mp3',name,[1],null,'Game announcer');
       try {
         const bank = await (await fetch(key+'-quotes.json')).json();
-        const reference = bank.recordings.parody;
-        if (reference && parodyActors[key]) {
+        const reference = bank.voiceReference ?? bank.recordings.parody;
+        if (reference && speakers[key]) {
           const note = document.createElement('p');
           const link = document.createElement('a');
           link.href = reference.page;
           link.textContent = 'Voice reference';
-          note.append('Scripted lines use an AI voice modeled on '+parodyActors[key]+'. ',link);
+          note.append('The game uses a voice cloned from '+speakers[key]+'. ',link);
           list.before(note);
         }
         const cues = take => take.cues ?? [take.cue];
         for (const take of bank.takes.sort((a,b) => cues(a)[0]-cues(b)[0])) {
-          if (take.synthetic) {
-            row(list,take.file,take.text,cues(take),null,'Scripted parody · synthetic voice');
+          if (!Number.isFinite(take.start)) {
+            row(list,take.file,take.text,cues(take),null,'Scripted parody · cloned voice');
             continue;
           }
           const recording = bank.recordings[take.recording];
           const url = new URL(recording.source ?? recording.page);
           if (recording.source) url.hash = 't='+take.start+','+take.end;
           else url.searchParams.set('t',Math.floor(take.start)+'s');
-          row(list,take.file,take.text,cues(take),url,'Original recording');
+          row(list,take.file,take.text,cues(take),url,take.synthetic ? 'Sourced quote · cloned voice' : 'Original recording');
         }
       } catch { status.textContent = 'Could not load voice lines for '+name+'.'; }
     }

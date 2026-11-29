@@ -17,7 +17,7 @@ The [NTSC reference](https://www.youtube.com/watch?v=y3A5X6hlw8c) runs for 40 se
 
 Run `uv run --with pillow --with numpy --with fonttools --with brotli python tools/build_parody_intro.py` from the repository root to rebuild the movie, menu logo and reduced-motion still. The editable credits and cuts live in that script. The isolated NTSC title reveal and custom announcer takes live in `tools/intro/`. The tunnel background is rendered from disc model 0311, part 1. The developer sting, subtitle and loading captions use the game’s menu glyphs. Music is mixed during play so the music and effects settings work independently.
 
-Bijan Bowen joined the playable roster with his green “influencer status” sweater and recorded demo commentary. [Character art and sources](../designs/bijan-bowen/README.md)
+Bijan Bowen joined the playable roster with his green “influencer status” sweater and lines from his demo commentary. [Character art and sources](../designs/bijan-bowen/README.md)
 
 ## The AI roster
 
@@ -32,6 +32,6 @@ The victory group pairs an original blonde character with a stylized Alice Huang
 
 See the [in-engine roster close-ups](../designs/party/playable-roster.jpg) and [Jensen’s Jungle Bash win](../designs/jensen-hoard/victory.mp4).
 
-The [soundboard](../assets/audio/character-lines.html) labels scripted parody and original recordings for each take. Scam Altman draws from both. Each synthetic voice’s manifest identifies its reference interview. The announcer has a separate voice.
+The [soundboard](../assets/audio/character-lines.html) plays each fighter’s cloned voice and labels sourced quotes and scripted parody. Each voice manifest identifies the speaker reference and retains timestamps for sourced quotes. The announcer has a separate voice.
 
 For a replacement, put its stable ID, display name and portrait paths in the existing slot in `CHARACTERS` in `web/shared/look.ts`. Keep the slot’s gameplay `discId` and set `rigId` to the model’s animation donor. Map the retired ID in `sanitizeLook` so existing profiles and multiplayer selections load the replacement. Register the on-foot model and equipment variants under that same ID in `assets/catalog.json`. The Top G builder is the worked example for the ground rig, vehicle grips and podium actor. Register the voice manifest in `web/shared/characterVoices.ts` for in-game cues and multiplayer lead calls. Check the picker, HUD, all equipment families and podium before exposing the new slot.

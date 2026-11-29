@@ -1,6 +1,6 @@
 # Elon Musk
 
-Musk replaces Coco in roster slot 1. His gameplay uses Coco’s disc family, while the ground rig and equipment use Cortex’s animation tracks. His right hand moves to his chest and then extends toward the crowd during a win. The round-win voice is Musk saying “My heart goes out to you” at the same January 20, 2025 appearance. [Event footage](https://commons.wikimedia.org/wiki/File:Elon_Musk%27s_Speech_at_the_60th_Presidential_Inauguration_Ceremony.webm) · [Jungle Bash win with audio](victory.mp4) · [Game-rendered poses](poses.png) · [Quote sources and timestamps](../../assets/audio/elon-quotes.json)
+Musk replaces Coco in roster slot 1. His gameplay uses Coco’s disc family, while the ground rig and equipment use Cortex’s animation tracks. His right hand moves to his chest and then extends toward the crowd during a win. His cloned round-win voice repeats “My heart goes out to you” from the same January 20, 2025 appearance. [Event footage](https://commons.wikimedia.org/wiki/File:Elon_Musk%27s_Speech_at_the_60th_Presidential_Inauguration_Ceremony.webm) · [Jungle Bash win with audio](victory.mp4) · [Game-rendered poses](poses.png) · [Quote sources and timestamps](../../assets/audio/elon-quotes.json)
 
 Run `uv run --with numpy --with scipy tools/build_musk.py` with ImageMagick 7 to rebuild all 13 models and both game portraits.
 

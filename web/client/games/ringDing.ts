@@ -7,6 +7,7 @@ import type { Body, GameEvent } from '../../shared/types';
 import { getCatalog } from '../crash';
 import { sfx, sfxRate } from '../shell/sound';
 import { charVoice, hitBark, VOICE_VOL } from '../shell/voice';
+import { speechType } from '../shell/dialogueMix';
 import { discStereo } from '../shell/discStereo';
 import { CHARACTERS, DISC_CHARACTER, rigFamily } from '../../shared/look';
 import { onFootSpinGlow } from '../../shared/games/onFoot';
@@ -174,6 +175,7 @@ export function createRingDingView(): ClientMiniGame {
     if (cue === 3 && hitBark('c', look, slot, (file, volume, rate) =>
       sfx.startSample(file, null, volume, rate, 0, stereo)?.stop)) return;
     charVoice('c', look, cue, 0, VOICE_VOL, undefined, (file, volume, rate) => {
+      if (speechType(file)) return sfx.startSample(file, null, volume, rate, 0, stereo)?.stop;
       if (handle) voiceHandles.get(slot)?.();
       const stop = sfx.startSample(file, null, volume, rate, 0, stereo)?.stop;
       if (handle && stop) voiceHandles.set(slot, stop);
