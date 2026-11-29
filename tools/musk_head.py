@@ -17,8 +17,8 @@ RINGS=np.array([
     (72,140,54,71,302,433),(78,140,52,77,302,432),(83,140,51,82,303,429),
     (88,140,51,88,306,434),(94,140,50,95,308,443),(100,140,51,100,310,451),
     (105,139,52,105,314,448),(110,139,52,110,316,435),(116,139,51,116,318,436),
-    (122,139,50,122,321,444),(127,139,50,128,324,440),(133,139,49,134,327,444),
-    (139,139,49,140,332,445),(146,139,47,146,350,446),(151,139,36,152,372,443),
+    (122,139,50,122,321,444),(127,139,50,128,324,440),(133,139,48,134,327,444),
+    (139,139,46,140,335,445),(146,139,41,146,352,445),(151,139,35,152,371,441),
     (157,139,26,157,388,434),(162,139,14,161,399,422),(165,139,3,162,409,413)],
  dtype=float)
 MID=356
@@ -39,6 +39,8 @@ def surface(v,angle):
     center_z=np.clip(MID,back+.5,tip-.5)
     z=np.where(cs>=0,center_z+(tip-nose-center_z)*np.maximum(cs,0)**.74+
                nose*np.exp(-(sn/.16)**2)*np.maximum(cs,0),center_z+(center_z-back)*cs)
+    cheek=np.exp(-((abs(sn)-.49)/.24)**2)
+    z+=np.maximum(cs,0)*cheek*(2.6*np.exp(-((v-108)/13)**2)-2.4*np.exp(-((v-86)/7)**2))
     return cx+w*sn,sy,z
 
 
@@ -99,16 +101,10 @@ def make_head(source, texture):
             mesh.polygon('ffffff',*(vertex(y,t) for y,t in points),uv=[uv(y,t) for y,t in points])
     for end in [5,165]:
         mesh.polygon('ffffff',*(vertex(end,a) for a in angles[:-1]),uv=[uv(end,a) for a in angles[:-1]])
-    # The throat meets the head on its own moving joint. Sample under the
-    # jaw; allow the collar to hide its lower end on a raised chin.
-    bands=[(-.11,.071,.066),(-.054,.090,.085),(.025,.106,.098),(.072,.116,.106)]
-    for (y0,w0,d0),(y1,w1,d1) in zip(bands,bands[1:]):
-        for a,b in zip(angles[::4][:-1],angles[::4][1:]):
-            points=[(y0,w0,d0,a),(y0,w0,d0,b),(y1,w1,d1,b),(y1,w1,d1,a)]
-            coords=[(w*math.sin(t),y,-.018+d*math.cos(t)) for y,w,d,t in points]
-            tex=[(.5+math.sin(t)*.046,(.480+.008*math.cos(t))) for _,_,_,t in points]
-            mesh.polygon('d9c7ba',*coords,uv=tex)
-    return mesh
+    neck=Shape()
+    neck.rings('c99884',[(-.108,.093,.071,-.015,0),(-.050,.085,.072,-.018,0),
+                (.010,.086,.079,-.020,0),(.046,.098,.088,-.027,0),(.075,.109,.099,-.035,0)],16)
+    return mesh,neck
 
 
 # Each garment uses the outline on its own two drawings: model height, front

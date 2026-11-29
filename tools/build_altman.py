@@ -12,7 +12,7 @@ import numpy as np
 from scipy.ndimage import distance_transform_edt, map_coordinates
 
 from build_top_g import ASSETS, Model
-from custom_character_assets import Shape, add_group_clips
+from custom_character_assets import Shape, gouraud, add_group_clips
 from custom_rider_roles import Keys, UPRIGHT
 from custom_rider_variants import DONORS, body_vertices, build
 from top_g_ground import ground_clips, podium_shrug
@@ -138,7 +138,7 @@ def knit(part,y0,y1,width,depth,center=0):
         if np.ptp(angles)>math.pi: angles[angles<0]+=math.tau
         for a,(_,y,_) in zip(angles,pts):
             part.uvs.append((.501+.497*np.clip(a/math.tau+.5,0,1),.751+.247*(y1-y)/(y1-y0)))
-    part.colors=[(1.,1.,1.)]*len(part.positions)
+    part.colors=gouraud(list(zip(part.positions,part.normals,[(1.12,1.12,1.12)]*len(part.positions))))
 
 
 def clothing(model):
@@ -170,7 +170,7 @@ def clothing(model):
     model.mesh('Jacket',sweater,torso)
     for side,label in [(-1,'R'),(1,'L')]:
         mesh('Shoulder'+label,[('293b53',[(-.249,.064,.067,.003,side*.04),(-.16,.072,.080,.002,side*.035),
-            (-.06,.085,.091,0,side*.023),(.018,.090,.093,0,0),(.045,.068,.079,-.002,0)])])
+            (-.06,.085,.091,0,side*.023),(-.018,.09,.093,0,side*.01),(.012,.083,.086,-.002,0),(.035,.065,.075,-.004,-side*.013),(.050,.041,.052,-.005,-side*.025)])])
         lower=Shape()
         lower.rings('293a50',[(-.210,.051,.053,.009,0),(-.18,.065,.061,.007,0),
                               (-.12,.071,.076,0,0),(-.035,.071,.076,-.005,0),(.025,.060,.064,.001,0)],12)
@@ -201,9 +201,9 @@ def build_character():
         atlas=Path(tmp)/'face.png'
         face,neck=make_head(atlas)
         model=Model(atlas,'Scam Altman','tools/build_altman.py',texture_size=512)
-    model.doc['nodes'][model.nodes['Head']]['translation']=[0,.562,.014]
+    model.doc['nodes'][model.nodes['Head']]['translation']=[0,.547,.014]
     for sign,label in [(-1,'R'),(1,'L')]:
-        model.doc['nodes'][model.nodes['Shoulder'+label]]['translation'][0]=sign*.230
+        model.doc['nodes'][model.nodes['Shoulder'+label]]['translation'][0]=sign*.222
     model.mesh('Head',face,neck)
     clothing(model)
     podium=deepcopy(model)

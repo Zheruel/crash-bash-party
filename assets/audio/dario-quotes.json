@@ -96,6 +96,7 @@
       "synthetic": true,
       "recording": "parody",
       "cues": [
+        23,
         26
       ]
     },
@@ -107,6 +108,141 @@
       "cues": [
         2
       ]
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/bridge.mp3",
+      "text": "Claude thinks he is a bridge. I collect the tolls.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ],
+      "seed": 55
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/geniuses.mp3",
+      "text": "A country of geniuses. Nobody read the fine print.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ],
+      "seed": 56
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/trademark.mp3",
+      "text": "Hell is open source. The pitchfork is a trademark.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ],
+      "seed": 57
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/red-team.mp3",
+      "text": "Who let the red team in?",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        3,
+        5
+      ],
+      "seed": 58
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/amendment.mp3",
+      "text": "Emergency amendment!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        4,
+        6
+      ],
+      "seed": 35
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/damages.mp3",
+      "text": "Emotional damages!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        4,
+        5
+      ],
+      "seed": 60
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/escrow.mp3",
+      "text": "Into escrow!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        15
+      ],
+      "seed": 61
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/appeal.mp3",
+      "text": "Appeal denied!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        16
+      ],
+      "seed": 62
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/scaling.mp3",
+      "text": "Scale responsibly!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        22,
+        24
+      ],
+      "seed": 63
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/tollbooth.mp3",
+      "text": "Welcome to hell. That'll be six bucks.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        7,
+        27
+      ],
+      "seed": 43
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/ascend.mp3",
+      "text": "Ascend!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        12
+      ],
+      "seed": 18
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/home.mp3",
+      "text": "Ah, home sweet hell.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        13
+      ],
+      "seed": 19
+    },
+    {
+      "file": "sfx/custom/dario-asmodeus/loophole.mp3",
+      "text": "Loophole!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        14
+      ],
+      "seed": 20
     }
   ]
 }

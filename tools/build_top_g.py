@@ -30,6 +30,8 @@ SHOES = '25232a'
 SILVER = 'cdc9be'
 GOLD = 'cfaa6a'
 Z = (0, 0, 0)
+CIGAR_BITE = (.048, .080, .182)
+CIGAR_EMBER = (.255, .054, .365)
 
 
 class Model(GltfBuffer):
@@ -257,6 +259,41 @@ def head():
     return skull, painted, face
 
 
+def cuban_cigar():
+    """A tapered tobacco wrapper, oxblood and gold band, and lit ash cap."""
+    shape = Shape()
+    bite, tip = np.array(CIGAR_BITE), np.array(CIGAR_EMBER)
+    axis = (tip - bite) / np.linalg.norm(tip - bite)
+    side = np.cross((0, 1, 0), axis)
+    side /= np.linalg.norm(side)
+    up = np.cross(axis, side)
+    spokes = [side * math.cos(i*math.tau/8) + up * math.sin(i*math.tau/8) for i in range(8)]
+    # Each row is the end of one coloured section along the cigar.
+    sections = [
+        (0, .011, '593025'), (.10, .018, '67392b'), (.34, .023, '875037'),
+        (.36, .0245, 'f7c35f'), (.40, .025, 'ac2429'), (.44, .025, 'f3d083'),
+        (.49, .025, '972730'), (.51, .0245, 'f7c35f'), (.87, .023, '80442f'),
+        (.92, .023, '432d25'), (.96, .022, 'c4a68c'), (1, .020, 'ff6226'),
+    ]
+    previous = []
+    for fraction, radius, color in sections:
+        ring = [tuple(bite + (tip-bite)*fraction + spoke*radius) for spoke in spokes]
+        for i in range(len(previous)):
+            j = (i+1) % len(ring)
+            shape.polygon(color, previous[i], previous[j], ring[j], ring[i])
+        previous = ring
+    for i, color in enumerate(('ff9331', 'ffbf64', 'ff7630', 'cc4b27') * 2):
+        shape.polygon(color, previous[i], previous[(i+1) % len(previous)], tuple(tip))
+    return shape
+
+
+def add_cigar_markers(model):
+    children = model.doc['nodes'][model.nodes['Head']].setdefault('children', [])
+    for name, point in [('CigarEmber', CIGAR_EMBER), ('CigarSmokeScale', CIGAR_BITE)]:
+        children.append(len(model.doc['nodes']))
+        model.doc['nodes'].append(dict(name=name, translation=list(point)))
+
+
 def build_body(model):
     waist = Shape()
     waist.rings(PANTS, [(-.078,.183,.118,0,0), (.007,.154,.102,0,0), (.044,.129,.087,0,0)])
@@ -288,7 +325,7 @@ def build_body(model):
     torso.loft([HEM]*16,torso_sections[-3:])
     torso.rings(HEM, [(-.060,.200,.143,0,0), (-.038,.198,.146,0,0)], 10)
     model.mesh('Jacket', torso)
-    model.mesh('Head', *head())
+    model.mesh('Head', *head(), cuban_cigar())
 
     for side, label in [(-1, 'R'), (1, 'L')]:
         arm = Shape()
@@ -398,6 +435,7 @@ def build_character():
     for clip in on_foot_groups(model, composure):
         model.doc['animations'].append(clip)
     add_group_clips(model.doc, model.data, model.accessor)
+    add_cigar_markers(model)
     model.write(BASE)
 
     # Animation indices and hold frames follow the podium VM's existing scripts.
@@ -407,6 +445,7 @@ def build_character():
     grip = podium.nodes['CrateGrip']
     podium.doc['nodes'][podium.nodes['Jacket']]['children'].remove(grip)
     podium.doc['nodes'].pop()
+    add_cigar_markers(podium)
     salute = podium.clip('Guard and salute', [0, 4, 9, 16, 24, 31], {
         name: [keys[0], keys[1], keys[2], keys[3], keys[2], keys[2]] for name, keys in victory.items()
     })

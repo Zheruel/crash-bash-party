@@ -17,7 +17,11 @@
         "text": "He doesn't capitalize his tweets. This seems really dangerous. He seems like an anarchist.",
         "title": "Lex Fridman Podcast #419 with Sam Altman",
         "url": "https://content.blubrry.com/takeituneasy/lex_ai_sam_altman_2.mp3"
-      }
+      },
+      "inspiration": [
+        "https://www.youtube.com/watch?v=Wpxv-8nG8ec",
+        "https://lexfridman.com/sam-altman-2/"
+      ]
     }
   },
   "takes": [
@@ -198,6 +202,73 @@
     {
       "file": "sfx/custom/scam-altman/parody-demo.mp3",
       "text": "Great demo. Delete the other nine attempts.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        7
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/scale.mp3",
+      "text": "Scale it up.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        12,
+        22
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/shipped.mp3",
+      "text": "Ship it.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        13
+      ],
+      "seed": 64
+    },
+    {
+      "file": "sfx/custom/scam-altman/more-compute.mp3",
+      "text": "More compute!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        14,
+        24
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/my-tokens.mp3",
+      "text": "My tokens.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        15,
+        23
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/batch-this.mp3",
+      "text": "Batch this.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        16
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/meter.mp3",
+      "text": "Too cheap to meter. Your rematch is extra.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/fusion.mp3",
+      "text": "I only needed one fusion reactor to beat you.",
       "synthetic": true,
       "recording": "parody",
       "cues": [

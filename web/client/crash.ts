@@ -1,6 +1,7 @@
 // Crash Bash asset access for the game client. Everything visual that comes from the disc goes
 // through here, driven by assets/catalog.json (see docs/catalog.md). Missing entries -> fallbacks.
 import * as THREE from 'three';
+import { guestPortraits, hasJensenVictory, jensenVictory } from './scene/jensenVictory';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 
@@ -240,6 +241,7 @@ export class ModelInstance {
   private modelParts: { mesh: THREE.Mesh; name: string; visible: boolean }[] = [];
   private lastWord: number | null = null;
   private driven = false;
+  private victoryCostume?: ReturnType<typeof jensenVictory>;
   constructor(public ref: ModelRef | null) {}
 
   /** Dev only: a model with clips that is on screen with nothing playing and no part shown is in bind pose (a T-pose). */
@@ -284,6 +286,7 @@ export class ModelInstance {
       if (roleParts?.size) mesh.visible = roleParts.has(name);
       this.modelParts.push({ mesh, name, visible: mesh.visible });
     });
+    this.victoryCostume = jensenVictory(this.ref.model, inner, peeked.get(guestPortraits)?.scene);
     if (this.clips.length) this.mixer = new THREE.AnimationMixer(inner);
     return true;
   }
@@ -307,6 +310,7 @@ export class ModelInstance {
       if (role === this.role) { this.devCheck(); return; }
     }
     this.role = role;
+    this.victoryCostume?.(idx === this.ref?.anims?.victory);
     const next = this.mixer.clipAction(clip);
     if (next === this.action && this.posed < 0) return;
     const previous = this.action;
@@ -339,6 +343,7 @@ export class ModelInstance {
     const time = Math.max(0, frame / 30);
     this.action.time = loop && c.duration > 0 ? time % c.duration : Math.min(time, c.duration);
     this.mixer.update(0);
+    this.victoryCostume?.(clip === this.ref?.anims?.victory, frame);
     if (import.meta.env.DEV) { this.driven = true; this.devCheck(); }
   }
   private posed = -1;
@@ -373,6 +378,7 @@ export class ModelInstance {
         this.posed = -1;
         this.role = '';
       }
+      this.victoryCostume?.(false);
       this.showPart(part);
       this.model.visible = true;
       return true;
@@ -456,5 +462,7 @@ export function instance(ref: ModelRef | undefined, fallback: () => THREE.Object
 /** Preload a set of refs so instance() can build synchronously. */
 export async function ready(refs: (ModelRef | undefined)[]): Promise<void> {
   await loadCatalog();
-  await Promise.all(refs.filter((r): r is ModelRef => !!r).map((r) => track(r.model)));
+  const ids = new Set(refs.filter((r): r is ModelRef => !!r).map(r => r.model));
+  if ([...ids].some(hasJensenVictory)) ids.add(guestPortraits);
+  await Promise.all([...ids].map(track));
 }

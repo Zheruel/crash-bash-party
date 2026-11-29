@@ -139,11 +139,11 @@ def portraits():
 if __name__=='__main__':
     with TemporaryDirectory() as tmp:
         atlas=Path(tmp)/'face.png'
-        face=make_head(ART/'model.png',atlas)
+        face,neck=make_head(ART/'model.png',atlas)
         model=Model(atlas,'Elon Musk','tools/build_musk.py',texture_size=1024)
     model.doc['nodes'][model.nodes['Head']]['translation'][1]=.546
     body(model)
-    model.mesh('Head',face)
+    model.mesh('Head',face,neck)
     ground(model)
     tree=body_vertices()
     for donor,number in zip([*DONORS,922],[*range(BASE+1,PODIUM),PODIUM+1]):

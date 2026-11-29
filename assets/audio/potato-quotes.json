@@ -11,7 +11,11 @@
         "text": "I am an engineer on the React Data Team at Facebook, and previously I was an engineering manager at Netflix.",
         "title": "Lauren Tan on Junior to Senior",
         "url": "https://media.transistor.fm/0c81b8d6/611cdade.mp3"
-      }
+      },
+      "inspiration": [
+        "https://conf.react.dev/archive/2024",
+        "https://react.dev/blog/2024/05/22/react-conf-2024-recap"
+      ]
     }
   },
   "takes": [
@@ -35,12 +39,13 @@
     },
     {
       "file": "sfx/custom/potato/revert.mp3",
-      "text": "I reverted your comeback. Nice diff, though.",
+      "text": "I reverted your comeback. Check the commit history.",
       "synthetic": true,
       "recording": "parody",
       "cues": [
         2
-      ]
+      ],
+      "seed": 71
     },
     {
       "file": "sfx/custom/potato/blame.mp3",
@@ -108,6 +113,120 @@
         2
       ],
       "seed": 70
+    },
+    {
+      "file": "sfx/custom/potato/rerender.mp3",
+      "text": "Oh good. You rendered the whole fucking tree.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/fallback.mp3",
+      "text": "You lost to the loading spinner.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        7
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/hook-order.mp3",
+      "text": "Shit, my hooks!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        3,
+        5
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/cache-miss.mp3",
+      "text": "Cache miss!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        4,
+        6
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/suspend.mp3",
+      "text": "Suspend!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        12
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/committed.mp3",
+      "text": "Committed.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        13
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/hot-reload.mp3",
+      "text": "Hot reload!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        14
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/mine-now.mp3",
+      "text": "I own this crate.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        15
+      ],
+      "seed": 61
+    },
+    {
+      "file": "sfx/custom/potato/catch-this.mp3",
+      "text": "Catch this diff!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        16
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/fast-refresh.mp3",
+      "text": "Fast refresh!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        22,
+        24
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/skip-render.mp3",
+      "text": "Skip the render.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        23,
+        26
+      ]
+    },
+    {
+      "file": "sfx/custom/potato/dependencies.mp3",
+      "text": "Who put my trophy in the dependency array?",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        7,
+        27
+      ]
     }
   ]
 }

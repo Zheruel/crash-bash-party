@@ -68,7 +68,7 @@
       "synthetic": true,
       "recording": "parody",
       "cues": [
-        7,
+        2,
         27
       ]
     },
@@ -78,7 +78,7 @@
       "synthetic": true,
       "recording": "parody",
       "cues": [
-        7
+        2
       ]
     },
     {
@@ -87,6 +87,7 @@
       "synthetic": true,
       "recording": "parody",
       "cues": [
+        23,
         25
       ]
     },
@@ -107,6 +108,182 @@
       "cues": [
         2
       ]
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/jacket-stays-on.mp3",
+      "text": "They call me Jensen Hung. The jacket stays on.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        7
+      ],
+      "seed": 15
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/table-for-three.mp3",
+      "text": "Table for three. Put it on my graphics card.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        7
+      ],
+      "seed": 26
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/oven.mp3",
+      "text": "I baked a supercomputer. You burned the toast.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ],
+      "seed": 55
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/blackwell.mp3",
+      "text": "Careful! That Blackwell was my retirement plan.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        3,
+        4
+      ],
+      "seed": 69
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/ray-traced.mp3",
+      "text": "Ow! I felt that in ray tracing.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        5,
+        6
+      ],
+      "seed": 57
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/thermal.mp3",
+      "text": "Thermal throttling!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        3,
+        6
+      ],
+      "seed": 58
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/founders.mp3",
+      "text": "Founders edition!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        15
+      ],
+      "seed": 59
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/express.mp3",
+      "text": "Express shipping!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        16
+      ],
+      "seed": 60
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/overclock.mp3",
+      "text": "Overclock it!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        22,
+        24
+      ],
+      "seed": 61
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/digital.mp3",
+      "text": "My digital twin wants a rematch. Yours needs a reboot.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ],
+      "seed": 62
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/boost-clock.mp3",
+      "text": "Boost clock!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        12
+      ],
+      "seed": 18
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/socket.mp3",
+      "text": "Socketed!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        13
+      ],
+      "seed": 19
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/spin-up.mp3",
+      "text": "Spin up!",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        14
+      ],
+      "seed": 20
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/reservation.mp3",
+      "text": "Two dates. One reservation. Parallel processing.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        7
+      ],
+      "seed": 81
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/doorknob.mp3",
+      "text": "I own one tie. It lives on the doorknob.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2
+      ],
+      "seed": 72
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/collar.mp3",
+      "text": "Easy on the collar. I've got a date.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        4,
+        5
+      ],
+      "seed": 85
+    },
+    {
+      "file": "sfx/custom/jensen-hoard/wingman.mp3",
+      "text": "My wingman is a fucking supercomputer.",
+      "synthetic": true,
+      "recording": "parody",
+      "cues": [
+        2,
+        27
+      ],
+      "seed": 73
     }
   ]
 }

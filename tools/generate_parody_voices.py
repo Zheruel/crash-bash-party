@@ -1,6 +1,6 @@
 """Render the scripted arcade voices on Apple Silicon with the generate_stage_voices environment.
 
-Use --announcer for the four new name calls. To rebuild a character, pass its
+Use --announcer for the scripted roster and Top G name calls. To rebuild a character, pass its
 manifest key and the public interview audio identified in recordings.parody.
 The manifest stores the reference excerpt and the spoken text for each clip.
 """
@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 
 from generate_stage_voices import AUDIO, MODEL, REVISION, TRANSCRIPT, encode, load_model, make_reference, mx, np, write
 
-NAMES = {'potato': 'Potato!', 'tibo': 'Tee-bo!', 'dario-asmodeus': 'Dario Asmodeus!', 'jensen-hoard': 'Jensen Hoard!'}
+NAMES = {'potato': 'Potato!', 'tibo': 'Tee-bo!', 'dario-asmodeus': 'Dario Asmodeus!', 'jensen-hoard': 'Jensen Hung!'}
 
 
 def master(take, output):
@@ -61,6 +61,10 @@ def main():
             # This two-syllable read keeps Tibo's French pronunciation in the English announcer bank.
             render(model, [(AUDIO/'sfx/custom/tibo/name.mp3', 'Tee bow!')],
                    'english', reference, TRANSCRIPT, temp, True, seed=31)
+            render(model, [(AUDIO/'sfx/custom/jensen-hoard/name.mp3', NAMES['jensen-hoard'])],
+                   'english', reference, TRANSCRIPT, temp, True, seed=38)
+            render(model, [(AUDIO/'sfx/custom/top-g/name.mp3', 'Top G!')],
+                   'english', reference, TRANSCRIPT, temp, True, seed=15)
             return
         bank = json.loads((AUDIO/f'{args.key}-quotes.json').read_text())
         meta = bank['recordings']['parody']
@@ -75,7 +79,7 @@ def main():
         # Approved solo retakes use their original seed and batch size.
         for take in takes:
             if 'seed' in take:
-                render(model, [(AUDIO/take['file'], take['text'])], meta['language'], reference,
+                render(model, [(AUDIO/take['file'], take['text'])], take.get('language', meta['language']), reference,
                        ref['text'], temp, seed=take['seed'])
 
 

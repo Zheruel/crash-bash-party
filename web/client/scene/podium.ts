@@ -11,6 +11,7 @@ import { applyPose, ps1Pose } from '../games/ps1cam';
 import { sfx } from '../shell/sound';
 import { VOICE_VOL } from '../shell/voice';
 import type { Mode, Stage } from '../view';
+import { hasJensenVictory } from './jensenVictory';
 import { PodiumCam, type CamData, type CamOut } from './podiumCam';
 import { clamp01, ease, labelSprite } from './util';
 import { hudFace, type HudSprite } from '../ui/ps1hud';
@@ -475,7 +476,15 @@ export class PodiumScene implements Mode {
     stage.camera.aspect = innerWidth / Math.max(1, innerHeight);
   }
 
-  private poseOf(e: Entry, a: number) { if (e.actor) e.mi.pose(e.actor.clip, e.actor.at(a)); }
+  private poseOf(e: Entry, a: number) {
+    if (!e.actor) return;
+    const victory = e.mi.ref?.anims?.victory;
+    if (e.actor.live && !e.actor.lose && victory !== undefined && hasJensenVictory(e.mi.ref!.model)) {
+      e.mi.pose(victory, this.frame + a, true);
+    } else {
+      e.mi.pose(e.actor.clip, e.actor.at(a));
+    }
+  }
 
   /** One 30 Hz game frame. */
   private tick(d: PodiumData, audible = true) {

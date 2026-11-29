@@ -17,7 +17,7 @@ export const CHARACTERS = [
   fighter('dario-asmodeus', 'Dario Asmodeus', 7),
   fighter('scam-altman', 'Scam Altman', 3),
   fighter('bijan-bowen', 'Bijan Bowen', 4),
-  fighter('jensen-hoard', 'Jensen Hoard', 8),
+  fighter('jensen-hoard', 'Jensen Hung', 8),
   fighter('top-g', 'Top G', 6),
 ];
 
@@ -36,8 +36,8 @@ export function rigFamily(char: number, family: number = DISC_CHARACTER[char] ??
 /** Individual versus speaks the name at tick 31, then "wins", then the character reaction. */
 export const WINNER_NAME_FRAME = 31;
 const customNameTicks: Readonly<Record<string, number>> = {
-  potato: 28, tibo: 39, 'dario-asmodeus': 51, 'jensen-hoard': 42,
-  'scam-altman': 42, 'elon-musk': 35, 'top-g': 36, 'bijan-bowen': 44,
+  potato: 28, tibo: 39, 'dario-asmodeus': 51, 'jensen-hoard': 35,
+  'scam-altman': 42, 'elon-musk': 35, 'top-g': 33, 'bijan-bowen': 44,
 };
 export function winnerCheerFrame(char: number) {
   const id = CHARACTERS[char]?.id;

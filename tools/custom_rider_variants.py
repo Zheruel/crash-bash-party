@@ -275,6 +275,14 @@ def build(donor, number, body, *, base_model, rig_name="TopGRig", shoulder_x=76,
             continue
         nodes.append(dict(name=n['name'], mesh=len(meshes)))
         meshes.append(mesh)
+    # Rider limbs have independent sampled transforms. Keep the smoke origin
+    # in its original local space beneath the animated head on every mount.
+    for n in base['nodes']:
+        for child in n.get('children', []):
+            marker = base['nodes'][child]
+            if marker['name'] in ('CigarEmber', 'CigarSmokeScale') and n['name'] in parts:
+                nodes[parts[n['name']]].setdefault('children', []).append(len(nodes))
+                nodes.append(marker.copy())
     doc.update(nodes=nodes,meshes=meshes,scene=0,scenes=[dict(nodes=[len(nodes)])],animations=[])
     nodes.append(dict(name=rig_name,children=roots,scale=[1/1024]*3))
     if palette_nodes:

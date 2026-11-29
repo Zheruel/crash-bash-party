@@ -24,9 +24,11 @@ Bijan Bowen joined the playable roster with his green “influencer status” sw
 | Fighter | Original slot | Arcade character |
 | --- | --- | --- |
 | Potato (Lauren Tan) | Crash | Swears her way through code review and squashes rivals into one commit. |
-| Tibo (Thibault Sottiaux) | Tiny | Rations compute in French and sends losers home with a calculator. |
-| Dario Asmodeus (Dario Amodei) | Dingodile | A horned treasurer who pockets the arena coins and calls it alignment. |
-| Jensen Hoard (Jensen Huang) | Rilla Roo | Buys his own chip supply and checks his leather jacket after a win. |
+| Tibo (Thibault Sottiaux) | Tiny | Rations compute in English, with the occasional French outburst when a run goes sideways. |
+| Dario Asmodeus (Dario Amodei) | Dingodile | A cardigan-clad treasurer who pockets the arena coins and calls it alignment. |
+| Jensen Hung (Jensen Huang) | Rilla Roo | Celebrates with a lit Cuban cigar and an arm around each of his two dates. |
+
+See the [in-engine roster close-ups](../designs/party/playable-roster.jpg) and [Jensen’s Jungle Bash win](../designs/jensen-hoard/victory.mp4).
 
 The [soundboard](../assets/audio/character-lines.html) labels scripted parody and original recordings for each take. Scam Altman draws from both. Each synthetic voice’s manifest identifies its reference interview. The announcer has a separate voice.
 

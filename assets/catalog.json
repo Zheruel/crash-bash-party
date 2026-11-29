@@ -650,7 +650,7 @@
   },
   {
    "id": "jensen-hoard",
-   "name": "Jensen Hoard",
+   "name": "Jensen Hung",
    "model": 9801,
    "portrait": "portraits/jensen-hoard.png",
    "height": 1.745,
@@ -2606,7 +2606,10 @@
   },
   "podiumChar_jensen-hoard": {
    "model": 9812,
-   "scale": 0.9
+   "scale": 0.9,
+   "anims": {
+    "victory": 0
+   }
   }
  }
 }

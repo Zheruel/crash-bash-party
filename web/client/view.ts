@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { CigarSmoke } from './cigarSmoke';
 import { tickStageTextures } from './games/stageTexAnim';
 import type { GameEvent } from '../shared/types';
 import { nativeRaster } from './crash';
@@ -23,6 +24,7 @@ export interface Mode {
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
+  private smoke = new CigarSmoke(this.scene);
   readonly camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
   readonly assets = new HttpAssetSource();
   readonly ctx: RenderContext;
@@ -78,6 +80,7 @@ export class Stage {
   show(m: Mode | null) {
     if (this.gameShown) this.hideGame();
     if (m === this.mode) return;
+    this.smoke.clear();
     this.mode?.leave?.(this);
     for (const x of this.modes) x.root.visible = x === m;
     this.mode = m;
@@ -167,6 +170,7 @@ export class Stage {
   }
 
   unloadGame() {
+    this.smoke.clear();
     this.endLeadVoice();
     this.token++;
     if (this.game) {
@@ -231,6 +235,7 @@ export class Stage {
       this.camera.position.add(off);
       this.shakeAmt *= Math.exp(-dt * 7);
     } else this.shakeAmt = 0;
+    this.smoke.update(dt, this.camera);
     nativeRaster.value = this.gameShown;
     this.renderer.render(this.scene, this.camera);
     if (off) this.camera.position.sub(off);
