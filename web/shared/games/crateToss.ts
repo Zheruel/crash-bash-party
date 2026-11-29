@@ -61,9 +61,9 @@ const TAU = Math.PI * 2;
 // Movement rows 0x8009d318 / 0x8009d354. Characters 5..8 have a lower jump and carry faster.
 const WALK = 45, BOOT_BONUS = 20, ICE_ACC = 8, ICE_DEC = 4;
 const JUMP_CUT = 40, JUMP_FALL_MAX = 112;
-const PLAYER_R = 153, CRATE_R = 120, ARENA = 2048;
+const CRATE_R = 120, ARENA = 2048;
 const SPACE_KO_DEPTH = 0x180, SPACE_OBJECT_CULL = ARENA;
-const CRATE_H = 256, PLAYER_H = 700;
+const CRATE_H = 256;
 const PICK_REACH = 256, PICK_CONE = 0x280 / 4096 * TAU;     // FUN_800c1848: crate within 256 raw of the point 256 raw in front, +-56 deg
 // Per-character script lengths (pickup 0xf, throw 0x12, attack 0xa) and frame of throw event 0x13.
 const ACTIONS = [
@@ -74,7 +74,7 @@ export function ctActionTicks(char: number, action: number) {
   return (ACTIONS[char - 1] ?? ACTIONS[0])[action - 1];
 }
 const throwVoiceFrame = (char: number) => char === 5 ? 1 : ACTIONS[char - 1][3];
-const SPIN_R = 330, SPIN_DMG = 1, SPIN_KNOCK = 48;
+const SPIN_DMG = 1, SPIN_KNOCK = 48;
 // Throw table 0x8009e3b4: initial and maximum forward speed, drag, rise speed, vertical acceleration.
 const THROWS = [
   [113, 128, 6, 32, 9], [128, 128, 5, 40, 9], [144, 144, 5, 18, 8], [144, 144, 5, 18, 8],
@@ -233,7 +233,6 @@ function buildCells(w: World, variant: string): number[] {
   return cells;
 }
 const cellRaw = (i: number) => -0x780 + 0x100 * i;
-const cellOf = (x: number) => Math.floor(x / U / 256 + 10 + 1e-9) ; // grid column of a world x (0..19)
 function occupiedAt(w: World, ci: number, cj: number): boolean {
   // FUN_800bad70 reserves the four 256-unit spawn cells beneath each missing tile.
   if (!floorAt(D(w), cellRaw(ci - 2) * U, -cellRaw(cj - 2) * U)) return true;
@@ -1320,11 +1319,11 @@ function landedOn(w: World, d: Data, p: Body) {
     if (!s || s.s !== C_IDLE) continue;
     if (dist2(p.x, p.z, c.x, c.z) >= CRATE_R * U * 0.9 || Math.abs(p.y - (c.y + CRATE_H * U)) > 1e-3) continue;
     if (c.kind === 'nitro') { s.own = p.slot; destroy(w, d, c, -1); }
-    else if (c.kind === 'tnt') lightTnt(w, d, c, s);
+    else if (c.kind === 'tnt') lightTnt(w, c, s);
   }
 }
 
-function lightTnt(w: World, d: Data, c: Body, s: CS) {
+function lightTnt(w: World, c: Body, s: CS) {
   if (c.fall) return;
   c.fall = true; s.fuse = FUSE; c.m = FUSE / 30;
   emit(w, 'lit', c.x, c.z, -1, 1);
@@ -1353,7 +1352,7 @@ function pickUp(w: World, d: Data, p: Body, c: Body) {
   s.s = C_HELD; s.own = p.slot; c.cd = p.slot + 1; c.dash = 0;
   p.face = Math.atan2(c.x - p.x, c.z - p.z); d.f8[p.slot] = snap8(p.face);
   d.st[p.slot] = ST_PICK; d.stT[p.slot] = ctActionTicks(d.char?.[p.slot] ?? 1, 1); d.act[p.slot] = 1;
-  if (c.kind === 'tnt') lightTnt(w, d, c, s);
+  if (c.kind === 'tnt') lightTnt(w, c, s);
   emit(w, 'grab', c.x, c.z, p.slot, 1);
 }
 
@@ -1443,7 +1442,7 @@ function kickCrate(w: World, d: Data, c: Body, s: CS, by: number, ang: number, k
   const lit = c.kind === 'tnt' && c.fall;
   s.s = C_SLIDE; s.own = by; s.kc = kickChar; s.hv = longKick(kickChar) ? 112 : 80; s.dx = Math.sin(a); s.dz = Math.cos(a); s.kt = 2; s.t = 0;
   c.dash = 2;
-  if (c.kind === 'tnt' && !lit) lightTnt(w, d, c, s);
+  if (c.kind === 'tnt' && !lit) lightTnt(w, c, s);
   else cue(w, 0x3f9, c.x, c.z, true, c.y);
 }
 
@@ -1579,7 +1578,7 @@ function strike(w: World, d: Data, c: Body, s: CS): boolean {
     if (dist2(o.x, o.z, c.x, c.z) < 256 * U) {
       // The struck crate gets flag 8 or 2 without an owner: nitro explodes, TNT lights, wood stays put.
       if (o.kind === 'nitro') destroy(w, d, o, -1);
-      else if (o.kind === 'tnt') lightTnt(w, d, o, os);
+      else if (o.kind === 'tnt') lightTnt(w, o, os);
       return true;
     }
   }

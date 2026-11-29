@@ -1,4 +1,4 @@
-import { CHARACTERS, type Look } from '../../shared/look';
+import { CHARACTERS, sanitizeLook, type Look } from '../../shared/look';
 import { sfx } from '../shell/sound';
 import { $, esc } from './dom';
 import { LookPicker, PICKABLE } from './picker';
@@ -17,7 +17,7 @@ const store = {
     try {
       const o = JSON.parse(localStorage.getItem('cbp-profile') ?? '{}');
       const ch = Number(o.look?.char) || 0;
-      return { name: String(o.name ?? ''), look: { char: PICKABLE.includes(ch) ? ch : 0, color: Number(o.look?.color) || 0 } };
+      return { name: String(o.name ?? ''), look: sanitizeLook({ char: ch, color: Number(o.look?.color) }) };
     } catch { return { name: '', look: { char: PICKABLE[Math.floor(Math.random() * PICKABLE.length)], color: Math.floor(Math.random() * 8) } }; }
   },
   set(p: Profile) { try { localStorage.setItem('cbp-profile', JSON.stringify(p)); } catch { /* ignore */ } },
@@ -50,7 +50,7 @@ export class TitleScreen {
     this.el.querySelector<HTMLDialogElement>('dialog[open]')?.close();
     this.el.classList.remove('hidden');
     this.el.innerHTML = `
-      <div class="brand"><img class="logo" src="${LOGO}" alt="Crash Bash"></div>
+      <div class="brand"><img class="logo" src="${LOGO}" alt="Crash Party Bash"></div>
       <div class="hero-caption" aria-hidden="true"><strong class="gt wh"></strong></div>
       <section class="setup" aria-label="Party setup">
         <div id="pickerhost"></div>

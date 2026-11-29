@@ -124,6 +124,8 @@ Nothing was listened to by a human.
 * Scripts can name another character's id (Keg Kaboom: Cortex's jump is Tiny's 0x138, Dingodile's landing is Tiny's 0x139).
 
 ## Announcer
+
+* The “Crash Party Bash!” call keeps “Crash!” and “Bash!” from the disc’s [title shout](../assets/audio/sfx/0273/4.mp3). The middle “Party!” is a custom announcer take generated with that shout as its voice reference. The title music plays on the music bus underneath the three-word reveal and rises to menu level when the intro finishes or is skipped.
 * Banks 0276 (menus), 0277 (adventure), 0278 (versus) share ids 0x190-0x195 (menu blips), 0x19b-0x19f (horn, cup jingles) and
   0x1a4-0x1a7 = "one", "two", "three", "GO". 0277 adds 0x1b8-0x1bb "you", "win", "lose", "time up"; 0278 adds 0x1ae "team", 0x1af
   "tie" (the draw call), 0x1b0 "wins", 0x1b1, 0x1b2. Transcribed with faster-whisper; there is no other speech in them.
@@ -138,7 +140,7 @@ Nothing was listened to by a human.
   0x38d. CPUs get the seat sound only. The line is the character's own voice from the titles bank 0273, not the announcer:
   engine 1-8 -> ids 910, 911, 913, 912, 916, 917, 914, 915 = the win reaction of Crash, Coco, Tiny and Koala Kong and the taunt of
   Cortex, Brio, Dingodile and Rilla Roo. Emulator captures of all eight confirms match these samples (correlation 0.4-0.75 under the
-  menu music, on the press); `confirmHero` plays them, and the capture of our app correlates 0.69-0.77 with the emulator's.
+  menu music, on the press). In the browser game, creating or joining a party plays the announcer’s name call for the selected character.
 * Menu blips (`Sfx` in `sound.ts`): the titles / level-select / options code (`FUN_800babec`, `FUN_8008f554`, `FUN_80090e20`) keys
   0x190 on every cursor step, 0x192 on a confirm and 0x195 on back, all at 0x1000 / 0x1e00 without a position. They are the
   one-shot samples `sfx/0274/1.mp3`, `sfx/0274/2.mp3` and `sfx/0272/7.mp3`. The client plays exactly these for its own menus
@@ -159,14 +161,13 @@ Nothing was listened to by a human.
   The spread between tracks is real: the tracks are normalised to one RMS when rendered.
 * `VOICE_VOL` is the one level of every voice and announcer cue in `voice.ts`.
 
-## Custom characters (Big Stein, Top G)
-Both characters run Cortex's scripts (engine 3). Big Stein's character cues use excerpts of Jeffrey Epstein speaking in the Steve Bannon interview, release file EFTA01600824. The in-game announcer still calls his roster name. Top G uses Andrew Tate’s own recordings from [Reuniting the World](https://substack.cobratate.com/p/andrew-tate-on-reuniting-the-world) and [Learning the Fastest Way](https://substack.cobratate.com/p/andrew-tate-on-learning-the-fastest).
+## Top G
 
-The Big Stein runtime reads `assets/audio/stein-quotes.json` for its take assignments. The manifest records the source video, in/out points in seconds, and mastering levels. Run `python3 tools/cut_stein_quotes.py path/to/EFTA01600824.mp4` to recut the speech and `python3 tools/build_voice_review.py` to refresh the standalone [Crash comparison](../assets/audio/voice-review.html). [Source footage and transcript](https://tommycarstensen.com/epstein/data/transcripts/EFTA01600824.html)
+Top G runs Cortex's scripts (engine 3). His character cues use Andrew Tate’s recordings from [Reuniting the World](https://substack.cobratate.com/p/andrew-tate-on-reuniting-the-world) and [Learning the Fastest Way](https://substack.cobratate.com/p/andrew-tate-on-learning-the-fastest).
 
-Top G’s cut list is in `assets/audio/tate-quotes.json`. To rebuild, pass local copies of its two source audio files to `python3 tools/cut_tate_quotes.py --reuniting reuniting.mp3 --learning learning.mp3`, then run `python3 tools/build_voice_review.py`. The listening page keeps separate review picks for Top G and Big Stein.
+The cut list in `assets/audio/tate-quotes.json` records each cue’s source, in/out points and mastering levels. To rebuild the clips, run `python3 tools/cut_tate_quotes.py --reuniting reuniting.mp3 --learning learning.mp3` with local copies of the recordings. Then run `python3 tools/build_voice_review.py` to rebuild the standalone [Top G and Crash listening page](../assets/audio/voice-review.html).
 
-Cue 1 is the announcer, 2 is taunt and select, 3–6 are hits, and 7 is the winner's reaction. The movement cues cover jump, land, spin, pickup and throw (0xc–0x10), dash start, call and dash (0x16–0x18), and the Polar victory beats (0x19–0x1b). The on-foot Polar dash uses 0x1a for a custom rider. Footsteps and landing impacts come from Cortex's bank. The original leaves defeats and draws silent.
+Cue 1 is the announcer’s name call, 2 is the taunt, 3–6 are hits, and 7 is the winner's reaction. The movement cues cover jump, land, spin, pickup and throw (0xc–0x10), dash start, call and dash (0x16–0x18), and the Polar victory beats (0x19–0x1b). The on-foot Polar dash uses 0x1a for a custom rider. Footsteps and landing impacts come from Cortex's bank. The original leaves defeats and draws silent.
 
 ## Not rendered / unknown
 * seq0 of every t10/t14 (identical 786-event single-channel sequence, program 0 of each bank, 12384 ticks): purpose unknown.

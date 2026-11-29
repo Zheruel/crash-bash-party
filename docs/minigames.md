@@ -36,7 +36,7 @@ names, rules, controls and level variants follow the disc (text files 0141-0152,
 ## Ballistix (`ballDefence`)
 
 Ported from the real code (`re/notes/ballistix.md`), 30 Hz, all constants per frame in disc units (256 u = 1 sim unit, sim z = -game z).
-Four ships guard a goal each: slot 0 bottom, 1 top, 2 right, 3 left (`BD_NORMALS`). A ball over your line costs 1 point (start score: CRASHBALL 15,
+Four ships guard a goal each: slot 0 bottom, 1 top, 2 right, 3 left. A ball over your line costs 1 point (start score: CRASHBALL 15,
 BEACH BALL 12, N.BALLISM 20, SKY BALLS 20); at 0 your goal is walled up and your ship dies; last ship with points wins (timeout 240 s: most points).
 Ship slides along its wall (max 0x68/frame, 0xa0 with a shoulder button; accel 0x22, decay 0x12) and is pushed out of the corner bumpers.
 On a QWERTY keyboard, use **← / →** at the top and bottom goals or **↑ / ↓** at either side goal. Hold **E** to boost on all four stages. **Z** kicks (4-frame sweep, cooldown grows 30 frames per kick up to 90, a hit clears it). **C** taunts from idle. In Beach Ball, hold **X** to catch and release it to fire (0xe0, auto-release after 0x96 frames).
@@ -84,7 +84,7 @@ Variants: **pogo** plain. **agogo** pockets of <= 20 squares walled in by your c
 Bodies: `player` (x/z/y already follow the hop arc, `face` = hop direction), `crate` (cash), `power` (`cd` 1 missile / 2 arrow / 3 boots), `missile`.
 Events: `paint` (`s`, `v` size, `o` = 1 if it stole), `cash` (`s`, `v` squares banked), `crate`, `power`, `pickup` (`v` item), `missile`, `arrow`
 (`v` 0 row / 1 column), `hit` (missile; `o` owner), `stun`, `wipe`, `capture`, `fizzle`, `bump`.
-HUD: banked `score[slot]`, painted `tileCounts(data)[slot]`.
+The HUD shows each seat’s banked score as it counts up after a cash-in.
 
 ## Tank Wars (`tankArena`)
 

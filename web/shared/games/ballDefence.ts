@@ -23,11 +23,10 @@ import { ps1SqrtQ6 } from '../ps1Sqrt'; // FUN_80032490
  */
 import { addBody, discRandomInt, discRandomState, emit } from '../physics';
 import { DISC_CHARACTER } from '../look';
-import { DT, IDLE, MAX_SEATS, type Body, type InputState, type MiniGame, type World } from '../types';
+import { DT, IDLE, MAX_SEATS, type InputState, type MiniGame, type World } from '../types';
 import { pickVariant } from './common';
 
 export const BD_U = 256; // disc units per sim unit
-export const BD_K = 4;
 export const BD_HALF = 9; // legacy: arena half size in sim units (0x900 / 256 = 9)
 export const BD_BALL_R = 0.5; // 128 u
 export const BD_TRAIL_LENGTH = 6;
@@ -36,8 +35,6 @@ export interface CrashballFlash { tick: number; x: number; y: number; z: number 
 export const BD_SHIP_R = 1.35; // body sphere 345 u
 export const BD_START_BY: Record<string, number> = { crashball: 15, beach: 12, nballism: 20, sky: 20 };
 export const BD_START = 15;
-/** Outward normal of each slot's goal in sim space: 0 bottom(+z), 1 top(-z), 2 right(+x), 3 left(-x) */
-export const BD_NORMALS: [number, number][] = [[0, 1], [0, -1], [1, 0], [-1, 0]];
 
 export const BD_VARIANTS = [
   { id: 'crashball', name: 'CRASHBALL' },
@@ -278,7 +275,6 @@ export function ballistixOpeningFrame(ticksLeft: number) {
   return openingFrames[Math.max(0, index)];
 }
 
-const V = (w: World) => (w.data as Data).variant;
 const bumpers = (d: Data) => BD_BUMPERS[d.variant];
 const isSky = (d: Data) => d.variant === 'sky';
 const nBalls = (d: Data) => d.balls.length;
@@ -421,7 +417,7 @@ export const ballDefence: MiniGame = {
     mirror(w, d);
   },
 
-  step(w, inputs, dt) {
+  step(w, inputs) {
     const d = w.data as Data;
     const alive = living(d);
     const playVictory = simulatesVictory(d);
@@ -1277,20 +1273,20 @@ function ballFrame(w: World, d: Data, b: Ball) {
       const down = vertical(w, d, b);
       if (down && (b.fl & 0x400)) {
         const n = circleHit(w, d, b, BR);
-        if (n !== -1) bounce(w, d, b, n);
+        if (n !== -1) bounce(w, b, n);
         const g = goalSide(d, b, false);
         if (g !== -1) {
           b.y += 96; // The airborne goal branch exits at the bottom-of-ball probe.
-          goal(w, d, b, g, 4);
+          goal(d, b, g, 4);
         }
       }
       break;
     }
     case 1: {
       const n = circleHit(w, d, b, BR);
-      if (n !== -1) bounce(w, d, b, n);
+      if (n !== -1) bounce(w, b, n);
       const g = goalSide(d, b, false);
-      if (g !== -1) goal(w, d, b, g, 8);
+      if (g !== -1) goal(d, b, g, 8);
       else {
         applyPush(d, b);
         b.y = ballistixFloor(d.tilt, b.x, b.z) - 96;
@@ -1299,7 +1295,7 @@ function ballFrame(w: World, d: Data, b: Ball) {
     }
     case 2:
       if (beach) b.fl |= BEACH_CAUGHT;
-      separateHeldBall(w, d, b, BR);
+      separateHeldBall(d, b, BR);
       break;
     case 4:
     case 0x11: {
@@ -1352,7 +1348,7 @@ function ballRotation(b: Ball) {
 }
 
 /** FUN_800bb924: balls held at the bumper avoid corner obstacles and spread out around the capture ring. */
-function separateHeldBall(w: World, d: Data, b: Ball, radius: number) {
+function separateHeldBall(d: Data, b: Ball, radius: number) {
   const pl = d.pl[b.who];
   if (!pl) return;
   const marker = hullPoint(pl, 0, 2, 145);
@@ -1451,7 +1447,7 @@ function vertical(w: World, d: Data, b: Ball): boolean {
   return true;
 }
 
-function bounce(w: World, d: Data, b: Ball, n: number) {
+function bounce(w: World, b: Ball, n: number) {
   let D = adiff((b.h + 0x800) & 4095, n);
   if (Math.abs(D) < 8) D = rnd(w, 0x10) + 8;
   b.h = (n + D) & 4095;
@@ -1534,7 +1530,7 @@ function skyTiltState(d: Data, sk: NonNullable<Data['sky']>) {
   d.tilt = tilt;
 }
 
-function goal(w: World, d: Data, b: Ball, side: number, tm: number) {
+function goal(d: Data, b: Ball, side: number, tm: number) {
   b.who = side;
   b.sink = 0;
   // The goal light's blink timer starts as the ball crosses the line, not when the point is taken.

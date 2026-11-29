@@ -4,7 +4,7 @@ import { createPogoResult, finishPogoHop, tickPogoResultObjects, tidx, tilePaint
 import { cloneWorld, createWorld, stepWorld } from '../shared/sim';
 import type { World } from '../shared/types';
 
-const seats = [8, 9, 2, 1].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
+const seats = [8, 4, 2, 1].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
 function place(w: World, slot: number, x: number, z: number) {
   const d = w.data;
   d.fx[slot] = d.px[slot] = d.tx[slot] = x;

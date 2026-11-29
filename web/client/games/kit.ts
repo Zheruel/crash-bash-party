@@ -79,13 +79,6 @@ export function fitObject(obj: THREE.Object3D, size: number, mode: 'width' | 'he
   return wrap;
 }
 
-/** Catalog prop fitted to `size`, or the procedural fallback. */
-export function propObject(name: string, size: number, fallback: () => THREE.Object3D, mode: 'width' | 'height' = 'width'): THREE.Object3D {
-  const inst = catalogInstance(getCatalog().props[name]);
-  if (!inst) return fallback();
-  return fitObject(inst.root, size, mode);
-}
-export const hasProp = (name: string) => !!getCatalog().props[name];
 
 // ---------------------------------------------------------------- procedural textures
 
@@ -99,14 +92,6 @@ export function canvasTexture(size: number, draw: (g: CanvasRenderingContext2D, 
   if (nearest) { t.magFilter = THREE.NearestFilter; }
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
   return t;
-}
-
-/** Two-tone checker (n x n cells per texture). */
-export function checkerTexture(a: string, b: string, n = 2, repeat: [number, number] = [1, 1]): THREE.CanvasTexture {
-  return canvasTexture(64, (g, s) => {
-    const c = s / n;
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { g.fillStyle = (x + y) % 2 ? b : a; g.fillRect(x * c, y * c, c, c); }
-  }, repeat);
 }
 
 /** Wooden Crash crate face. */
@@ -142,20 +127,6 @@ export function makeCrate(size = 1.1, mark: 'x' | 'tnt' | 'steel' | 'nitro' = 'x
   const frame = mark === 'tnt' ? '#7a1c10' : mark === 'nitro' ? '#1c6a1a' : mark === 'steel' ? '#5a6674' : '#7a4a1c';
   const m = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), new THREE.MeshStandardMaterial({ map: crateTexture(base, frame, mark), roughness: 0.8 }));
   m.position.y = size / 2;
-  g.add(m);
-  return g;
-}
-
-export function makeBall(r: number): THREE.Object3D {
-  const g = new THREE.Group();
-  const tex = canvasTexture(128, (c, s) => {
-    const cols = ['#ff4f5a', '#ffffff', '#3fa7ff', '#ffffff', '#ffd23f', '#ffffff'];
-    const w = s / cols.length;
-    cols.forEach((col, i) => { c.fillStyle = col; c.fillRect(i * w, 0, w + 1, s); });
-  }, undefined, false);
-  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35, emissive: 0x221100, emissiveIntensity: 0.35 }));
-  m.name = 'spin';
-  m.position.y = r;
   g.add(m);
   return g;
 }
@@ -375,7 +346,6 @@ export class Actor {
   hitT = 0;
   private actionT = 0;
   face: number;
-  private fx: Fx;
   private px: number; private pz: number; private py: number;
   private speed = 0;
   private proc: boolean;
@@ -393,7 +363,6 @@ export class Actor {
     this.engineChar = DISC_CHARACTER[kit.look(b.slot).char] ?? 1;
     this.baseScale = parts.scale ?? 1.25;
     this.inst = parts.inst;
-    this.fx = kit.fx;
     this.proc = isProcedural(parts.inst);
     this.steady = !!parts.steady;
     this.extra = parts.extra;
@@ -508,9 +477,6 @@ export class Actor {
   }
 }
 
-/** Convenience used by the views: standard HUD "♥♥♥" style strings. */
-export const hearts = (n: number, max = 3) => (n > 0 ? '♥'.repeat(Math.min(n, max)) : 'OUT');
-
 /** sim variant id -> catalog arena key suffix, where they differ */
 const ARENA_ALIAS: Record<string, string> = { beach: 'beachBall', sky: 'skyBalls', tilt: 'tiltPanic', polar: 'polarPanic', melt: 'meltPanic', manic: 'manicPanic', pogo: 'pogoPainter', agogo: 'pogoAGogo', elpogoloco: 'elPogoLoco', padlock: 'pogoPadlock', dante: 'dantesDash' };
 
@@ -540,56 +506,4 @@ export function catalogArena(gameId: string, variant?: string): THREE.Group | nu
   });
   g.name = 'catalogArena';
   return g;
-}
-
-/** Billboard sprite whose text can change (scores, counters). Redraws only when the text changes. */
-export class TextSprite {
-  readonly sprite: THREE.Sprite;
-  private c = document.createElement('canvas');
-  private g: CanvasRenderingContext2D;
-  private tex: THREE.CanvasTexture;
-  private cur = '';
-  constructor(private color: string, size = 0.8, private font = '900 64px system-ui, "Arial Black", sans-serif') {
-    this.c.width = 256; this.c.height = 96;
-    this.g = this.c.getContext('2d')!;
-    this.tex = new THREE.CanvasTexture(this.c);
-    this.tex.colorSpace = THREE.SRGBColorSpace;
-    this.sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.tex, transparent: true, depthTest: false, depthWrite: false }));
-    this.sprite.scale.set(size * (256 / 96), size, 1);
-    this.sprite.renderOrder = 40;
-    this.sprite.userData.keepMap = false;
-  }
-  set(text: string, color = this.color) {
-    const key = text + color;
-    if (key === this.cur) return;
-    this.cur = key;
-    const g = this.g;
-    g.clearRect(0, 0, 256, 96);
-    g.font = this.font; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineWidth = 12; g.lineJoin = 'round'; g.strokeStyle = 'rgba(15,10,25,0.95)';
-    g.strokeText(text, 128, 50);
-    g.fillStyle = color;
-    g.fillText(text, 128, 50);
-    this.tex.needsUpdate = true;
-  }
-}
-
-
-/** Camera-facing health bar (two colour sprites). Add .group to the scene; call set(frac). */
-export class HpBar {
-  readonly group = new THREE.Group();
-  private bar: THREE.Sprite;
-  constructor(public w = 1.8) {
-    const back = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x14141c, depthTest: false, transparent: true, opacity: 0.85 }));
-    back.scale.set(w + 0.1, 0.34, 1); back.renderOrder = 40;
-    this.bar = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x4ade80, depthTest: false }));
-    this.bar.scale.set(w, 0.22, 1); this.bar.renderOrder = 41; this.bar.position.z = 0.01;
-    this.group.add(back, this.bar);
-  }
-  set(f: number) {
-    f = Math.max(0, Math.min(1, f));
-    this.bar.scale.x = Math.max(0.001, this.w * f);
-    this.bar.position.x = -this.w / 2 + (this.w / 2) * f;
-    (this.bar.material as THREE.SpriteMaterial).color.set(f > 0.5 ? 0x4ade80 : f > 0.25 ? 0xfacc15 : 0xf43f5e);
-  }
 }

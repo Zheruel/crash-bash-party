@@ -10,7 +10,7 @@ const step = (w: World, fire = false) => stepWorld(w, tankArena, [{ ...IDLE, a: 
 // USA L5–L8. The mixed-room AI has 52 cooldown ticks left before the first live step.
 for (const variant of variants) {
   const swamp = variant === 'swamp';
-  const looks = [0, 0, 8, 9];
+  const looks = [0, 0, 8, 4];
   for (const level of [0, 1, 2]) {
     const lineup = looks.map((char, slot) => ({ char, slot, level, bot: slot > 0, name: String(slot) }));
     const w = createWorld(tankArena, lineup, [], 42, variant);

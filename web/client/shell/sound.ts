@@ -37,7 +37,7 @@ class SoundSystem {
   vol = { music: 0.6, sfx: 0.8 };
   // music
   private want: string | null = null;
-  private wantRoundMusic = false;
+  private musicScope?: 'intro' | 'round';
   private cur: { key: string; src: AudioBufferSourceNode; gain: GainNode; resultGain: GainNode } | null = null;
   private resultDuckUntil: number | null = null;
   private buffers = new Map<string, Promise<AudioBuffer | null>>();
@@ -90,10 +90,15 @@ class SoundSystem {
   }
 
   /** Switch background music (null = silence). Only arena music takes the round-result gain. */
-  music(key: string | null, scope?: 'round') {
+  music(key: string | null, scope?: 'intro' | 'round') {
+    const leavingIntro = this.musicScope === 'intro' && scope !== 'intro' && key === this.cur?.key;
     this.want = key;
-    this.wantRoundMusic = scope === 'round';
-    this.updateResultGain();
+    this.musicScope = scope;
+    if (leavingIntro && this.cur && this.ctx) {
+      const gain = this.cur.resultGain.gain;
+      gain.setValueAtTime(gain.value, this.ctx.currentTime);
+      gain.linearRampToValueAtTime(1, this.ctx.currentTime + 0.6);
+    } else this.updateResultGain();
     void this.applyMusic();
   }
 
@@ -117,9 +122,10 @@ class SoundSystem {
 
   private setResultGain(gain: AudioParam) {
     const t = this.ctx!.currentTime;
-    const remaining = this.wantRoundMusic && this.resultDuckUntil !== null ? this.resultDuckUntil - performance.now() : 0;
+    const remaining = this.musicScope === 'round' && this.resultDuckUntil !== null ? this.resultDuckUntil - performance.now() : 0;
     gain.cancelScheduledValues(t);
-    gain.setValueAtTime(remaining > 0 ? RESULT_MUSIC_GAIN : 1, t);
+    const level = this.musicScope === 'intro' ? 0.62 : 1;
+    gain.setValueAtTime(remaining > 0 ? RESULT_MUSIC_GAIN : level, t);
     if (remaining > 0 && Number.isFinite(remaining)) gain.setValueAtTime(1, t + remaining / 1000);
   }
 
@@ -182,19 +188,23 @@ class SoundSystem {
    */
   playFile(path: string, vol = 0.8, late = false, rate = 1): boolean {
     const c = this.ctx;
-    if (!c || this.muted || !this.sfxBus) return false;
+    const bus = this.sfxBus;
+    if (!c || this.muted || !bus) return false;
     let p = this.buffers.get(path);
     if (!p) { const q = this.loadBuffer(path); if (!late) return false; p = q; }
     void p.then((b) => {
-      if (!b || !this.sfxBus) return;
+      if (!b || this.muted) return;
       const s = c.createBufferSource(), g = c.createGain();
       s.buffer = b; g.gain.value = vol;
       if (rate !== 1) s.playbackRate.value = rate;
-      s.connect(g).connect(this.sfxBus);
+      s.connect(g).connect(bus);
       s.start();
     });
     return true;
   }
+
+  /** Match a media element to the effect bus and master gain. */
+  effectVolume(volume: number) { return this.vol.sfx * SFX_TRIM * 0.5 * volume; }
 
   /** Decode once while the arena loads so the first cue keeps its place in the sequence. */
   preloadFile(path: string) {

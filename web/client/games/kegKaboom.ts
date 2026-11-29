@@ -26,9 +26,6 @@ const S = 3.398;
 const MAX_FIRE = 600;
 const MAX_NODES = 1000;
 
-/** Camera fitted to the real frame (image-difference search), arena recentred on its floor: sim units. */
-export const KK_CAM = { pos: [1.2, 9.552, 17.82] as [number, number, number], look: [1.204, 1.688, -0.508] as [number, number, number], fov: 43.76, aspect: 4 / 3 };
-
 /** Sky card (sunset gradient with the sun) hung far behind the hills. */
 const SKY = { pos: [18, 3, -70] as [number, number, number], k: 2.6 };
 const KEG_PROPS = ['kkBarrel', 'kkBarrelGold', 'kkBarrelSilver'];

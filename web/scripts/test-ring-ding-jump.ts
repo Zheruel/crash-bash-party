@@ -65,7 +65,7 @@ function sample({ w, d, p }: ReturnType<typeof room>, slot: number, profile: Pro
   assert.equal(p.jumpAt, w.tick - frame);
 }
 
-for (const [slot, char] of [0, 6, 8, 9].entries()) {
+for (const [slot, char] of [0, 6, 8, 4].entries()) {
   const run = room(slot, char);
   const boots = room(slot, char);
   boots.p.pu = 0x13; boots.p.put = 240;
@@ -91,7 +91,7 @@ for (const [slot, char] of [0, 6, 8, 9].entries()) {
 }
 
 for (let slot = 0; slot < 4; slot++) {
-  const run = room(slot, [6, 8, 9, 1][slot], true);
+  const run = room(slot, [6, 8, 4, 1][slot], true);
   const { d, p, tick, balloon } = run;
   p.x = p.z = 0; // isolate the CPU pad sequence on the hub
   d.P[(slot + 1) % 4]!.x = -1800;

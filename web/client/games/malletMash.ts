@@ -21,11 +21,8 @@ const S = 3.398;
 const PACK = 343;
 /** Held-item height per look (table 0x800b9594 by engine char: crash coco tiny dingodile cortex brio koala rilla), game units. */
 const HEAD: Partial<Record<string, number>> = {
-  crash: 576, coco: 640, tiny: 768, dingodile: 704, cortex: 512, brio: 608, koala: 640, rilla: 832, 'big-stein': 608,
+  crash: 576, coco: 640, tiny: 768, dingodile: 704, cortex: 512, brio: 608, koala: 640, rilla: 832,
 };
-
-/** Camera fitted to the real frame (image-difference search on the disc's own intro frame), in sim units (raw x 3.398). */
-export const MM_CAM = { pos: [0.325, 8.477, 17.894] as [number, number, number], look: [0.339, 1.173, -0.106] as [number, number, number], fov: 43.2, aspect: 4 / 3 };
 
 /** Hanging banners and the wooden hatch sit where the real game places them (found by overlaying on the real frame). */
 const BANNERS: { prop: string; pos: [number, number, number]; yaw: number }[] = [

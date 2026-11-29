@@ -590,7 +590,7 @@ export function createTilePainterView(): ClientMiniGame {
       kit.fx.update(dt);
     },
 
-    onEvent(ctx, e) {
+    onEvent(_ctx, e) {
       if (!kit) return;
       if (e.k === 'jump' || e.k === 'land' || e.k === 'hit') return;
       if (kit.baseEvent(e)) return;

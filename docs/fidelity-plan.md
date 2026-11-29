@@ -15,8 +15,6 @@ Goal: every mini-game looks, feels and plays like the real Crash Bash level it r
 5. **Rules/HUD info**: match the real rules + what the real HUD shows (score/health per player in the corners).
 6. **Verify**: side-by-side screenshots ours vs real for every variant; iterate until a Crash Bash player would not notice.
 
-## Ownership (to avoid conflicts)
-Each agent owns only: shared/games/<id>.ts, client/games/<id>.ts, assets/stages/<id>.json, docs/reference/<id>/.
-Shared helpers (client/games/kit.ts, fx.ts, characters.ts, crash.ts, shared/physics.ts) are read-only — copy what you need
-into your own file. Each agent runs its own emulator driver (DRV_PORT/EMU_OUT env) and own dev ports.
-Keep sims deterministic (world.rng only) and `npm run test:loopback` passing.
+## Verification
+
+Keep simulations deterministic by using `world.rng` for gameplay randomness. Run `npm run test:loopback` from `web/` after changing game rules. The per-game checks live in [web/scripts](../web/scripts), alongside the disc decoder checks. For emulator capture setup, see the [stage research notes](stages-notes.md#emulator-toolsemu).

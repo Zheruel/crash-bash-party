@@ -5,7 +5,7 @@ import { ballDefence, ballistixFloor, BD_U, stepBallistixResultArena, type Balli
 import { cloneWorld, createWorld, roundOver, stepWorld } from '../shared/sim';
 import type { World } from '../shared/types';
 
-const seats = [6, 1, 8, 9].map((char, slot) => ({ slot, char, bot: false }));
+const seats = [6, 1, 8, 4].map((char, slot) => ({ slot, char, bot: false }));
 
 for (const variant of ['crashball', 'beach', 'nballism', 'sky']) {
   const w = createWorld(ballDefence, seats, [], 47, variant);

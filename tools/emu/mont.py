@@ -1,5 +1,4 @@
 import sys
-sys.path.insert(0,'/private/tmp/claude-501/-Users-tinzeljar-Documents-crash-bash/0b16b027-8169-4540-9159-32d3215a93f5/scratchpad/pylib')
 from PIL import Image, ImageDraw
 # usage: mont.py out.png cols name1 name2 ...
 out,cols=sys.argv[1],int(sys.argv[2]); names=sys.argv[3:]

@@ -4,7 +4,6 @@
 // 0x8009e080 + engineChar*8 (rand(4)), the same in every level dump. tools/sfx_pitch.py builds
 // assets/audio/voices.json {families, ids} and pitch.json from the VABs. Proofs: docs/audio.md.
 import tateQuotes from '../../../assets/audio/tate-quotes.json';
-import steinQuotes from '../../../assets/audio/stein-quotes.json';
 import { sfx, sfxRate } from './sound';
 import { CHARACTERS, DISC_CHARACTER, WINNER_NAME_FRAME, winnerCheerFrame } from '../../shared/look';
 import { ASSET_BASE } from '../crash';
@@ -34,47 +33,17 @@ function load() {
 }
 
 const engineOf = (char: number) => ENGINE[((char % CHARACTERS.length) + CHARACTERS.length) % CHARACTERS.length] ?? 1;
-const characterId = (char: number) => CHARACTERS[char]?.id;
+const isTopG = (char: number) => CHARACTERS[char]?.id === 'top-g';
 
-interface CustomVoices {
-  announcement: { file: string };
-  /** Hit ids 3-6, one take each. */
-  hits: string[];
-  /** Takes per block-relative cue id. A cue with several takes plays one at random. */
-  cues: Partial<Record<number, string[]>>;
-  /** Round-result lines. The disc voices no loser or draw for any character, so nothing keys these yet. */
-  results: { lose: string[]; draw: string[] };
-}
+// Top G runs Cortex's scripts. Recorded lines replace the voiced cues and Cortex's bank supplies the foley.
+const tateCues: Partial<Record<number, string[]>> = { 1: ['sfx/custom/top-g/name.mp3'] };
+for (const take of tateQuotes.takes) (tateCues[take.cue] ??= []).push(take.file);
 
-// The source recordings are levelled per cue, so they play at
-// gain 1. A custom character has a recording for every cue a stock character voices: 1 name, 2 taunt, 3-6 hit, 7 win,
-// the family c set (0xc jump, 0xd land, 0xe spin, 0xf pick-up, 0x10 throw, which Pogo also asks for) and the family b
-// set (0x16 dash start, 0x17 short call, 0x18 dash, 0x19-0x1b the win cheers; 0x1a also stands in for Cortex's
-// on-foot dash 0x1c). The remaining ids are foley (0xa / 0xb footsteps, 0x11, and the family b on-foot footsteps
-// 0x14 / 0x15) and come from Cortex's bank, whose scripts both characters run.
-function recordedVoiceSet(announcement: string, takes: { cue: number; file: string }[]): CustomVoices {
-  const cues: CustomVoices['cues'] = {};
-  for (const take of takes) (cues[take.cue] ??= []).push(take.file);
-  return {
-    announcement: { file: announcement },
-    hits: [3, 4, 5, 6].map(id => cues[id]![0]),
-    cues,
-    results: { lose: [], draw: [] },
-  };
-}
-const CUSTOM_VOICES: Partial<Record<string, CustomVoices>> = {
-  'big-stein': recordedVoiceSet('sfx/custom/big-stein.mp3', steinQuotes.takes),
-  'top-g': recordedVoiceSet('sfx/custom/top-g/name.mp3', tateQuotes.takes),
-};
-const customVoices = (char: number) => CUSTOM_VOICES[characterId(char) ?? ''];
-/** The custom recording for cue `n` (block-relative id), its pitch and its level. */
-function customCue(char: number, n: number): { file: string; rate: number; gain: number } | undefined {
-  const custom = customVoices(char);
-  if (!custom) return undefined;
-  if (n === 1) return { file: custom.announcement.file, rate: 1, gain: 1 };
-  if (n >= 3 && n <= 6) return { file: custom.hits[(n - 3) % custom.hits.length], rate: 1, gain: 1 };
-  const files = custom.cues[n];
-  return files?.length ? { file: files[Math.floor(Math.random() * files.length)], rate: 1, gain: 1 } : undefined;
+function customCue(char: number, n: number): string | undefined {
+  if (!isTopG(char)) return undefined;
+  const files = tateCues[n];
+  if (!files?.length) return undefined;
+  return files.length === 1 ? files[0] : files[Math.floor(Math.random() * files.length)];
 }
 /** Plays a cue; a returned function cuts it (the sound handle of the original). */
 type PlayCue = (file: string, volume: number, rate: number) => void | (() => void);
@@ -108,7 +77,7 @@ export function hitVoice(family: VoiceFamily, char: number | undefined, vol = VO
     if (stop) hitHandles.set(key, stop); else hitHandles.delete(key);
   };
   if (custom) {
-    onHandle(custom.file, vol * custom.gain, custom.rate);
+    onHandle(custom, vol, 1);
     return;
   }
   playVoiceId(family, HIT[engineOf(char)][take], vol, onHandle);
@@ -125,7 +94,7 @@ export function charVoice(family: VoiceFamily, char: number | undefined, n: numb
   if (char == null) return;
   const custom = customCue(char, n);
   const id = discId ?? voiceBlock(char) * 0x32 + n;
-  const play = () => custom ? player(custom.file, vol * custom.gain, custom.rate) : playVoiceId(family, id, vol, player);
+  const play = () => custom ? player(custom, vol, 1) : playVoiceId(family, id, vol, player);
   if (delay > 0) setTimeout(play, (delay * 1000) / 30);
   else play();
 }
@@ -133,13 +102,13 @@ export function charVoice(family: VoiceFamily, char: number | undefined, n: numb
 /** A vehicle can supply a level-bank sound for stock pilots and a roster cue for custom pilots. */
 export function vehicleVoice(char: number, cue: number, stock: () => void) {
   const custom = customCue(char, cue);
-  if (custom) playCue(custom.file, VOICE_VOL * custom.gain, custom.rate);
+  if (custom) playCue(custom, VOICE_VOL, 1);
   else stock();
 }
 
 /** Taunts use the custom line or the script's authored cue, if it has one. */
 export function tauntVoice(family: VoiceFamily, char: number | undefined, discId?: number) {
-  if (char != null && customCue(char, 2)) charVoice(family, char, 2);
+  if (char != null && isTopG(char)) charVoice(family, char, 2);
   else if (discId != null) playVoiceId(family, discId);
 }
 
@@ -153,21 +122,6 @@ export function announceHero(char: number, family: VoiceFamily = 'c') {
   charVoice(family, char, 1);
 }
 
-/**
- * Title overlay 0717, character select (FUN_800b5ca8): a human confirm keys the character's own line from the titles
- * bank 0273 (table 0x800b9b44, 0x28 per cell: engine char +4, sound id +0x20), not the announcer's name call.
- * Ids by engine character 1..8; the bank's sample is id - 898. Four are the win cheer (n 7), four the taunt (n 2).
- */
-const SELECT_LINE = [0, 910, 911, 913, 912, 916, 917, 914, 915];
-
-/** Confirming a character on the title screen. Custom characters play their taunt, as Cortex does. */
-export function confirmHero(char: number) {
-  const custom = customCue(char, 2);
-  if (custom) { playCue(custom.file, VOICE_VOL * custom.gain, custom.rate); return; }
-  const id = SELECT_LINE[engineOf(char)];
-  playCue(`sfx/0273/${id - 898}.mp3`, VOICE_VOL, sfxRate('0273', id));
-}
-
 function stageCall(game: string, variant?: string | null) {
   return `sfx/custom/stages/${game}${variant ? '_' + variant : ''}.mp3`;
 }
@@ -176,7 +130,7 @@ export function preloadStageCall(game: string, variant?: string | null) {
   sfx.preloadFile(stageCall(game, variant));
 }
 
-/** Ours and unused: the disc has no stage-name recordings (banks 0276-0278 hold the whole announcer; see docs/audio.md), so nothing announces a stage. */
+/** The stage wheel and round intro use locally recorded stage names. */
 export function announceStage(game: string, variant?: string | null) {
   sfx.playFile(stageCall(game, variant), .85, true);
 }
@@ -205,19 +159,14 @@ export function preloadRoundVoices(game: string, chars: number[]) {
   const family = RESULT_BANK[game];
   if (!family) return;
   const characters = new Set(chars);
-  for (const char of characters) {
-    const custom = customVoices(char);
-    if (!custom) continue;
-    sfx.preloadFile(custom.announcement.file);
-    for (const file of new Set([...custom.hits, ...Object.values(custom.cues).flat()])) {
-      if (file) sfx.preloadFile(file);
-    }
+  if (chars.some(isTopG)) {
+    for (const files of Object.values(tateCues)) for (const file of files ?? []) sfx.preloadFile(file);
   }
   void load().then(() => {
     if (!data) return;
     for (const char of characters) {
-      if (customVoices(char)) {
-        // the custom riders run Cortex's scripts, so their foley (steps 0x14 / 0x15, on-foot dash 0x1c) is Cortex's
+      if (isTopG(char)) {
+        // Top G uses Cortex's foley (steps 0x14 / 0x15, on-foot dash 0x1c)
         if (game === 'pushOff') for (const n of POLAR_VOICES) {
           const file = data.ids[data.families[family][2]]?.[2 * 50 + n];
           if (file) sfx.preloadFile(file);

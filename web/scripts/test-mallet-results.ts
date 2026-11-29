@@ -71,7 +71,7 @@ for (const [look] of CHARACTERS.entries()) {
 }
 
 {
-  const { w, d } = terminal([8, 9, 0, 3]);
+  const { w, d } = terminal([8, 4, 0, 3]);
   const [idle, charge] = d.p;
   for (const p of [idle, charge]) {
     p.yaw = p.hd = 3072;
@@ -112,4 +112,4 @@ for (const [look] of CHARACTERS.entries()) {
   assert.equal(result.data.mu[1]?.c, 1);
 }
 
-console.log('Mallet Mash result dispatch, draw, staggered damage, and snapshot isolation passed for all ten looks.');
+console.log('Mallet Mash result dispatch, draw, staggered damage, and snapshot isolation passed for all looks.');

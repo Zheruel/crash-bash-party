@@ -151,7 +151,6 @@ assert.equal(human.beachCpu, undefined);
 for (const [id, donor, length, firstPose] of [
   ['tiny', 5, 46, 0x4201],
   ['cortex', 3, 60, 0x4081],
-  ['big-stein', 3, 60, 0x4081],
   ['top-g', 3, 60, 0x4081],
 ] as const) {
   const roster = [0, 1, 2, 3].map(slot => ({
@@ -401,8 +400,8 @@ for (const sample of [
 }
 
 // L15 from the stage seed. Tiny catches, boosts left, releases, coasts, kicks,
-// then taunts. Cortex's seat takes the same animation track with either custom rig.
-for (const cortex of [4, 8, 9]) {
+// then taunts. Cortex's seat takes the same animation track with the Top G rig.
+for (const cortex of [4, 8]) {
   const seats = [2, cortex, 7, 6].map((char, slot) => ({ char, slot, bot: slot > 0, level: 1 }));
   const w = createWorld(ballDefence, seats, [], 43257, 'beach');
   assert.deepEqual(w.data.random, [478322643, 422676884]);

@@ -13,9 +13,9 @@ function drive(w: World, ticks: number, pad: Partial<InputState>) {
   for (let i = 0; i < ticks; i++) stepWorld(w, tankArena, [{ ...IDLE, ...pad }]);
 }
 
-// L6/L8 four-human recording, slot 0 Brio. The custom pilots use the same speed.
+// L6/L8 four-human recording, slot 0 Brio. Top G and Cortex use the same speed.
 for (const variant of ['desert', 'metal']) {
-  for (const char of [5, 8, 9]) {
+  for (const char of [5, 8, 4]) {
     const w = make(variant, char), t = w.data.tk[0];
     const corner = { x: 1, y: 1, r: true };
     const pose = () => [t.x, t.z, t.yaw, (t.hull + 2048) & 4095, t.dir];
@@ -46,7 +46,7 @@ for (let char = 0; char < DISC_CHARACTER.length; char++) {
 }
 
 // L5, slot 0 Cortex. The first unlocked rotor pose includes 100 coasting callbacks.
-for (const char of [4, 8, 9]) {
+for (const char of [4, 8]) {
   const w = make('swamp', char), t = w.data.tk[0];
   assert.equal(t.rotor, BOAT_ROTOR_AT_GO);
   assert.deepEqual([t.rotor, t.gunPose], [2580, 0x4203]);
@@ -65,7 +65,7 @@ for (const char of [4, 8, 9]) {
 // Identical positions, one rival in the forward lane. USA L5/L7 weight all
 // survivors equally while L6/L8 prefer the aligned human.
 function cpuWorld(variant: string, seed: number) {
-  const seats = [8, 9, 0, 7].map((char, slot) => ({ char, slot, name: 'P', bot: false, level: 2 }));
+  const seats = [8, 4, 0, 7].map((char, slot) => ({ char, slot, name: 'P', bot: false, level: 2 }));
   const w = createWorld(tankArena, seats, [], 42, variant);
   const d = w.data, t = d.tk[0];
   [[1792, 1792], [1792, 3072], [3840, 256], [3584, 512]].forEach(([x, z], i) => Object.assign(d.tk[i], { x, z }));

@@ -66,8 +66,8 @@ assert.deepEqual(hard.data.p.map((p: { score: number }) => p.score), [0, 286, 17
 assert.equal(hard.tick, 2735);
 assert.equal(hard.data.winner, 3);
 
-// The two custom carriers use Cortex's solid marker. Coco's carrier has no such marker.
-for (const [look, blocks] of [[8, true], [9, true], [1, false]] as const) {
+// Top G uses Cortex's solid marker. Coco's carrier has no such marker.
+for (const [look, blocks] of [[8, true], [4, true], [1, false]] as const) {
   const players = [look, 8, 0, 0].map((char, slot) => ({ ...seats[slot], char }));
   const contact = createWorld(kegKaboom, players, [], 19);
   const d = contact.data as KKData;

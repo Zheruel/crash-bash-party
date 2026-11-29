@@ -27,10 +27,6 @@ export function stepWorld(world: World, game: MiniGame, inputs: (InputState | nu
 
 const EVENT_TTL = 20;
 
-export function emptyWorld(): World {
-  return { tick: 0, time: 0, rng: 1, nextId: 1, params: defaultParams(), bodies: [], ev: [], evId: 1, data: {} };
-}
-
 export function roundOver(game: MiniGame, world: World): boolean {
   return game.isOver(world) || (!game.settlesAfterTimeout && world.time >= game.maxTime);
 }

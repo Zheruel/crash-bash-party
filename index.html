@@ -23,7 +23,8 @@
     // EJS_biosUrl = "rom/scph1001.bin";
     // ?level=14 holds the level-select cheat (8005A648 = level id), so any battle you start loads that level
     // (14 CRASHBALL; ids in docs/stages-notes.md). Start a Battle Mode match as usual.
-    const level = Number(new URLSearchParams(location.search).get("level"));
+    const param = new URLSearchParams(location.search).get("level");
+    const level = param?.trim() ? Number(param) : NaN;
     if (Number.isInteger(level) && level >= 0 && level <= 32) {
       EJS_onGameStart = () => EJS_emulator.gameManager.functions.setCheat(0, 1, "8005A648 " + level.toString(16).toUpperCase().padStart(4, "0"));
     }

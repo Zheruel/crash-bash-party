@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
+import { serveModelIndex } from './modelIndex';
 import { Party, FAST_TIMING, NORMAL_TIMING, type Conn } from '../shared/party';
 import type { C2S } from '../shared/protocol';
 
@@ -36,6 +37,7 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url ?? '/', 'http://x');
   const p = decodeURIComponent(url.pathname);
   if (p === '/health') { res.writeHead(200).end('ok'); return; }
+  if (p === '/assets/models/index.json') return serveModelIndex(ASSETS, res);
   if (p.startsWith('/assets/')) return serveFile(ASSETS, p.slice('/assets/'.length), res); // read-only
   if (fs.existsSync(DIST)) return serveFile(DIST, p.slice(1), res, true);
   res.writeHead(200, { 'Content-Type': 'text/plain' }).end('Game server running. Use `npm run dev` (Vite on :5173) or `npm run build` first.');

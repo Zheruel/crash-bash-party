@@ -22,8 +22,12 @@ npm run build        # static site in web/dist (copies ../assets)
 
 Gameplay uses the disc textures and a 512×240 framebuffer displayed at 4:3. Set `HD_TEXTURES=1` for the optional texture pack during development or build.
 
-Assets in `assets/` were extracted from our own disc with the tools in `tools/` (see `docs/`).
+## Project layout
 
+- [Browser client](web/client), [shared game rules](web/shared) and [LAN server](web/server) make up the playable game. [Regression and multiplayer checks](web/scripts) exercise the same rules.
+- [Game assets](assets) include the eight disc characters and Top G. Open `/viewer.html` on the dev server to inspect models, or use the standalone [Top G and Crash listening page](assets/audio/voice-review.html) to compare voice cues.
+- [Tools](tools) extract disc data and rebuild custom assets. [Art references](designs), [format notes](docs/formats) and [reverse-engineering notes](re/notes) document how those assets and game rules were recreated.
+- The root [emulator page](index.html) runs the local disc image for reference captures. Start it with `./serve.sh`. The browser game runs with `npm run dev` from `web/`.
 
 ## Multiplayer connectivity
 

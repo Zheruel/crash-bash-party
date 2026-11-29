@@ -21,7 +21,8 @@ function modelTexMeta(model: number): Promise<TexMeta | null> {
   if (!p) {
     p = (async () => {
       const gltf = await fetch(`${ASSET_BASE}models/${String(model).padStart(4, '0')}.gltf`).then(r => (r.ok ? r.json() : null)).catch(() => null);
-      const uri: string | undefined = gltf?.images?.find((i: { uri?: string }) => i.uri?.includes('textures/'))?.uri;
+      const images: { uri?: string; extras?: { sourceUri?: string } }[] = gltf?.images ?? [];
+      const uri = images.map(image => image.extras?.sourceUri ?? image.uri).find(path => path?.includes('textures/'));
       const dir = uri?.match(/textures\/(\d{4})\//)?.[1];
       if (!dir) return null;
       const meta = await fetch(`${ASSET_BASE}textures/${dir}/meta.json`).then(r => (r.ok ? r.json() : null)).catch(() => null);

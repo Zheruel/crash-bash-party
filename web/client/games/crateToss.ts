@@ -13,7 +13,7 @@ import { createCharacter } from '../characters';
 import { catalogInstance, Kit, nativeCharScale, preloadCatalogFor } from './kit';
 import type { ClientMiniGame } from './types';
 import { applyPose, asBackdrop, levelStage, loadPlacements, Ps1Follow, TRACK_CAMS, type Placements, type Tracked } from './ps1cam';
-import type { ModelInstance, ModelRef } from '../crash';
+import type { ModelRef } from '../crash';
 import { arenaClockSprites, hudFace, SLOT_X, type HudSprite } from '../ui/ps1hud';
 import { knockoutGhostRef, makeKnockoutGhost } from './knockoutGhost';
 import { CrateTossResult } from './crateTossResult';
@@ -198,7 +198,6 @@ export function createCrateTossView(): ClientMiniGame {
   const preloadSfx = () => {
     for (const id of Object.keys(BANK_IDS[lv.bank] ?? {})) { const file = idFile(Number(id)); if (file) sfx.preloadFile(file); }
   };
-  const pickOf = (l: number[]) => l[Math.floor(Math.random() * l.length)]; // presentation only (not the sim rng)
 
   function buildArena() {
     if (builtArena) return;

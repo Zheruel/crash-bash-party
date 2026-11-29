@@ -4,7 +4,7 @@ import { pogoBoardCell } from '../client/games/pogoBoard';
 import { finishPogoHop, pogoResultWindowTicks, tilePainter, tickPogoTiles, tidx } from '../shared/games/tilePainter';
 import { cloneWorld, createWorld, stepWorld } from '../shared/sim';
 
-const seats = [8, 9].map((char, slot) => ({ slot, char, name: String(slot), bot: false }));
+const seats = [8, 4].map((char, slot) => ({ slot, char, name: String(slot), bot: false }));
 const agogo = createWorld(tilePainter, seats, [], 123, 'agogo').data;
 const center = tidx(3, 3);
 for (let owner = 0; owner < 4; owner++) {
@@ -49,7 +49,7 @@ for (const over of [false, true]) {
   assert.equal(world.data.st[firstMine], 1);
 }
 // The last arena tick follows the winner's character cue and any hop left at the verdict.
-const nativeTails = [209, 208, 208, 211, 211, 208, 211, 208, 219, 220];
+const nativeTails = [209, 208, 208, 211, 211, 208, 211, 208, 220];
 for (const variant of tilePainter.variants!) {
   for (const [char, tail] of nativeTails.entries()) {
     const w = createWorld(tilePainter, [{ slot: 0, char, name: 'Winner', bot: false }], [], 83, variant.id);

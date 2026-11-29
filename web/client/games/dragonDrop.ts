@@ -37,9 +37,6 @@ const LABELS = ['extra_569c', 'extra_4d90', 'extra_4f50', 'extra_5148'];
 /** Archery-range targets ringed outside the wall (x, z): they face the pit. */
 const RIDERS = CHARACTERS.map((c) => 'rdRider_' + c.id);
 
-/** Camera: fixed high view from the south rim, looking across the pit (fitted against the real game, see docs/reference/ringDing). */
-export const RD_CAM = { pos: [0, 9, 21] as [number, number, number], look: [-1.5, 2.8, 0] as [number, number, number], fov: 48 };
-
 /** Dragon Drop sound id -> [file, rate]: the level's VAB 0179 (the bank in the L28 RAM dump; every id resolves through table
  *  0x80064508 to these tones), rate = the tone's own pitch (tools/sfx_pitch.py). 0x6b2 and 0x6c8-0x6cb are silent. */
 const RD_SFX: Record<number, [string, number]> = {

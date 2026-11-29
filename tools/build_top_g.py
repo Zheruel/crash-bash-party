@@ -1,11 +1,9 @@
 """Build Top G's character, equipment variants, podium model and HUD portrait.
 
-Run with Python, NumPy, SciPy and ImageMagick 7. The rig uses the same
-joint placements as Big Stein so it can reuse locomotion and crate grips.
+Run with Python, NumPy, SciPy and ImageMagick 7.
 """
 
 import copy
-import json
 import math
 import subprocess
 from pathlib import Path
@@ -13,11 +11,11 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial import Delaunay
 
-from build_stein_variants import DONORS, body_vertices, build, load, portrait_texture
+from custom_rider_variants import DONORS, body_vertices, build, portrait_texture
+from top_g_ground import ground_clips, podium_shrug, quaternion, rig
 from custom_character_assets import GltfBuffer, add_group_clips, Shape, replace_kart, tint_barrel_bands, tint_equipment
 
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
-MODELS = ASSETS / 'models'
 BASE = 9101
 PODIUM = 9112
 PORTRAIT = ASSETS / 'portraits/top-g.png'
@@ -36,12 +34,12 @@ Z = (0, 0, 0)
 
 
 class Model(GltfBuffer):
-    def __init__(self, donor):
+    def __init__(self):
         super().__init__({
             'asset': {'version': '2.0', 'generator': 'tools/build_top_g.py'},
             'scene': 0,
-            'scenes': donor['scenes'],
-            'nodes': [{k: v for k, v in node.items() if k != 'mesh'} for node in donor['nodes']],
+            'scenes': [{'nodes': [0]}],
+            'nodes': rig(),
             'materials': [{'name': 'Facets', 'doubleSided': True,
                            'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': 1}}],
             'meshes': [],
@@ -50,7 +48,6 @@ class Model(GltfBuffer):
             'accessors': [],
         })
         self.nodes = {node['name']: i for i, node in enumerate(self.doc['nodes'])}
-        self.doc['nodes'][self.nodes['BigStein']]['name'] = 'Hips'
         atlas = subprocess.check_output([
             'magick', str(PORTRAIT), '-background', '#c0744a', '-alpha', 'remove', *portrait_texture(),
         ])
@@ -68,24 +65,24 @@ class Model(GltfBuffer):
         self.doc['meshes'].append({'primitives': [self.primitive(shape, int(bool(shape.uvs))) for shape in shapes]})
 
     def clip(self, name, frames, rotations):
-        time = self.accessor([(f / 30,) for f in frames], 1)
+        return self.timed_clip(name, [frame / 30 for frame in frames], rotations)
+
+    def timed_clip(self, name, times, rotations):
+        time = self.accessor([(t,) for t in times], 1)
         animation = {'name': name, 'channels': [], 'samplers': []}
         for part, angles in rotations.items():
-            if part == 'lift':  # Hip height offsets, as on Big Stein's rig.
+            if part == 'lift':
                 output = self.accessor([(0, .67 + v, 0) for v in angles], 3)
-                target = {'node': self.nodes['BigStein'], 'path': 'translation'}
+                target = {'node': self.nodes['Hips'], 'path': 'translation'}
+            elif part == 'CrateGrip':
+                output = self.accessor(angles, 3)
+                target = {'node': self.nodes[part], 'path': 'translation'}
             else:
                 output = self.accessor([quaternion(*a) for a in angles], 4)
                 target = {'node': self.nodes[part], 'path': 'rotation'}
             animation['channels'].append({'sampler': len(animation['samplers']), 'target': target})
             animation['samplers'].append({'input': time, 'output': output, 'interpolation': 'LINEAR'})
         return animation
-
-def quaternion(x, y, z):
-    x, y, z = [math.radians(a) / 2 for a in (x, y, z)]
-    a, b, c = map(math.cos, (x, y, z))
-    d, e, f = map(math.sin, (x, y, z))
-    return d*b*c+a*e*f, a*e*c-d*b*f, a*b*f+d*e*c, a*b*c-d*e*f
 
 
 def head():
@@ -157,7 +154,7 @@ def head():
 def build_body(model):
     waist = Shape()
     waist.rings(PANTS, [(-.078,.183,.118,0,0), (.035,.192,.133,0,0), (.094,.162,.115,0,0)])
-    model.mesh('BigStein', waist)
+    model.mesh('Hips', waist)
 
     torso = Shape()
     torso.rings(BLAZER, [(-.032,.185,.115,0,0), (.05,.189,.140,0,0), (.25,.229,.160,.001,0),
@@ -223,34 +220,8 @@ def build_body(model):
         model.mesh('Knee'+label, calf)
 
 
-def copy_clips(model, number, overrides):
-    donor = load(number)
-    buffers = [(MODELS / b['uri']).read_bytes() for b in donor['buffers']]
-    copied = {}
-    def copy_accessor(index):
-        if index not in copied:
-            accessor = donor['accessors'][index]
-            view = donor['bufferViews'][accessor['bufferView']]
-            start = view.get('byteOffset', 0)
-            data = buffers[view['buffer']][start:start+view['byteLength']]
-            copied[index] = len(model.doc['accessors'])
-            model.doc['accessors'].append(dict(accessor, bufferView=model.buffer_view(data)))
-        return copied[index]
-
-    for index, clip in enumerate(donor['animations']):
-        if clip['name'].startswith('group'):
-            continue  # Stein's group clips follow his role clips; Top G gets his own.
-        if index in overrides:
-            model.doc['animations'].append(overrides[index])
-            continue
-        model.doc['animations'].append(dict(clip, samplers=[
-            dict(s, input=copy_accessor(s['input']), output=copy_accessor(s['output']))
-            for s in clip['samplers']
-        ]))
-
-
 def build_character():
-    model = Model(load(9001))
+    model = Model()
     build_body(model)
     geometry = copy.deepcopy(model)
     # Match the fingertip diamond from the reference while the player idles.
@@ -281,7 +252,7 @@ def build_character():
         'ShoulderR': [Z, (-60,-8,-18), (-136,0,12), (-143,0,14), (-42,-5,-15), Z],
         'ElbowR': [Z, (-52,0,-12), (-16,0,0), (-15,0,0), (-48,0,-15), Z],
     })
-    copy_clips(model, 9001, {0: idle, 4: win, 13: taunt})
+    model.doc['animations'].extend(ground_clips(model, idle, win, taunt))
     for clip in on_foot_groups(model, composure):
         model.doc['animations'].append(clip)
     add_group_clips(model.doc, model.data, model.accessor)
@@ -298,12 +269,12 @@ def build_character():
         name: [keys[0], keys[1], keys[2], keys[3], keys[2], keys[2]] for name, keys in victory.items()
     })
     podium_idle = podium.clip('Podium idle', [0, 8, 16, 24, 31], composure)
-    copy_clips(podium, 9012, {0: salute, 2: podium_idle})
+    podium.doc['animations'].extend([salute, podium_shrug(podium), podium_idle])
     podium.write(PODIUM)
 
 
 def on_foot_groups(model, composure):
-    """Cortex groups at their own frame counts, acted as Top G rather than stretched from Big Stein's clips."""
+    """Top G's on-foot animations at the original Cortex group frame counts."""
     def group(number, frames, keys, rotations):
         clip = model.clip(f'group{number}_part0', keys, rotations)
         clip['extras'] = {'frames': frames}
@@ -473,11 +444,9 @@ def paint_variants():
 if __name__ == '__main__':
     build_character()
     build_hud()
-    from custom_rider_roles import persona_for
     reference = body_vertices()
-    top_g = persona_for('topg')
     for i, donor in enumerate(DONORS, BASE + 1):
-        build(donor, i, reference, base_model=BASE, rig_name='TopGRig', persona=top_g)
-    build(922, PODIUM + 1, reference, base_model=BASE, rig_name='TopGRig', persona=top_g)
+        build(donor, i, reference, base_model=BASE)
+    build(922, PODIUM + 1, reference, base_model=BASE)
     replace_kart(9105, kart_body(), 'Copper and carbon')
     paint_variants()

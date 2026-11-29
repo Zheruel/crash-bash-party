@@ -7,7 +7,7 @@ import { tilePainter, tidx, TP_VARIANTS } from '../shared/games/tilePainter';
 import { createWorld, roundOver, stepWorld } from '../shared/sim';
 import { IDLE } from '../shared/types';
 
-const seats = [8, 9, 0, 2].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
+const seats = [8, 4, 0, 2].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
 const start = () => createWorld(ringDing, seats, [], 73);
 
 // An L27 balloon in state 9 is awarded before the timer callback. A touched moving

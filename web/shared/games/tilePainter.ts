@@ -113,7 +113,6 @@ const MON_ACTIONS = [6, 6, 6, 7, 6, 7, 6, 7, 6, 6, 8, 8, 6, 8];
 /** lvl 11 border ring (800c3c14 row 0): 4 colours x 8 segments, row r is the ring shifted by r */
 const RING = '00001111111122222222333333330000';
 
-export const TP_START = [TP_N * (TP_N - 1), 0, TP_N - 1, TP_N * TP_N - 1]; // yellow BL, red TL, blue TR, green BR (view order)
 // FUN_800b3808: versus yaws 0x800, 0xc00, 0 and 0x400 face up, right, down and left around the board.
 const START_RX = [0, 0, 7, 7], START_RZ = [0, 7, 7, 0], START_HD = [2, 0, 3, 1];
 const DX = [1, -1, 0, 0], DZ = [0, 0, 1, -1]; // heading 0 +x, 1 -x, 2 +z (screen up), 3 -z
@@ -125,8 +124,6 @@ export const TP_VARIANTS = [
   { id: 'padlock', name: 'POGO PADLOCK' },
 ];
 export const TP_LEVEL: Record<string, number> = { pogo: 10, agogo: 11, elpogoloco: 12, padlock: 13 };
-/** Item id -> short names (view). */
-export const TP_ITEMS: Record<string, number[]> = { pogo: [1, 5], agogo: [2, 3, 5], elpogoloco: [1, 5], padlock: [4, 5] };
 
 /** dir = arrow object +0x60 (0 +z, 1 +x, 2 -z, 3 -x), yaw = its node yaw. */
 interface Crate { id: number; k: 'item' | 'arrow'; t: number; rx: number; rz: number; age: number; dir?: number; yaw?: number }
@@ -178,16 +175,7 @@ const players = (w: World) => w.bodies.filter((b) => b.kind === 'player');
 /** view-order tile index for tile-space (rx, rz) */
 export const tidx = (rx: number, rz: number) => (7 - rz) * 8 + rx;
 export const tileCenter = (i: number): [number, number] => [((i % TP_N) + 0.5) * TP_TILE - TP_HALF, (Math.floor(i / TP_N) + 0.5) * TP_TILE - TP_HALF];
-export const tileIndex = (x: number, z: number) => {
-  const tx = Math.floor((x + TP_HALF) / TP_TILE), tz = Math.floor((z + TP_HALF) / TP_TILE);
-  return tx < 0 || tz < 0 || tx >= TP_N || tz >= TP_N ? -1 : tz * TP_N + tx;
-};
 export const tileWorld = (rx: number, rz: number): [number, number] => [(rx - 3.5) * TP_TILE, (3.5 - rz) * TP_TILE];
-export function tileCounts(d: { tiles: number[] }): number[] {
-  const c = [0, 0, 0, 0];
-  for (const o of d.tiles) if (o >= 0 && o < 4) c[o]++;
-  return c;
-}
 const inb = (x: number, z: number) => x >= 0 && z >= 0 && x < 8 && z < 8;
 const ri = (w: World, n: number) => Math.floor(rand(w) * n); // FUN_80015590(n)
 const rnd = (v: number) => Math.floor(v + 0.5); // (pos + 0x800) >> 9 equivalent for tile-unit positions
@@ -354,7 +342,7 @@ function lockAll(w: World, d: Data, p: number) {
 }
 
 /** FUN_800b8660: paint a line of tiles from (rx,rz) along (dx,dz), rippling in (+4 frames per tile) */
-function line(w: World, d: Data, rx: number, rz: number, dx: number, dz: number, p: number) {
+function line(d: Data, rx: number, rz: number, dx: number, dz: number, p: number) {
   let tm = 6, note = 2;
   const notes = d.note ??= new Array(64).fill(0);
   while (inb(rx, rz)) {
@@ -684,8 +672,8 @@ function pickup(w: World, d: Data, p: number) {
     const dir = arrowDir(cr); // +0x60 & 3
     const v: [number, number][] = [[0, 1], [1, 0], [0, -1], [-1, 0]];
     sfx(w, 0x515, rx, rz, p);
-    line(w, d, rx, rz, v[dir][0], v[dir][1], p);
-    if (cr.t === 8) line(w, d, rx, rz, v[dir ^ 2][0], v[dir ^ 2][1], p);
+    line(d, rx, rz, v[dir][0], v[dir][1], p);
+    if (cr.t === 8) line(d, rx, rz, v[dir ^ 2][0], v[dir ^ 2][1], p);
     d.arN--;
     emit(w, 'line', x, z, p, cr.t, dir);
     capture(w, d, p);
@@ -774,10 +762,10 @@ function applyLanding(w: World, d: Data, p: number, rx: number, rz: number, sile
   if (d.lvl === 12 && d.st[i] === 7) {
     paintTile(d, rx, rz, p);
     // FUN_800b8660 starts every arm on the centre tile, which flips first.
-    if (rx > 0) line(w, d, rx, rz, -1, 0, p);
-    if (rx < 7) line(w, d, rx, rz, 1, 0, p);
-    if (rz > 0) line(w, d, rx, rz, 0, -1, p);
-    if (rz < 7) line(w, d, rx, rz, 0, 1, p);
+    if (rx > 0) line(d, rx, rz, -1, 0, p);
+    if (rx < 7) line(d, rx, rz, 1, 0, p);
+    if (rz > 0) line(d, rx, rz, 0, -1, p);
+    if (rz < 7) line(d, rx, rz, 0, 1, p);
     capture(w, d, p);
     if (!silent) sfx(w, 0x515, rx, rz, p);
     emit(w, 'cross', x, z, p, 1);

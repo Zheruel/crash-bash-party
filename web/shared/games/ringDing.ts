@@ -25,8 +25,6 @@ import { IDLE, MAX_SEATS, type Body, type GameEvent, type InputState, type MiniG
  * 2 recolour), 'reverse', 'flash', 'cratehit', 'crate' (s, v 1 hover / 2 magnet), 'punch' (v 1 swing / 2 hit), 'jump', 'land', 'spawn'.
  */
 export const DD_S = 3.4 / 1024;
-export const DD_IN = 838 * DD_S; // hub radius (the ring starts at 896)
-export const DD_OUT = 2559 * DD_S; // outer rim of the ring
 export const DD_TICKS = VERSUS_CLOCK_END;
 export const DD_INTRO_TICKS = 99; // last update with the USA countdown input lock
 export const DD_LOSE_SCALE_STEP = 0x60;
@@ -166,7 +164,7 @@ function sync(w: World, d: RingDingData) {
   const map = new Map<number, Body>();
   for (const b of w.bodies) map.set(b.id, b);
   const place = (b: Body | undefined, x: number, h: number, z: number) => { if (b) { b.x = x * DD_S; b.z = -z * DD_S; b.y = h * DD_S; } };
-  d.P.forEach((p, s) => {
+  d.P.forEach(p => {
     if (!p) return;
     const b = map.get(p.bid);
     if (!b) return;

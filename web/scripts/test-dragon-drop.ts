@@ -8,7 +8,7 @@ import { versusClock } from '../shared/games/common';
 import { createDragonDropResult, dragonCupFrame, dragonDrop, dragonResultFrames, dragonRiderScript, RD_INTRO_GONG, RD_INTRO_TARGETS, RD_TICKS, type DragonDropData } from '../shared/games/dragonDrop';
 import { createWorld, roundOver, stepWorld } from '../shared/sim';
 
-const seats = [8, 9, 0, 2].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
+const seats = [8, 4, 0, 2].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
 const start = () => createWorld(dragonDrop, seats, [], 0);
 const initial = start();
 assert.equal(RD_INTRO_GONG, 80);

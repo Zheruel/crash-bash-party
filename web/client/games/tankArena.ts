@@ -6,7 +6,7 @@ import { TANK_STOCK_WEAPON, tankGunIdle } from '../../shared/games/tankWeaponPos
 import { CHARACTERS, DISC_CHARACTER } from '../../shared/look';
 import { createCharacter } from '../characters';
 import type { ActorParts } from './kit';
-import { canvasTexture, catalogInstance, disposeTree, hasProp, Kit, makeCrate, preloadCatalogFor, propObject } from './kit';
+import { canvasTexture, catalogInstance, disposeTree, Kit, makeCrate, preloadCatalogFor } from './kit';
 import { ASSET_BASE, getCatalog } from '../crash';
 import type { BlobShadow } from '../fx';
 import { sfx, sfxRate } from '../shell/sound';
@@ -34,7 +34,6 @@ const CHEER_LOAD_TICKS = [7, 8, 7, 8, 7, 8, 7, 8];
 const TANK_ARMOR = new Set(['tex0', 'tex1', 'tex4', 'tex14', 'tex16', 'tex17', 'tex18']);
 const TANK_PAINT: Partial<Record<string, TankPaint>> = {
   'top-g': { color: [1, 0.77, 0.59], materials: new WeakMap() },
-  'big-stein': { color: [0.64, 0.68, 1.32], materials: new WeakMap() },
 };
 
 function paintTank(root: THREE.Object3D, paint: TankPaint) {
@@ -388,7 +387,7 @@ export function createTankArenaView(): ClientMiniGame {
   const lastHp: number[] = [3, 3, 3, 3];
   const objs = new Map<number, THREE.Object3D>();
 
-  function build(world: { data: Record<string, any> }) {
+  function build() {
     const R = kit.root;
     const { hx, hz } = TA_MAPS[variant];
     // the real level: the game's own static objects, placed as the game does
@@ -514,7 +513,7 @@ export function createTankArenaView(): ClientMiniGame {
       for (const n of [23, 24]) sfx.preloadFile('sfx/0154/' + n + '.mp3');
       for (const file of new Set(Object.values(TANK_SFX[variant] ?? {}))) sfx.preloadFile(file);
       tanks.clear(); shells.clear(); objs.clear(); wakes.clear(); packAnimMats.clear(); lastHp.fill(TA_HP);
-      build(world);
+      build();
       statues = variant === 'jungle' ? new JungleStatueView(kit.root, {
         sound: id => {
           const file = TANK_SFX.jungle[id];

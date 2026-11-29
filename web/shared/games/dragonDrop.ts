@@ -22,7 +22,6 @@ import { tickVersusTally, VERSUS_CLOCK_END } from './common';
  */
 export const RD_S = 3.4 / 1024;
 export const RD_TICKS = VERSUS_CLOCK_END;
-export const RD_R = 0xb00; // floor radius (ps1 units); the wall pushes back to 0xafc / 0xafe
 export const RD_TARGET_R = 2816; // target orbit radius
 export const RD_TARGET_Y = -1061;
 

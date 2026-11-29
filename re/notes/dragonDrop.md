@@ -47,7 +47,7 @@ Three USA recordings ran for 2,699 consecutive gameplay updates each. Starting w
 
 Dragon Drop loads VAB 0179. Bank 0180 belongs to Ring Ding. The live L28 tone table at `0x80064508` resolves all Dragon Drop IDs to the samples and pitches in `RD_SFX`. Steps use the two short blips for each seat at run ticks 6 and 19, the gong uses sample 21, and `0x6b2` and `0x6c8–0x6cb` are silent. Barge and throw cues also follow the rider's seat.
 
-Recoil entry `FUN_800b9e68` makes one shared `rand(4)` draw and plays that character's hit ID from family B. Executing the original handler for all eight characters, four seats and four variations confirmed all 128 IDs. The host sends this draw in the recoil event. Both custom riders resolve it against their own recordings.
+Recoil entry `FUN_800b9e68` makes one shared `rand(4)` draw and plays that character's hit ID from family B. Executing the original handler for all eight characters, four seats and four variations confirmed all 128 IDs. The host sends this draw in the recoil event. Top G resolves it against his own recordings.
 
 ## Clock and scoring
 

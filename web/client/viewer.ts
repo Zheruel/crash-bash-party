@@ -3,7 +3,7 @@ import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { ASSET_BASE, ps1Material } from './crash';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-/* Asset viewer: renders only data decoded from the user's own disc (/assets/models/*.gltf). */
+/* Inspect the disc and custom roster models shipped under /assets/models/. */
 
 // ---------- data ----------
 interface Group { group: number; first_file: number; count: number; types?: Record<string, number> }
@@ -15,6 +15,7 @@ const CAT_LABEL: Record<Cat, string> = { char: 'Characters', multi: 'Multi-part'
 const MULTI = new Set([85, 89, 103, 131, 458, 472, 474]);
 function category(n: number): Cat {
   if (MULTI.has(n)) return 'multi';
+  if (n >= 9101 && n <= 9113) return 'char'; // Top G and his stage variants
   if (n >= 774 && n <= 990) return 'char'; // hint said odd, but the decoded t29 files here are the even numbers
   if ((n >= 1 && n <= 19) || (n >= 125 && n <= 129) || (n >= 377 && n <= 393) || (n >= 607 && n <= 713)) return 'arena';
   if (n >= 305 && n <= 773) return 'prop';
@@ -83,47 +84,66 @@ console.warn = (...a: unknown[]) => { if (typeof a[0] === 'string' && a[0].inclu
 
 const gltfLoader = new GLTFLoader();
 
-interface TexUse { index: number; tris: number; hasMap: boolean }
+interface TexUse { index: number; tris: number; texture?: THREE.Texture }
 interface Info {
   n: number; tris: number; verts: number; parts: number; texUses: TexUse[]; globalTexTris: number; untexTris: number;
-  clips: THREE.AnimationClip[]; size: THREE.Vector3; texDir: string; warnings: string[];
+  clips: THREE.AnimationClip[]; size: THREE.Vector3; warnings: string[];
 }
 interface Loaded { n: number; root: THREE.Object3D; info: Info; mats: THREE.MeshBasicMaterial[]; }
 
 function analyse(n: number, g: GLTF, mats: THREE.MeshBasicMaterial[], root: THREE.Object3D): Info {
   const j = g.parser.json as {
-    meshes?: { extras?: { triangles?: number; vertices?: number }; primitives: { attributes: { POSITION: number }; material: number }[] }[];
+    meshes?: { extras?: { triangles?: number; vertices?: number }; primitives: { attributes: { POSITION: number }; indices?: number; material?: number; mode?: number }[] }[];
     accessors: { count: number }[];
-    materials?: { extras?: { textured: boolean; texture_index: number; texture_table: number }; pbrMetallicRoughness?: { baseColorTexture?: unknown } }[];
+    materials?: { extras?: { textured: boolean; texture_index: number; texture_table: number }; pbrMetallicRoughness?: { baseColorTexture?: { index: number } } }[];
   };
+  const textures = new Map<number, THREE.Texture>();
+  for (const m of mats) {
+    if (!m.map) continue;
+    const index = g.parser.associations.get(m.map)?.textures;
+    if (index !== undefined) textures.set(index, m.map);
+  }
   let tris = 0, verts = 0, globalTexTris = 0, untexTris = 0;
-  const uses = new Map<number, TexUse>();
-  for (const m of j.meshes ?? []) {
-    tris += m.extras?.triangles ?? 0;
-    verts += m.extras?.vertices ?? 0;
-    for (const p of m.primitives) {
-      const t = j.accessors[p.attributes.POSITION].count / 3;
-      const mat = j.materials?.[p.material];
+  const uses = new Map<string, TexUse>();
+  for (const mesh of j.meshes ?? []) {
+    let meshTris = 0;
+    const positions = new Set<number>();
+    for (const p of mesh.primitives) {
+      const pos = p.attributes.POSITION;
+      positions.add(pos);
+      const count = j.accessors[p.indices ?? pos].count;
+      const mode = p.mode ?? 4;
+      const t = mode === 4 ? Math.floor(count / 3) : mode === 5 || mode === 6 ? Math.max(0, count - 2) : 0;
+      meshTris += t;
+      const mat = p.material === undefined ? undefined : j.materials?.[p.material];
       const x = mat?.extras;
-      const hasMap = !!mat?.pbrMetallicRoughness?.baseColorTexture;
-      if (!x || !x.textured) untexTris += t;
-      else if (!hasMap && x.texture_table === 1) globalTexTris += t; // bit-15 ids past the end of the paired t08
-      else {
-        const u = uses.get(x.texture_index) ?? { index: x.texture_index, tris: 0, hasMap };
-        u.tris += t; uses.set(x.texture_index, u);
-        if (!hasMap) globalTexTris += t; // texture file missing/out of range
-      }
+      const index = mat?.pbrMetallicRoughness?.baseColorTexture?.index;
+      if (index !== undefined) {
+        const key = 'map' + index;
+        const u = uses.get(key) ?? { index: x?.texture_index ?? index, tris: 0, texture: textures.get(index) };
+        u.tris += t;
+        uses.set(key, u);
+      } else if (x?.textured) {
+        globalTexTris += t;
+        if (x.texture_table !== 1) {
+          const key = 'missing' + x.texture_index;
+          const u = uses.get(key) ?? { index: x.texture_index, tris: 0 };
+          u.tris += t;
+          uses.set(key, u);
+        }
+      } else untexTris += t;
     }
+    tris += mesh.extras?.triangles ?? meshTris;
+    verts += mesh.extras?.vertices ?? [...positions].reduce((sum, pos) => sum + j.accessors[pos].count, 0);
   }
   const box = new THREE.Box3().setFromObject(root);
   const warnings: string[] = [];
   if (!tris) warnings.push('no geometry (empty stub)');
-  const miss = [...uses.values()].filter((u) => !u.hasMap);
+  const miss = [...uses.values()].filter((u) => !u.texture);
   if (miss.length) warnings.push(`texture index not in t08: ${miss.map((u) => u.index).join(', ')}`);
-  void mats;
   return {
     n, tris, verts, parts: j.meshes?.length ?? 0, texUses: [...uses.values()].sort((a, b) => a.index - b.index),
-    globalTexTris, untexTris, clips: g.animations, size: box.getSize(new THREE.Vector3()), texDir: pad(n - 1), warnings,
+    globalTexTris, untexTris, clips: g.animations, size: box.getSize(new THREE.Vector3()), warnings,
   };
 }
 
@@ -292,7 +312,7 @@ function levelHtml(g: Group | undefined): string {
 function renderInfoSingle(l: Loaded) {
   const i = l.info;
   const sz = (v: number) => (v * 1024).toFixed(0);
-  const texs = i.texUses.map((u) => `<div class="tex" title="${u.tris} tris">${u.hasMap ? `<img src="${ASSET_BASE}textures/${i.texDir}/tex${String(u.index).padStart(3, '0')}.png">` : '<div style="height:40px;width:40px"></div>'}t${u.index}</div>`).join('');
+  const texs = i.texUses.map(u => `<div class="tex" title="${u.tris} tris"><canvas width="40" height="40"></canvas>t${u.index}</div>`).join('');
   infoEl.innerHTML = `
     <h3>${pad(i.n)} <span class="dim">${CAT_LABEL[category(i.n)]}</span></h3>
     <dl>
@@ -305,8 +325,16 @@ function renderInfoSingle(l: Loaded) {
       <dt>global-table tex</dt><dd>${i.globalTexTris} tris${i.tris ? ` (${((100 * i.globalTexTris) / i.tris).toFixed(1)}%)` : ''} <span class="dim">drawn untextured</span></dd>
     </dl>
     ${i.warnings.map((w) => `<div class="warn">! ${w}</div>`).join('')}
-    <h4>Textures (t08 ${i.texDir}) &middot; ${i.texUses.length}</h4>${texs || '<span class="dim">none</span>'}
+    <h4>Textures &middot; ${i.texUses.length}</h4>${texs || '<span class="dim">none</span>'}
     <h4>Levels</h4>${levelHtml(groupOf(i.n))}`;
+  infoEl.querySelectorAll<HTMLCanvasElement>('.tex canvas').forEach((canvas, idx) => {
+    const image = i.texUses[idx].texture?.image;
+    const ctx = canvas.getContext('2d');
+    if (ctx && (image instanceof HTMLImageElement || (typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap))) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    }
+  });
 }
 
 function renderInfoGroup(g: Group, ls: Loaded[], hidden: Set<number>) {
@@ -590,9 +618,16 @@ async function boot() {
   try {
     arenas = (await (await fetch(ASSET_BASE + 'arenas.json')).json()) as Arenas;
   } catch (e) { console.error('arenas.json failed', e); }
-  // Model list: derived from the t29 file ranges in arenas.json groups is not enough (files are 4-digit and
-  // sparse), so ask the dev server's directory-less assets endpoint via a probe list of candidates.
-  models = await discoverModels();
+  try {
+    const response = await fetch(ASSET_BASE + 'models/index.json');
+    if (!response.ok) throw new Error('Model index is unavailable');
+    models = await response.json() as number[];
+    if (!models.length) throw new Error('Model index is empty');
+  } catch (error) {
+    setStatus('Unable to load model index.', true);
+    console.error(error);
+    return;
+  }
   const grpSel = $<HTMLSelectElement>('grpsel');
   grpSel.innerHTML = arenas.groups
     .filter((g) => groupModels(g).length)
@@ -607,19 +642,6 @@ async function boot() {
   else if (/^\d+$/.test(h) && models.includes(Number(h))) { mode = 'single'; syncMode(); selectModel(Number(h)); }
   else { mode = 'single'; syncMode(); selectModel(models.find((n) => category(n) === 'char') ?? models[0]); }
   loop();
-}
-
-async function discoverModels(): Promise<number[]> {
-  const idx = await fetch(ASSET_BASE + 'models/index.json').then((r) => (r.ok ? r.json() : null)).catch(() => null) as number[] | null;
-  if (idx) return idx;
-  // No index file: probe every number 0..991 with HEAD (cheap on the local server).
-  const probe = async (n: number) => ((await fetch(`${ASSET_BASE}models/${pad(n)}.gltf`, { method: 'HEAD' })).ok ? n : -1);
-  const out: number[] = [];
-  for (let s = 0; s < 992; s += 64) {
-    const r = await Promise.all(Array.from({ length: Math.min(64, 992 - s) }, (_, k) => probe(s + k)));
-    out.push(...r.filter((x) => x >= 0));
-  }
-  return out;
 }
 
 window.addEventListener('hashchange', () => {

@@ -64,6 +64,7 @@ export class MenuPad {
       .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden'
         && (!keyboard || !el.matches('[role="radio"][tabindex="-1"]')));
     const current = document.activeElement as HTMLElement;
+    if ((key === 5 || key === 7) && dialog?.id === 'splash') { dialog.querySelector('button')?.click(); return true; }
     if (key === 7 && dialog?.matches('.title-dialog')) { dialog.querySelector('form')?.requestSubmit(); return; }
     if (key === 7 && !modal && !sound) {
       const button = root.querySelector<HTMLButtonElement>(primary);

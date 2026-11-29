@@ -31,30 +31,48 @@
       "level": -13.9
     },
     {
-      "cue": 3,
-      "file": "sfx/custom/top-g/recordings/what.mp3",
-      "text": "What?",
+      "cue": 2,
+      "file": "sfx/custom/top-g/recordings/youre-a-loser.mp3",
+      "text": "You’re a loser.",
       "recording": "learning",
-      "start": 227.88,
-      "end": 228.28,
+      "start": 10.18,
+      "end": 11.27,
+      "level": -13.9
+    },
+    {
+      "cue": 2,
+      "file": "sfx/custom/top-g/recordings/brokie-wagey.mp3",
+      "text": "You’re a brokie. You’re a wagie.",
+      "recording": "reuniting",
+      "start": 312.72,
+      "end": 314.43,
+      "level": -13.9
+    },
+    {
+      "cue": 3,
+      "file": "sfx/custom/top-g/recordings/calm-down.mp3",
+      "text": "Calm down.",
+      "recording": "reuniting",
+      "start": 539.54,
+      "end": 540.17,
       "level": -12.2
     },
     {
       "cue": 4,
-      "file": "sfx/custom/top-g/recordings/stop-it.mp3",
-      "text": "Stop it!",
-      "recording": "reuniting",
-      "start": 535.49,
-      "end": 536.09,
+      "file": "sfx/custom/top-g/recordings/you-suck.mp3",
+      "text": "You suck.",
+      "recording": "learning",
+      "start": 9.15,
+      "end": 10.16,
       "level": -12.2
     },
     {
       "cue": 5,
-      "file": "sfx/custom/top-g/recordings/oh.mp3",
-      "text": "Oh!",
-      "recording": "learning",
-      "start": 357.83,
-      "end": 358.15,
+      "file": "sfx/custom/top-g/recordings/think-about-it.mp3",
+      "text": "Think about it.",
+      "recording": "reuniting",
+      "start": 311.37,
+      "end": 311.95,
       "level": -12.2
     },
     {
@@ -68,11 +86,11 @@
     },
     {
       "cue": 7,
-      "file": "sfx/custom/top-g/recordings/flawless.mp3",
-      "text": "Flawless.",
+      "file": "sfx/custom/top-g/recordings/dont-worry-brokie.mp3",
+      "text": "Don’t worry about it, brokie.",
       "recording": "reuniting",
-      "start": 685.82,
-      "end": 686.66,
+      "start": 546.63,
+      "end": 547.77,
       "level": -14.2
     },
     {
@@ -104,38 +122,38 @@
     },
     {
       "cue": 15,
-      "file": "sfx/custom/top-g/recordings/got-this.mp3",
-      "text": "I got this.",
+      "file": "sfx/custom/top-g/recordings/in-the-bag.mp3",
+      "text": "It’s in the bag.",
       "recording": "reuniting",
-      "start": 542.43,
-      "end": 543.29,
+      "start": 543.58,
+      "end": 544.76,
       "level": -20
     },
     {
       "cue": 16,
-      "file": "sfx/custom/top-g/recordings/welcome.mp3",
-      "text": "You’re welcome.",
-      "recording": "learning",
-      "start": 53.76,
-      "end": 54.57,
+      "file": "sfx/custom/top-g/recordings/take-a-seat.mp3",
+      "text": "Take a seat.",
+      "recording": "reuniting",
+      "start": 540.33,
+      "end": 541.22,
       "level": -19.5
     },
     {
       "cue": 22,
-      "file": "sfx/custom/top-g/recordings/on-it.mp3",
-      "text": "I’m on it.",
-      "recording": "reuniting",
-      "start": 298.24,
-      "end": 299.27,
+      "file": "sfx/custom/top-g/recordings/we-got-balls.mp3",
+      "text": "We got balls.",
+      "recording": "learning",
+      "start": 374.248,
+      "end": 375.09,
       "level": -16.2
     },
     {
       "cue": 23,
-      "file": "sfx/custom/top-g/recordings/hello.mp3",
-      "text": "Hello.",
+      "file": "sfx/custom/top-g/recordings/wagey.mp3",
+      "text": "You’re a wagie.",
       "recording": "reuniting",
-      "start": 165.01,
-      "end": 165.38,
+      "start": 313.46,
+      "end": 314.43,
       "level": -18.9
     },
     {
@@ -158,20 +176,20 @@
     },
     {
       "cue": 26,
-      "file": "sfx/custom/top-g/recordings/yes.mp3",
-      "text": "Yes!",
+      "file": "sfx/custom/top-g/recordings/just-me.mp3",
+      "text": "Just me.",
       "recording": "reuniting",
-      "start": 703.83,
-      "end": 704.45,
+      "start": 533.28,
+      "end": 533.88,
       "level": -21
     },
     {
       "cue": 27,
-      "file": "sfx/custom/top-g/recordings/you-win.mp3",
-      "text": "You win.",
+      "file": "sfx/custom/top-g/recordings/hard-way.mp3",
+      "text": "You gotta learn the hard way.",
       "recording": "learning",
-      "start": 246.18,
-      "end": 246.69,
+      "start": 371.36,
+      "end": 372.44,
       "level": -21
     }
   ]

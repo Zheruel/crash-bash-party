@@ -7,7 +7,6 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 AUDIO = ROOT / 'assets/audio'
 voices = json.loads((AUDIO/'voices.json').read_text())
-banks = json.loads((AUDIO/'index.json').read_text())['sfx']['banks']
 pitch = json.loads((AUDIO/'pitch.json').read_text())
 media = {}
 
@@ -29,8 +28,8 @@ def bank(family, cue, block=0):
     return audio(file, f'Disc bank {number} · cue {key}', pitch.get(number, {}).get(key, 1)) if file else None
 
 
-def scenarios(manifest, name, announcer):
-    quotes = json.loads((AUDIO / manifest).read_text())
+def scenarios():
+    quotes = json.loads((AUDIO / 'tate-quotes.json').read_text())
     takes = {}
     for take in quotes['takes']:
         takes.setdefault(take['cue'], []).append(take)
@@ -38,7 +37,7 @@ def scenarios(manifest, name, announcer):
 
     def cut(cue, index=0):
         take = takes[cue][index]
-        recording = quotes['recordings'][take['recording']] if 'recording' in take else quotes
+        recording = quotes['recordings'][take['recording']]
         return dict(**audio(take['file'], take['text']), source=recording['source'],
                     start=take['start'], end=take['end'])
 
@@ -51,12 +50,13 @@ def scenarios(manifest, name, announcer):
         row(group, name, cut(cue), bank(family, crash_cue if crash_cue is not None else cue))
 
 
-    for i in range(len(takes[2])):
+    # Show the newest taunts first while keeping each take’s scenario number.
+    for i in reversed(range(len(takes[2]))):
         row('On foot', f'Taunt · take {i+1}', cut(2,i), bank('c',2))
         row('Crate Crush', f'Taunt · take {i+1}', cut(2,i), None)
-        row('Roster & results', f'Character select · take {i+1}', cut(2,i),
-            audio(banks['0273']['samples'][12]['file'], 'Title-screen confirm', pitch.get('0273', {}).get('910', 1)))
-    row('Roster & results', 'Announcer name call', audio(announcer, f'{name} · announcer'), bank('c', 1))
+    announcer = audio('sfx/custom/top-g/name.mp3', 'Top G · announcer')
+    row('Roster & results', 'Character select · create or join party', announcer, bank('c', 1))
+    row('Roster & results', 'Announcer name call', announcer, bank('c', 1))
     versus('Roster & results', 'Round victory', 7)
     row('Roster & results', 'Defeat or draw', None, None)
     for cue in range(3,7):
@@ -77,20 +77,14 @@ def scenarios(manifest, name, announcer):
                             ('b',20,'Polar step A'),('b',21,'Polar step B')]:
         row('Foley',name,bank(family,cue,2),bank(family,cue))
 
-    sources = [dict(title=recording['title'], url=recording['page']) for recording in quotes.get('recordings', {}).values()]
-    if not sources:
-        sources.append(dict(title='Epstein interview transcript', url=quotes['transcript']))
+    sources = [dict(title=recording['title'], url=recording['page']) for recording in quotes['recordings'].values()]
     return dict(rows=rows, sources=sources)
 
 
 portraits={}
-for char,path in [('stein','portraits/big-stein.png'),('tate','portraits/top-g.png'),('crash','textures/0130/tex107.png')]:
+for char,path in [('custom','portraits/top-g.png'),('crash','textures/0130/tex107.png')]:
     data=subprocess.check_output(['magick',str(ROOT/'assets'/path),*(['-crop','56x38+0+0','+repage'] if char=='crash' else []),'-thumbnail','128x128>','-strip','png:-'])
     portraits[char]='data:image/png;base64,'+base64.b64encode(data).decode()
-characters = {
-    'tate': scenarios('tate-quotes.json', 'Top G', 'sfx/custom/top-g/name.mp3'),
-    'stein': scenarios('stein-quotes.json', 'Big Stein', 'sfx/custom/big-stein.mp3'),
-}
-payload=dict(characters=characters,media=media,portraits=portraits)
+payload=dict(**scenarios(), media=media, portraits=portraits)
 template=Path(__file__).with_name('voice_review.html').read_text()
 (AUDIO/'voice-review.html').write_text(template.replace('/* REVIEW_DATA */',json.dumps(payload,ensure_ascii=False,separators=(',',':'))))

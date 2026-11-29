@@ -19,8 +19,8 @@ const port = Number(arg('port', 5480));
 const out = path.resolve(arg('out', path.join(webDir, '../.pose-sweep')));
 const conc = Number(arg('conc', 3));
 const cap = Number(arg('cap', 0)); // 0 = FASTISH 5 s rounds (mostly draws); e.g. 45 lets bots reach a real winner
-const ROUNDS = 3; // 3 rounds x 4 seats walk all 10 characters (0..9, then wrap)
-const CHARS = '0,1,2,3,4,5,6,7,8,9';
+const ROUNDS = 3; // 3 rounds x 4 seats cover the roster
+const CHARS = '0,1,2,3,4,5,6,7,8';
 
 const require = createRequire(import.meta.url);
 const pwPath = process.env.PLAYWRIGHT_CORE ?? [path.resolve(webDir, '../tools/emu/node_modules/playwright-core'), 'playwright-core'].find((p) => { try { require.resolve(p); return true; } catch { return false; } });
@@ -50,7 +50,7 @@ async function selftest() {
   await page.waitForSelector('#create', { timeout: 60000 });
   const recs = await page.evaluate(async () => {
     const m = await import('/client/crash.ts');
-    const ref = { model: 9008, scale: 1 };
+    const ref = { model: 9108, scale: 1 };
     await m.ready([ref]);
     const inst = new m.ModelInstance(ref);
     inst.build();
@@ -59,7 +59,7 @@ async function selftest() {
     return window.__tposes ?? [];
   });
   await page.close();
-  return recs.some((r) => r.kind === 'bind' && r.model === 9008);
+  return recs.some((r) => r.kind === 'bind' && r.model === 9108);
 }
 if (flag('selftest')) {
   const ok = await selftest();

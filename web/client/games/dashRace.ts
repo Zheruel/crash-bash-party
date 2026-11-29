@@ -523,7 +523,7 @@ export function createDashRaceView(): ClientMiniGame {
       kit.fx.update(dt);
     },
 
-    onEvent(ctx, e) {
+    onEvent(_ctx, e) {
       if (!kit) return;
       if (kit.baseEvent(e)) return;
       const lvl = FX_LEVEL[variant] ?? FX_LEVEL.dot;

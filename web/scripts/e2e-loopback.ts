@@ -286,7 +286,7 @@ await playFinishes(getGame('tilePainter')!, setScore, [[9, 3, 1, 2], [8, 9, 9, 2
 for (const variant of ['tilt', 'polar', 'melt', 'manic']) {
   const host = new InlineHostCore('BEAR', { auto: false, games: pickGames(['pushOff']), variants: { pushOff: variant }, timing: FAST_TIMING });
   const links = [0, 1, 2].map(() => new LoopbackTransport(host));
-  const riders = links.map((link, i) => new GameClient(() => link, { name: 'Rider' + i, look: { char: [8, 9, 0][i], color: i } }));
+  const riders = links.map((link, i) => new GameClient(() => link, { name: 'Rider' + i, look: { char: [8, 4, 0][i], color: i } }));
   const press = { x: 0, y: 0, a: true, b: false };
   const release = { ...press, a: false };
   let now = 1000;
@@ -317,7 +317,7 @@ for (const variant of ['tilt', 'polar', 'melt', 'manic']) {
 // USA L5–L8 read the edges for weapons, mines and shields, but the held bit for taunts.
 for (const variant of ['swamp', 'desert', 'jungle', 'metal']) {
   const host = new InlineHostCore('TANK', { auto: false, games: pickGames(['tankArena']), variants: { tankArena: variant }, timing: FAST_TIMING });
-  const pilots = [8, 9].map((char, color) => new GameClient(() => new LoopbackTransport(host), { name: 'Pilot' + color, look: { char, color } }));
+  const pilots = [8, 4].map((char, color) => new GameClient(() => new LoopbackTransport(host), { name: 'Pilot' + color, look: { char, color } }));
   const pressed = { x: 0, y: 0, a: true, b: true, c: true, d: true };
   const neutral = { x: 0, y: 0, a: false, b: false };
   let now = 1000;
@@ -626,6 +626,12 @@ A.c.config({ rounds: 3, botLevel: 2 });
 B.c.config({ rounds: 9 }); // non-host cannot configure
 await step();
 ok('host config applied, guest config ignored', A.c.room!.totalRounds === 3 && A.c.room!.botLevel === 2);
+// Profiles created before Top G moved to the last roster slot still select him on the host.
+B.c.setLook({ char: 9, color: 1 });
+await step();
+const restored = A.c.room!.seats.find(s => s.clientId === B.c.me)!;
+ok('older Top G selections retain the same hero', CHARACTERS[restored.look.char].id === 'top-g');
+
 for (const [char, profile] of CHARACTERS.entries()) {
   B.c.setLook({ char, color: 0 });
   await step();

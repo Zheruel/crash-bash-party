@@ -33,7 +33,6 @@ export const mmFace = (yaw: number) => Math.PI - (((yaw - 0x800) & 0xfff) * 2 * 
 /** players are clamped to this radius minus their collision radius */
 export const MM_ARENA = 0x980;
 export const MM_SPAWN = 0x880;
-export const MM_R = MM_ARENA / MM_S;
 export const MM_SLOTS = 10;
 
 const INTRO_END = 99; // frame the intro flag (0x4000000) clears: input / AI / mushroom timers start
@@ -44,7 +43,7 @@ export const MM_END = CLOCK_START + CLOCK_STEPS - 1 - INTRO_END;
 export const MM_MAX_TIME = (MM_END + 1) / 30;
 
 const START: [number, number, number][] = [[-1485, -1485, 3584], [-1618, 1539, 512], [1572, 1606, 1536], [1467, -1509, 2560]];
-/** engine character id (1..8) per look.ts CHARACTERS index: crash coco tiny dingodile cortex brio koala rilla big-stein (Cortex) */
+/** engine character id (1..8) per look.ts CHARACTERS index */
 export const MM_CHAR = DISC_CHARACTER;
 /** Part 0 body cylinder 0x40 in the eight mallet models (0848–0862). */
 const RADIUS = [0, 219, 199, 210, 184, 328, 312, 259, 333];

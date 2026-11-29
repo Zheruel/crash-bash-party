@@ -10,7 +10,7 @@
 // ERROR rows (exit 1): a word that no model of the game can resolve, a custom character missing a role the game asks for,
 // a broken ref (missing file, clip index out of range, missing part). WARN rows are informational: words past the frame
 // table (the disc draws nothing, the model hides) and stock characters lacking a role (the kit keeps the last pose).
-// Custom characters (big-stein, top-g) use engine character 3 (Cortex) tables, but their models carry named clips only,
+// Top G uses engine character 3 (Cortex) tables, but his models carry named clips only,
 // so words never resolve on them and every state must fall back to a role.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,8 +67,7 @@ function resolveWord(ref: Ref, word: number): Verdict {
 const hasRole = (ref: Ref, role: string) => { const i = ref.anims?.[role]; const inf = info(ref.model); return i != null && !!inf && i < inf.clips.length; };
 
 // ---------------------------------------------------------------- characters
-const customIds = new Set(['big-stein', 'top-g']);
-const chars = CHARACTERS.map((c, i) => ({ id: c.id, idx: i, engine: DISC_CHARACTER[i] ?? 1, custom: customIds.has(c.id), entry: catalog.characters.find((e) => e.id === c.id)! }));
+const chars = CHARACTERS.map((c, i) => ({ id: c.id, idx: i, engine: DISC_CHARACTER[i] ?? 1, custom: c.id === 'top-g', entry: catalog.characters.find((e) => e.id === c.id)! }));
 
 // ---------------------------------------------------------------- per-game model sources and files
 interface Source { label: string; ref(c: (typeof chars)[number]): Ref | undefined }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { cloneWorld, createWorld, stepWorld } from '../shared/sim';
 import { createPogoResult, tickPogoResultObjects, tidx, tilePainter } from '../shared/games/tilePainter';
 
-const seats = [8, 9].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
+const seats = [8, 4].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
 const world = createWorld(tilePainter, seats, [], 5, 'elpogoloco');
 const d = world.data, m = d.mon;
 const tick = () => stepWorld(world, tilePainter, []);
@@ -15,7 +15,7 @@ d.arT = d.itT = 9999;
 // Drop the crates placed under the countdown and keep the seeded draws of the recorded approach.
 d.crates = []; d.arN = d.itN = 0; world.bodies = world.bodies.filter(b => b.kind !== 'power' && b.kind !== 'arrow');
 world.rng = 5;
-// The custom riders use Cortex's family, whose jet flame (FUN_800b5b1c) draws from the shared RNG on every
+// Top G uses Cortex's family, whose jet flame (FUN_800b5b1c) draws from the shared RNG on every
 // update. Pogo-only families keep the stream of the recorded approach; the hits below do not depend on family.
 d.fam = [1, 5, 6, 8];
 Object.assign(m, {

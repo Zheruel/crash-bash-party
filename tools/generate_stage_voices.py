@@ -1,20 +1,57 @@
 #!/usr/bin/env python3
-"""Render the arena announcer calls with the Big Stein voice reference.
+"""Render the arena announcer calls from the original disc announcer calls.
 
-Use the Apple Silicon MLX dependencies from generate_big_stein_voice.py
-and install the web dependencies to read the stage registry.
+On Apple Silicon, use mlx-audio==0.6.6, mlx==0.32.4, NumPy and ffmpeg with
+libmp3lame. Cache the Qwen3-TTS checkpoint and install the web dependencies
+to read the stage registry.
 """
 
 import json
+import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+os.environ["HF_HUB_OFFLINE"] = "1"
+
+import mlx.core as mx
+from mlx_audio.audio_io import write
+from mlx_audio.tts.utils import load_model
 import numpy as np
 
-from generate_big_stein_voice import (
-    AUDIO, DISC_RATE, MODEL, REVISION, TRANSCRIPT, decode, load_model, make_reference, mx, write,
-)
+
+AUDIO = Path(__file__).resolve().parents[1] / "assets" / "audio"
+MODEL = "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16"
+REVISION = "a6eb4f68e4b056f1215157bb696209bc82a6db48"
+MODEL_RATE = 24000
+DISC_RATE = 12000
+TRANSCRIPT = "Coco. Cortex. Tiny. Wins."
+
+
+def decode(path, rate, filters=None):
+    command = ["ffmpeg", "-v", "error", "-i", str(path)]
+    if filters:
+        command += ["-af", filters]
+    command += ["-ar", str(rate), "-ac", "1", "-f", "f32le", "-"]
+    return np.frombuffer(subprocess.check_output(command), dtype="<f4")
+
+
+def make_reference(path):
+    voices = json.loads((AUDIO / "voices.json").read_text())
+    family = voices["families"]["c"]
+    # The first ID in each 50-ID block is the announcer's character call.
+    clips = [voices["ids"][family[block]][str(block * 50 + 1)] for block in (1, 2, 6)]
+    clips.append("sfx/0278/14.mp3")
+    segments = []
+    for clip in clips:
+        samples = decode(AUDIO / clip, MODEL_RATE)
+        rms = np.sqrt(np.convolve(samples**2, np.ones(240) / 240, "same"))
+        voiced = np.flatnonzero(rms > 0.011)
+        segments.extend([
+            samples[max(0, voiced[0] - 384):voiced[-1] + 384],
+            np.zeros(1800, dtype=np.float32),
+        ])
+    write(path, np.concatenate(segments), MODEL_RATE)
 
 
 def stages() -> list[dict[str, str]]:

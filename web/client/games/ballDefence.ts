@@ -127,30 +127,6 @@ function noiseTex(base: string, amp: number, seed: number): THREE.CanvasTexture 
   return t;
 }
 
-/** pad / sprite texture with its flat grey backdrop cut away (keeps the black and green chevrons) */
-function cutoutTex(path: string): THREE.CanvasTexture {
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = 64;
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
-  const img = new Image();
-  img.onload = () => {
-    const g = cv.getContext('2d', { willReadFrequently: true })!;
-    g.drawImage(img, 0, 0, 64, 64);
-    const px = g.getImageData(0, 0, 64, 64), d = px.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const r = d[i], gg = d[i + 1], b = d[i + 2], lum = (r + gg + b) / 3;
-      const green = gg > r + 30 && gg > b + 30;
-      d[i + 3] = green || lum < 70 ? 255 : 0;
-    }
-    g.putImageData(px, 0, 0);
-    t.needsUpdate = true;
-  };
-  img.src = `${ASSET_BASE}textures/${path}`;
-  return t;
-}
-
 const flat = (w: number, d: number, mat: THREE.Material, y = 0.0, x = 0, z = 0) => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), mat);
   m.position.set(x, y, z);

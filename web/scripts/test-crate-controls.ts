@@ -158,7 +158,7 @@ for (const [char, disc] of DISC_CHARACTER.entries()) {
   assert.equal(w.data.groundPose[0].script, 0);
   assert(w.data.vx[0] < 0);
 }
-const seats = [8, 9, 0, 1].map((char, slot) => ({ slot, name: String(slot), bot: false, char }));
+const seats = [8, 4, 0, 1].map((char, slot) => ({ slot, name: String(slot), bot: false, char }));
 for (const [variant, limits] of Object.entries({ jungle: [12,10,8], snow: [12,10,8], space: [14,12,10], drain: [6,6,6] })) {
   const w = createWorld(crateToss, seats, [], 432, variant);
   const boxes = (world: World) => world.bodies.filter(b => ['crate', 'tnt', 'nitro'].includes(b.kind));

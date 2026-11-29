@@ -1,11 +1,10 @@
 import { CHARACTERS } from '../../shared/look';
-import { propIcon } from '../shell/avatar';
+import { propIcon } from '../shell/propIcons';
 import { ASSET_BASE } from '../crash';
 import { hudFace } from './ps1hud';
 
 export const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-export const ord = (n: number) => ['1st', '2nd', '3rd', '4th'][n] ?? `${n + 1}th`;
 export const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export function div(cls: string, html = '', parent?: HTMLElement): HTMLDivElement {
@@ -50,7 +49,7 @@ export function selectFace(char: number) {
 }
 
 /** Background colours of the character-select squares (same order as the roster). */
-const FACE_BG = ['#f5a30f', '#f06cae', '#1fa85c', '#2f6be0', '#86c53a', '#d634b6', '#8a40d4', '#18bfc6', '#617fc6', '#b56a32'];
+const FACE_BG = ['#f5a30f', '#f06cae', '#1fa85c', '#2f6be0', '#86c53a', '#d634b6', '#8a40d4', '#18bfc6', '#b56a32'];
 
 /** Character face icon in a coloured square (bare = no square, like the in-game HUD). */
 export function face(char: number, bare = false, cls = ''): string {

@@ -16,15 +16,18 @@
   23–26 Dash (Dot, Toxic, Splash, Dante's), 27 Ring Ding, 28 Dragon Drop, 29 Mallet Mash, 30 Keg Kaboom.
 
 ## Emulator (tools/emu)
+
 - Serve project root on :8080 (`python3 -m http.server 8080` from the repo root; EmulatorJS index.html loads rom/crash-bash.zip).
 - `DRV_PORT=<port> EMU_OUT=<dir>/ node tools/emu/drv.mjs` → headless Chromium driver with /eval?js=, /shot?f=name, /key, /wait.
-  Needs playwright-core (in the scratchpad node_modules: run with NODE_PATH or from there).
+  Install the driver dependencies once with `npm install --prefix tools/emu --no-save --package-lock=false playwright-core`
+  and `tools/emu/node_modules/.bin/playwright-core install chromium`.
 - Boot ~45 s (~12 s with `EJS_emulator.gameManager.functions.setFastForwardRatio(8)` + `toggleFastForward(1)`).
 - Input: `tools/emu/pad.sh <cross|circle|up|down|left|right|start> [n] [gap]` (simulateInput; keyboard is unreliable).
 - Menu: Down, cross (Battle Mode) → cross (players) → cross ×3 → Game Options. Save state there:
   `window.S0 = EJS_emulator.gameManager.getState()`; load with `EJS_emulator.gameManager.loadState(window.S0)`.
 - **Cheat `8005A648 <level id hex4>` jumps into that level** (verified 0–13). `tools/emu/lvl.sh <hex4> <name>`, `lvl2.sh <dec>`
   (Rules screen + a gameplay frame). RAM dump: `getstate.mjs` (RASTATE; RAM A at offset 0x9035 + (A − 0x80000000)).
-- Existing captures: scratchpad/emu/lv/L<n>.png (rules screens 0–13), scratchpad/emu/lv2/ (R<n> rules, G<n> gameplay; loop in progress).
+- Captures go to `EMU_OUT`, which defaults to `crash-bash-emu` in the system temporary directory.
+  `lvl2.sh` writes rules screens to `lv2/R<n>.png` and gameplay to `lv2/G<n>.png`.
 
 # HD pipeline: tools/upscale_all.py <sets> (gpt-image -> assets/hd-raw), then tools/hd_colorfix.sh (-> assets/hd, original colours)

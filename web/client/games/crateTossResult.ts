@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { CT_U, createCrateCrushResult } from '../../shared/games/crateToss';
 import type { Body, World } from '../../shared/types';
 import type { ModelInstance, ModelRef } from '../crash';
@@ -85,8 +84,7 @@ export class CrateTossResult {
       const role = cheer > 0 ? 'win' : state === 'rise' || state === 'fall' || state === 'hole' || state === 'land'
         ? (held ? 'carryJump' : 'jump') : script === 0x12 ? 'throw' : script === 0xf ? 'lift'
           : script === 9 ? 'hit' : script === 0xa ? 'spin' : script === 5 ? 'run' : held ? 'carry' : 'idle';
-      const idleCycle = inst.ref?.model === 9001 ? 78 : 80;
-      const frame = role === 'win' ? (cheer - 1) % 43 : role === 'idle' ? elapsed % idleCycle
+      const frame = role === 'win' ? (cheer - 1) % 43 : role === 'idle' ? elapsed % 80
         : role === 'jump' || role === 'carryJump' ? (state === 'land' ? 19 : state === 'rise' ? elapsed : 10 + elapsed) : elapsed;
       return { ...base, pose: { clip: anims[role], frame } };
     }

@@ -42,10 +42,6 @@ export const kkX = (x: number) => x / KK_S;
 export const kkZ = (z: number) => -z / KK_S;
 export const KK_ARENA = 0x938;
 export const KK_BOX = 0x684;
-export const KK_R = KK_ARENA / KK_S;
-/** a keg stops players closer than this (centre distance) */
-export const KK_KEG_R = 224 / KK_S;
-export const KK_FLAME_R = 2304 / KK_S;
 /** shock wave reach (box half side) */
 export const KK_WAVE = 0x380;
 

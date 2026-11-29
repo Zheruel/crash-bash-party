@@ -29,22 +29,6 @@ export function specialCrate(size = 1.3): THREE.Object3D {
   return inst ? fitObject(inst.root, size) : proceduralCrate(size);
 }
 
-/** Flat pie slice in the XZ plane, angles measured so that (cos a, sin a) = (x, z). */
-export function wedgeGeometry(r0: number, r1: number, a0: number, a1: number, segs = 24): THREE.BufferGeometry {
-  const pos: number[] = [];
-  const idx: number[] = [];
-  for (let i = 0; i <= segs; i++) {
-    const a = a0 + ((a1 - a0) * i) / segs;
-    pos.push(Math.cos(a) * r0, 0, Math.sin(a) * r0, Math.cos(a) * r1, 0, Math.sin(a) * r1);
-    if (i < segs) { const k = i * 2; idx.push(k, k + 1, k + 3, k, k + 3, k + 2); }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setIndex(idx);
-  // up-facing regardless of winding: draw double sided where used
-  return g;
-}
-
 /** Faceted jewel (octahedron) with a glossy emissive material. */
 export function makeJewel(color: THREE.ColorRepresentation, size = 0.5): THREE.Object3D {
   const g = new THREE.Group();
@@ -59,35 +43,3 @@ export function makeJewel(color: THREE.ColorRepresentation, size = 0.5): THREE.O
   g.add(m);
   return g;
 }
-
-/** Floor-aligned camera-facing bar (for powder / charge gauges). */
-export class Bar3D {
-  readonly group = new THREE.Group();
-  private fill: THREE.Mesh;
-  constructor(public w = 1.5, public h = 0.17, color: THREE.ColorRepresentation = 0xffffff) {
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.1, h + 0.1), new THREE.MeshBasicMaterial({ color: 0x120a1c, transparent: true, opacity: 0.8, depthTest: false }));
-    this.fill = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true }));
-    this.fill.position.z = 0.001;
-    back.renderOrder = 42; this.fill.renderOrder = 43;
-    this.group.add(back, this.fill);
-  }
-  set(frac: number, color?: THREE.ColorRepresentation) {
-    const f = Math.max(0.0001, Math.min(1, frac));
-    this.fill.scale.x = f;
-    this.fill.position.x = -(this.w * (1 - f)) / 2;
-    if (color !== undefined) (this.fill.material as THREE.MeshBasicMaterial).color.set(color);
-  }
-  face(camera: THREE.Camera) { this.group.quaternion.copy(camera.quaternion); }
-}
-
-/** Radial gradient glow sprite texture (shared per call site). */
-export function glowTexture(inner = 'rgba(255,255,255,0.9)', outer = 'rgba(255,255,255,0)'): THREE.CanvasTexture {
-  return canvasTexture(64, (g, s) => {
-    const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-    gr.addColorStop(0, inner); gr.addColorStop(1, outer);
-    g.fillStyle = gr; g.fillRect(0, 0, s, s);
-  }, undefined, false);
-}
-
-export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-export const easeOutBack = (t: number) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };

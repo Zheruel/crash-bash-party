@@ -18,7 +18,7 @@ const xyz = (p: DDPlayer) => [p.x, p.z, p.h];
 const yaw = (p: DDPlayer) => Math.round(-p.face / ANGLE) & 0xfff;
 
 {
-  const w = createWorld(ringDing, [8, 4, 9, 0].map((char, slot) => ({ slot, char, name: String(slot), bot: false })), [], 27);
+  const w = createWorld(ringDing, [8, 4, 8, 0].map((char, slot) => ({ slot, char, name: String(slot), bot: false })), [], 27);
   const d = w.data as RingDingData;
   assert.deepEqual(d.P.map(p => [p!.x, p!.z, yaw(p!)]),
     [[-4, -646, 4], [667, -5, 3077], [-697, -19, 1006], [7, 682, 2055]]);

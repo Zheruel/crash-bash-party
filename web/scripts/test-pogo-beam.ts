@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { BEAM_FRAMES, tilePainter, TP_TILE } from '../shared/games/tilePainter';
 import { cloneWorld, createWorld, stepWorld } from '../shared/sim';
 
-const seats = [8, 9, 0, 1].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
+const seats = [8, 4, 0, 1].map((char, slot) => ({ char, slot, name: String(slot), bot: false }));
 const right = { x: 1, y: 0, a: false, b: false };
 const fire = { x: 0, y: -1, a: false, b: true };
 
@@ -43,7 +43,7 @@ for (const start of [0, 3, 6, 7]) {
     for (const copy of [w, rejoin]) stepWorld(copy, tilePainter, []);
     if (w.ev.some(e => e.t === w.tick - 1 && e.k === 'pogoBeamSpark')) sparks.push(age);
   }
-  assert.deepEqual(sparks, [1, 5, 9, 13, 17]); // Big Stein uses Cortex's character script.
+  assert.deepEqual(sparks, [1, 5, 9, 13, 17]); // Top G uses Cortex's character script.
   assert.deepEqual(rejoin, w);
   assert.equal(w.bodies.some(b => b.kind === 'beam'), false);
   assert.equal(d.px[0], start);

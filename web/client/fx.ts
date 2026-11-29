@@ -92,7 +92,6 @@ interface Ring { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; life: number; m
 const ringGeo = new THREE.RingGeometry(0.82, 1, 48);
 ringGeo.rotateX(-Math.PI / 2);
 
-const tmp = new THREE.Color();
 const pick = <T,>(a: T | T[]): T => (Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a);
 
 /** One per game view. Owns a group under `parent`; call update(dt) every frame and dispose() at the end. */
@@ -342,5 +341,3 @@ export function lerpAngle(a: number, b: number, t: number): number {
   if (d < -Math.PI) d += Math.PI * 2;
   return a + d * Math.min(1, t);
 }
-
-export const colorOf = (c: THREE.ColorRepresentation) => tmp.set(c).clone();

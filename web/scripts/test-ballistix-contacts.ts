@@ -4,7 +4,7 @@ import { cloneWorld, createWorld, stepWorld } from '../shared/sim';
 import { IDLE } from '../shared/types';
 import { GameClient } from '../client/session';
 
-const seats = [8, 9, 0, 1].map((char, slot) => ({ char, slot, bot: false, name: String(slot) }));
+const seats = [8, 4, 0, 1].map((char, slot) => ({ char, slot, bot: false, name: String(slot) }));
 function ready(variant: string) {
   const w = createWorld(ballDefence, seats, [], 47, variant);
   for (let f = 0; f < 12; f++) stepWorld(w, ballDefence, []);
@@ -74,7 +74,7 @@ for (const variant of ['crashball', 'beach', 'nballism', 'sky']) {
     stepWorld(w, ballDefence, []);
     assert.equal(d.bumperFrames! & 15, lit);
   }
-  const client = new GameClient(() => { throw Error('offline fixture'); }, { name: 'Guest', look: { char: 9, color: 0 } });
+  const client = new GameClient(() => { throw Error('offline fixture'); }, { name: 'Guest', look: { char: 8, color: 0 } });
   client.round = { t: 'round', round: 1, total: 1, showdown: false, gameId: ballDefence.id, gameName: ballDefence.name, desc: '', controls: '', seats: [], modifier: null };
   client.phase = 'play';
   client.snaps = [{ w: start, tick: start.tick, at: 0 }, { w, tick: w.tick, at: 100 }];

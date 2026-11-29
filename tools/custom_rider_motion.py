@@ -1,6 +1,6 @@
-"""Keyed rider performances for the custom characters' vehicle variants.
+"""Keyed rider performances for the custom character's vehicle variants.
 
-build_stein_variants.build() samples Cortex's rider vertices only for what the vehicle dictates: where the seat is,
+custom_rider_variants.build() samples Cortex's rider vertices only for what the vehicle dictates: where the seat is,
 where the grips are and where the feet rest. Everything else (spine, head, free arms, on-foot legs) comes from the
 keyed performances in custom_rider_roles.py, so the rider no longer replays Cortex's acting.
 
@@ -15,7 +15,7 @@ from scipy.spatial.transform import Rotation
 SHOULDER_X = 76
 HEAD_Y = 1.24
 HIP = (28, -8)
-SIZE = {'BigStein': 265, 'Jacket': 282, 'Head': 340, 'Shoulder': 260, 'Elbow': 250, 'Hip': 225, 'Knee': 235}
+SIZE = {'Hips': 265, 'Jacket': 282, 'Head': 340, 'Shoulder': 260, 'Elbow': 250, 'Hip': 225, 'Knee': 235}
 MESH_LENGTH = {'Jacket': .45, 'Shoulder': .231, 'Elbow': .29, 'Hip': .278, 'Knee': .38}
 
 
@@ -24,7 +24,7 @@ def unit(v):
 
 
 def anchors(points, has_legs, on_foot):
-    """What the vehicle dictates on one frame set: seat, grips, feet. Mirrors build_stein_variants.poses()."""
+    """What the vehicle dictates on one frame set: seat, grips, feet."""
     def at(x, y, z):
         return points[(x, y, z)]
     shoulder = [at(s*80, -232, 6) for s in (-1, 1)]
@@ -33,9 +33,7 @@ def anchors(points, has_legs, on_foot):
     lateral = shoulder[1] - shoulder[0]
     spine = collar - waist
     rise = unit(spine) * (72 if on_foot else 0)
-    a = dict(waist=waist, spine=spine, lateral=lateral,
-             hand=[at(s*53, -10, -22) for s in (-1, 1)],
-             elbow=[at(s*79, -162, -20) + rise*.5 for s in (-1, 1)])
+    a = dict(waist=waist, spine=spine, hand=[at(s*53, -10, -22) for s in (-1, 1)])
     if has_legs:
         heels, knees = [], []
         for s in (-1, 1):
@@ -140,11 +138,10 @@ def continuous_basis(up, lateral):
     return np.stack([x, y, np.cross(x, y)], axis=-1)
 
 
-def perform(anchor, perf, lengths, contact, parts):
+def perform(anchor, perf, lengths, parts):
     """Rider bone transforms {pose name: (origin, quaternion, scale)} for one clip.
 
-    `perf` (custom_rider_roles) holds keyed tracks in clip frames; `contact[side]` is 1 where Cortex's hand is on
-    the equipment. Grip tracks default to that contact so held props stay in hand.
+    Performance tracks give the clip frames and grip weights for each hand.
     """
     frames = perf['frames']
     n, loop = perf['n'], perf['loop']
@@ -177,16 +174,14 @@ def perform(anchor, perf, lengths, contact, parts):
     neck = (seat * Rotation.from_rotvec((seat.inv() * level).as_rotvec() * gaze)).as_matrix()
     head = neck @ euler(track('head'))
     spine = lengths['Jacket']
-    collar = waist + chest[:, :, 1] * spine
     head_origin = waist + chest[:, :, 1] * spine * HEAD_Y + chest[:, :, 2] * 4
     result = {
-        'BigStein': (waist, pelvis, np.full((count, 3), SIZE['BigStein'], float)),
+        'Hips': (waist, pelvis, np.full((count, 3), SIZE['Hips'], float)),
         'Jacket': (waist, chest, np.tile([SIZE['Jacket'], spine / MESH_LENGTH['Jacket'], SIZE['Jacket']], (count, 1))),
         'Head': (head_origin, head, np.full((count, 3), SIZE['Head'], float)),
     }
-    spaces = {'C': (collar, chest, 1), 'W': (waist, chest, 1), 'H': (head_origin, head, 1), 'B': (waist, base, 1)}
 
-    def limb(name, origin, up, length, lateral):
+    def limb(name, origin, up, lateral):
         rotation = continuous_basis(up, lateral)
         scale = np.tile([SIZE[name], SIZE[name], SIZE[name]], (count, 1)).astype(float)
         scale[:, 1] = np.linalg.norm(up, axis=1) / MESH_LENGTH[name]
@@ -195,19 +190,15 @@ def perform(anchor, perf, lengths, contact, parts):
     for i, (s, side) in enumerate([(-1, 'R'), (1, 'L')]):
         shoulder = waist + chest[:, :, 1] * spine + chest[:, :, 0] * s * SHOULDER_X
 
-        spaces['S'] = (shoulder, chest, 1)
+        spaces = {'S': (shoulder, chest), 'H': (head_origin, head)}
 
         def target(value):
             space, (x, y, z) = value
-            origin, frame, _ = spaces[space.rstrip('X')]
-            mirror = 1 if space.endswith('X') else s
-            return origin + np.einsum('fij,j->fi', frame, np.array([mirror * x, y, z], float))
+            origin, frame = spaces[space]
+            return origin + np.einsum('fij,j->fi', frame, np.array([s * x, y, z], float))
         hand_keys = perf.get('hand' + side, [])
-        keyed_hand = keyed(hand_keys, frames, n, loop, evaluate=lambda v: target(v)) if hand_keys else None
-        grip = keyed(perf.get('grip' + side, []), frames, n, loop)
-        if grip is None:
-            grip = contact[i] if perf.get('grip') is None else np.full(count, float(perf['grip']))
-        grip = grip.clip(0, 1)
+        keyed_hand = keyed(hand_keys, frames, n, loop, evaluate=target) if hand_keys else None
+        grip = keyed(perf.get('grip' + side, []), frames, n, loop, default=float(perf['grip'])).clip(0, 1)
         if keyed_hand is None:
             keyed_hand = anchor['hand'][i]
             grip = np.ones(count)
@@ -216,8 +207,8 @@ def perform(anchor, perf, lengths, contact, parts):
         hint = np.einsum('fij,fj->fi', chest, hint_dir * [s, 1, 1])
         elbow, hand = two_bone(shoulder, hint, hand, lengths['Shoulder'], lengths['Elbow'])
         lateral = chest[:, :, 0]
-        result['Shoulder' + side] = limb('Shoulder', shoulder, shoulder - elbow, lengths['Shoulder'], lateral)
-        result['Elbow' + side] = limb('Elbow', elbow, elbow - hand, lengths['Elbow'], lateral)
+        result['Shoulder' + side] = limb('Shoulder', shoulder, shoulder - elbow, lateral)
+        result['Elbow' + side] = limb('Elbow', elbow, elbow - hand, lateral)
         if 'Hip' + side not in parts:
             continue
         hip = waist + pelvis[:, :, 0] * s * perf.get('hip_width', HIP[0]) + pelvis[:, :, 1] * HIP[1]
@@ -237,20 +228,7 @@ def perform(anchor, perf, lengths, contact, parts):
         if not foot_keys:
             hint = hint * .4 + unit(anchor['knee'][i] - hip) * .6
         knee, heel = two_bone(hip, hint, heel, lengths['Hip'], lengths['Knee'])
-        result['Hip' + side] = limb('Hip', hip, hip - knee, lengths['Hip'], pelvis[:, :, 0])
-        result['Knee' + side] = limb('Knee', knee, knee - heel, lengths['Knee'], pelvis[:, :, 0])
+        result['Hip' + side] = limb('Hip', hip, hip - knee, pelvis[:, :, 0])
+        result['Knee' + side] = limb('Knee', knee, knee - heel, pelvis[:, :, 0])
     return {name: (origin, Rotation.from_matrix(rotation).as_quat(), scale)
             for name, (origin, rotation, scale) in result.items()}
-
-
-def hand_contact(hands, equipment, radius=26, sigma=1.5, loop=False):
-    """Per frame and side, 1 where Cortex's hand rests on a vertex of the disc equipment."""
-    out = []
-    for hand in hands:
-        if equipment is None:
-            out.append(np.zeros(len(hand)))
-            continue
-        d = np.linalg.norm(equipment - hand[:, None, :], axis=2).min(axis=1)
-        touch = np.clip((radius * 1.6 - d) / (radius * .6), 0, 1)
-        out.append(gaussian_filter1d(touch, sigma, mode='wrap' if loop else 'nearest') if sigma else touch)
-    return out

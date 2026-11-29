@@ -42,7 +42,7 @@
  */
 import { FitCam, trackBox, type TrackBox } from '../fitCamera';
 import { addBody, discRandomInt, discRandomState, emit } from '../physics';
-import { IDLE, MAX_SEATS, type InputState, type MiniGame, type World } from '../types';
+import { IDLE, type InputState, type MiniGame, type World } from '../types';
 import { pickVariant, VERSUS_CLOCK_END } from './common';
 import { at2, RD_CHAR_ID, SIN, T } from './dragonDrop';
 
@@ -52,11 +52,9 @@ export const POLAR_DRAW_TICKS = 120;
 /** From the winner's reaction to the versus reset, including the cup tally. */
 export const POLAR_WIN_TALLY_TICKS = 123;
 export const PO_RADIUS = 8;
-export const PO_CHARGE_COST = 0.5;
 /** Collision circle of the real game: 256 units apart = 0.8 world units. */
 export const PO_BEAR_R = 0.4;
 export const U = 1 / 320;
-export const platformRadius = (_t: number) => PO_RADIUS;
 
 export const PO_VARIANTS = [
   { id: 'tilt', name: 'TILT PANIC' },
@@ -160,7 +158,6 @@ function wedgeFree(px: number, pz: number, n: number): boolean {
   }
   return out !== 3;
 }
-export const insideHull = (gx: number, gz: number, variant = 'tilt'): boolean => hullInside(HULLS[variant] ?? HULL_RAW, gx | 0, gz | 0);
 
 // ---------------------------------------------------------------- tables
 /** Player states (0x8009dca0) */
@@ -211,7 +208,6 @@ const speed0 = (id: number) => (id >= 5 ? 40 : 55);
 const dashCost = (q: PoP) => (q.md !== 0 ? 0x80 : q.ch === 3 || q.ch === 4 ? 0x100 : q.ch === 5 || q.ch === 6 ? 0xb4 : 0x80);
 /** FUN_800d0750 */
 const dashSpeed = (q: PoP) => (q.md !== 0 ? 0x46 : q.ch === 3 || q.ch === 4 ? 0x82 : q.ch === 5 || q.ch === 6 ? 0x69 : q.ch === 7 || q.ch === 8 ? 0x4b : 0x5a);
-const dashFrame = (id: number) => (id === 3 || id === 4 ? 10 : id === 5 || id === 6 ? 6 : 1);
 
 // ---------------------------------------------------------------- state
 /** AI handler ids (= the state numbers the code stores at +0x30) */
@@ -322,14 +318,11 @@ export const poTest: {
 } = { fx: null, introNoPre: false, pads: null, order: null, noAI: false, noObjects: false, pre: null, post: null, rng: null, noSeal: false };
 /** test access to the state switch (enter handlers) */
 export const poSetState = (w: World, s: number, st: number) => { const d = w.data as Data; setState(w, d, d.P[s]!, s, st); };
-/** test access to the edge test (level hull + MELT sectors) */
-export const poOnIce = (w: World, gx: number, gz: number) => onIce(w.data as Data, gx | 0, gz | 0);
 
 const SECTORS = 16;
 /** FUN_800cba28 */
 const sectorOf = (gx: number, gz: number) => ((at2(gx, gz) - 0x7d) & 0xfff) >> 8;
 const elim = (q: PoP | null) => !q || (q.fl & F_ELIM) !== 0;
-const P = (d: Data, i: number) => d.P[i];
 const dist2 = (ax: number, az: number, bx: number, bz: number) => imul(ax - bx, ax - bx) + imul(az - bz, az - bz);
 
 /** FUN_800b4260: is the point on the ice? MELT: a gone sector is tested against the inner hull, a half gone one against its wedge. */
@@ -469,7 +462,7 @@ function edgeTest(w: World, d: Data, q: PoP, s: number) {
 }
 
 /** FUN_800cbbe8: 1D elastic exchange per axis, mass weighted, clamped to +-150. */
-function exchange(d: Data, a: PoP, b: PoP) {
+function exchange(a: PoP, b: PoP) {
   let m1 = a.mass, m2 = b.mass;
   if (m1 <= 0 || m2 <= 0) return;
   const adj = (q: PoP, m: number) => {
@@ -503,7 +496,7 @@ function collide(w: World, d: Data, q: PoP, s: number) {
     if (dist >= 0x100) continue;
     const r4 = ri(w, 4);
     const a = at2(ex, ez);
-    exchange(d, q, o);
+    exchange(q, o);
     const sp2 = imul(q.vx, q.vx) + imul(q.vz, q.vz);
     // sfx 0x446 + rand(4); a snowball keys 0x48b instead, and again above 64 u/tick
     if (sp2 > 0x400) E(w, q.st === S_BALL ? 'snowbump' : 'thump', (q.x + o.x) >> 1, (q.z + o.z) >> 1, s, Math.min(1, Math.sqrt(sp2) / 90), i + 4 * r4);
@@ -1915,7 +1908,6 @@ function introTick(w: World, d: Data) {
   if (!poTest.noSeal) sealTick(w, d);
   boltTick(w, d);
 }
-export const poIntroTick = (w: World) => introTick(w, w.data as Data);
 
 /** Ticks with no human playing before object 5 offers the forced victory (FUN_8007e874). */
 export const POLAR_SKIP_WAIT = 0xf0;

@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { serveModelIndex } from './server/modelIndex.ts';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -19,15 +20,7 @@ function assetsPlugin(): Plugin {
       server.middlewares.use('/assets', (req, res, next) => {
         if (req.method !== 'GET' && req.method !== 'HEAD') return next();
         const rel = decodeURIComponent((req.url ?? '/').split('?')[0]);
-        if (rel === '/models/index.json') {
-          // listing for the asset viewer (viewer.html)
-          const ids = fs.existsSync(path.join(ASSETS, 'models'))
-            ? fs.readdirSync(path.join(ASSETS, 'models')).filter((f) => /^\d{4}\.gltf$/.test(f)).map((f) => Number(f.slice(0, 4))).sort((a, b) => a - b)
-            : [];
-          res.setHeader('Content-Type', 'application/json');
-          res.end(JSON.stringify(ids));
-          return;
-        }
+        if (rel === '/models/index.json') return serveModelIndex(ASSETS, res);
         let file = path.resolve(ASSETS, '.' + path.posix.normalize('/' + rel));
         // The HD asset pack is an explicit build option in both modes.
         if (rel.startsWith('/textures/') && process.env.HD_TEXTURES === '1') { const hd = path.resolve(ASSETS, 'hd', '.' + path.posix.normalize(rel.slice('/textures'.length))); if (fs.existsSync(hd)) file = hd; }

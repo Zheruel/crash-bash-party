@@ -78,7 +78,6 @@ def parse_vab(d, vo, ve):
     prog_o = vo + 32
     tone_o = prog_o + 128 * 16
     sz_o = tone_o + ps * 16 * 32
-    nsz = min(256, vs + 1) if ve - sz_o < 512 else 256
     if sz_o + 2 * (vs + 1) > ve:
         raise FormatError("VAB truncated")
     sizes = [_u16(d, sz_o + 2 * i) * 8 for i in range(vs + 1)]

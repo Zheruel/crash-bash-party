@@ -134,7 +134,7 @@ const DAZED_WORD = [0, 0x4100, 0x4000, 0x4100, 0x4080, 0x4000, 0x4000, 0x4000, 0
 /**
  * FUN_800cde8c: a stunned rider's node gets flag 0x400000 and +0x8e = 0x2002 (Brio mounted 0x2001): the animated frames keep
  * their vertices and take static part 1's darker faces (part 0's own for Brio). Idle, item, knock-off, win and the stun's end
- * clear it, a slip does not. The custom riders have no such part: their materials are halved instead.
+ * clear it, a slip does not. Top G uses half-bright materials for the stunned pose.
  */
 const stunWord = (ch: number, onFoot: boolean) => (ch === 4 && !onFoot ? 0x2001 : 0x2002);
 const darkMaterials = new WeakMap<THREE.Material, THREE.Material>();
@@ -609,7 +609,7 @@ export function createPushOffView(): ClientMiniGame {
           // a bank is in memory only for the characters of the match (the bolt keys Dingodile's id for Koala Kong too)
           const block = Math.floor(e.v / 0x32);
           if (!ctx.seats.some((seat) => seat && voiceBlock(seat.look.char) === block)) break;
-          // Cortex's bank holds the on-foot dash voice as n 0x1c; the custom riders record it as n 0x1a like the stock roster
+          // Cortex's bank holds the on-foot dash voice as n 0x1c; Top G records it as n 0x1a like the stock roster
           const n = e.v % 0x32;
           charVoice('b', char, n === 0x1c ? 0x1a : n, 0, VOICE_VOL, e.v);
           break;

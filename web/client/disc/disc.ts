@@ -31,7 +31,6 @@ export class Disc {
     readonly info: DiscInfo,
     readonly files: readonly DatEntry[],
     private readonly datLba: number,
-    private readonly datSize: number,
   ) {}
 
   /** Accepts a .bin/.iso image or a .zip containing one. Throws DiscError with a player-facing message. */
@@ -75,7 +74,7 @@ export class Disc {
       prev = sector;
       files.push({ sector, size });
     }
-    return new Disc(image, { id: exeSha256.slice(0, 16), exeSha256, fileCount: FILE_COUNT }, files, dat.lba, dat.size);
+    return new Disc(image, { id: exeSha256.slice(0, 16), exeSha256, fileCount: FILE_COUNT }, files, dat.lba);
   }
 
   /** Read one CRASHBSH.DAT entry (a few KB to a few MB; the disc itself is never fully loaded). */

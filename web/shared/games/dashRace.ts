@@ -53,7 +53,6 @@ export const DR_VARIANTS = [
   { id: 'splash', name: 'SPLASH DASH' },
   { id: 'dante', name: "DANTE'S DASH" },
 ];
-export const trackCentre = (variant: string): [number, number] => { const t = DR_TRACKS[variant] ?? DR_TRACKS.dot; return [t.cx * DR_K, t.cz * DR_K]; };
 /** approximate world inner/outer radius around the view centre (used by the view for decor only) */
 export function trackRadii(variant: string, th: number): [number, number] {
   const t = DR_TRACKS[variant] ?? DR_TRACKS.dot;

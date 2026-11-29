@@ -8,7 +8,7 @@ import subprocess
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from build_stein_variants import MODELS, load, read
+from custom_rider_variants import MODELS, load, read
 
 
 # The stock cast is Gouraud shaded from one baked key light: smooth across a surface, hard at creases, and darker

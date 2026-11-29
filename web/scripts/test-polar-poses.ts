@@ -1,5 +1,5 @@
 // Every pose word the Polar Push view asks for resolves on every rider model (no bind pose, no hidden frame).
-// Mounted, on foot and MELT models for the eight stock characters and both custom riders (engine character 3 tables).
+// Mounted, on foot and MELT models for the eight stock characters and Top G (engine character 3 tables).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CHARACTERS, DISC_CHARACTER } from '../shared/look';
@@ -64,7 +64,7 @@ CHARACTERS.forEach((c, look) => {
   const rider = RIDERS[c.id];
   const bear = v.polarBear?.model, foot = v.polarFoot?.model ?? rider?.foot, melt = v.polarMelt?.model ?? rider?.melt;
   assert(bear && foot && melt, `${c.id} has all three Polar Push models`);
-  // FUN_800cde8c's stun skin is a static part on the stock models; the custom riders darken instead (pushOff.ts stunSkin)
+  // FUN_800cde8c's stun skin is a static part on the stock models; Top G darkens instead (pushOff.ts stunSkin)
   const stock = !!rider;
   check(c.id, bear, engine, MOUNTED, [DAZED_WORD[engine], ...(stock ? [engine === 4 ? 0x2001 : 0x2002] : [])]);
   check(c.id, foot, engine, FOOT, stock ? [0x2002] : []);

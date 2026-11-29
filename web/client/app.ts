@@ -5,7 +5,6 @@ import { SPECTATOR_WAIT, type BallistixData } from '../shared/games/ballDefence'
 import { pogoResultWindowTicks } from '../shared/games/tilePainter';
 import { getGame } from '../shared/registry';
 import { DT, IDLE, type World } from '../shared/types';
-import { preloadBoardTextures } from './scene/tex';
 import { PodiumScene, preloadPodium } from './scene/podium';
 import { ShowcaseScene } from './scene/showcase';
 import { preloadCharacters } from './characters';
@@ -25,7 +24,7 @@ import { PeerHost, PeerTransport, newRoomCode } from './net/peer';
 import { TransportError, type ClientTransport, type HostCore } from './net/transport';
 import { WsTransport } from './net/ws';
 import { GameClient, type Status } from './session';
-import { initPortraits, resetPortraits } from './shell/avatar';
+import { initPropIcons, resetPropIcons } from './shell/propIcons';
 import { Confetti } from './shell/confetti';
 import { sfx } from './shell/sound';
 import { announceHero, announceStage, preloadRoundVoices, preloadStageCall } from './shell/voice';
@@ -43,7 +42,7 @@ import { VortexBackdrop } from './ui/vortex';
 /** shortest LOADING screen, so a fast load still reads as a beat rather than a flicker */
 const LOADING_MIN_MS = 900;
 import { TitleScreen, type Profile } from './ui/title';
-import LOGO from './ui/img/logo.png';
+import { titleIntro } from './ui/titleIntro';
 import { Stage } from './view';
 
 const FASTISH: Timing = { ...NORMAL_TIMING, intro: 1800, countdown: 1500, results: 4200, wheel: 3000, final: 32000, playCap: 5 };
@@ -122,12 +121,12 @@ export class App {
     if (vx) this.backdrop = new VortexBackdrop(vx);
     this.stage = new Stage(document.getElementById('c') as HTMLCanvasElement);
     this.confetti = new Confetti(document.getElementById('confetti') as HTMLCanvasElement);
-    initPortraits(this.stage.renderer);
+    initPropIcons(this.stage.renderer);
     this.buildUi(root);
     watchKeyboardLayout(() => this.refreshControls());
     watchGamepads(() => this.refreshControls());
     this.stage.onResize = () => this.layoutTitle();
-    this.showSplash(true);
+    const playIntro = titleIntro(root, this.menuPad);
 
     try { await Promise.race([document.fonts.load('400 40px "Crash Bash Menu"'), new Promise((r) => setTimeout(r, 3000))]); } catch { /* fallback serif */ }
     let waitingForArt = true;
@@ -136,11 +135,12 @@ export class App {
     }).catch(e => console.warn('preload failed', e));
     await Promise.race([art, new Promise(r => setTimeout(r, 9000))]);
     waitingForArt = false;
-    resetPortraits();
+    resetPropIcons();
 
     this.stage.register(this.showcase);
     this.stage.register(this.podium);
-    this.showSplash(false);
+    await playIntro();
+    sfx.unlock();
     this.goTitle(this.params.get('room')?.toUpperCase() ?? '');
     addEventListener('pointerdown', () => sfx.unlock(), { once: false });
     addEventListener('keydown', () => sfx.unlock());
@@ -159,15 +159,9 @@ export class App {
   private async preload() {
     await Promise.all([this.count.preload(), preloadCharacters()]);
     const cat = getCatalog();
-    const refs = [{ model: 131 }, cat.props?.podiumStripTrophy, cat.props?.crystal, cat.props?.wumpa, cat.props?.podium, cat.arenas?.board, ...(cat.arenas?.board?.extra ?? [])];
-    await Promise.all([ready(refs), preloadBoardTextures()]);
+    const refs = [{ model: 131 }, cat.props?.podiumStripTrophy, cat.props?.crystal, cat.props?.wumpa];
+    await ready(refs);
     void preloadPodium(); // the final's stage streams in behind the title
-  }
-
-  private showSplash(on: boolean) {
-    let s = document.getElementById('splash');
-    if (!s) { s = div('splash', `<div class="splash-in" role="status"><img src="${LOGO}" alt="Crash Bash"><div class="loading gt or">LOADING</div></div>`); s.id = 'splash'; this.ui.appendChild(s); }
-    s.classList.toggle('hidden', !on);
   }
 
   private buildUi(root: HTMLElement) {
