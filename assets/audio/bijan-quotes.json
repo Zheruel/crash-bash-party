@@ -131,28 +131,6 @@
       ]
     },
     {
-      "file": "sfx/custom/bijan-bowen/boom-boom.mp3",
-      "text": "Boom boom this train.",
-      "recording": "neon",
-      "start": 1463.93,
-      "end": 1465.26,
-      "level": -13.9,
-      "cues": [
-        23
-      ]
-    },
-    {
-      "file": "sfx/custom/bijan-bowen/bowling-horror.mp3",
-      "text": "This is a horror game disguised as a bowling simulator.",
-      "recording": "neon",
-      "start": 1976.58,
-      "end": 1979.66,
-      "level": -13.9,
-      "cues": [
-        2
-      ]
-    },
-    {
       "file": "sfx/custom/bijan-bowen/hairy-arms.mp3",
       "text": "My arms are not that hairy.",
       "recording": "astra",
@@ -161,17 +139,6 @@
       "level": -13.9,
       "cues": [
         3
-      ]
-    },
-    {
-      "file": "sfx/custom/bijan-bowen/body.mp3",
-      "text": "An unflattering depiction of my body.",
-      "recording": "astra",
-      "start": 1824.18,
-      "end": 1826.43,
-      "level": -13.9,
-      "cues": [
-        5
       ]
     },
     {
@@ -278,17 +245,6 @@
       ]
     },
     {
-      "file": "sfx/custom/bijan-bowen/rattlesnake.mp3",
-      "text": "Why do I hear, like, rattlesnake noises?",
-      "recording": "inkling",
-      "start": 748.94,
-      "end": 751.25,
-      "level": -13.9,
-      "cues": [
-        4
-      ]
-    },
-    {
       "file": "sfx/custom/bijan-bowen/none-good.mp3",
       "text": "I have so much to say about this. None of it good.",
       "recording": "astra",
@@ -297,6 +253,74 @@
       "level": -13.9,
       "cues": [
         7
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/little-outfits.mp3",
+      "text": "Look at their little outfits. Adorable.",
+      "recording": "astra",
+      "start": 9.54,
+      "end": 11.73,
+      "level": -13.9,
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/genuinely-horrible.mp3",
+      "text": "It’s genuinely horrible to a degree that concerns me.",
+      "recording": "qwen",
+      "start": 1618.16,
+      "end": 1620.95,
+      "level": -13.9,
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/sore-loser.mp3",
+      "text": "Sore loser.",
+      "recording": "carbon",
+      "start": 2118.42,
+      "end": 2119.72,
+      "level": -14.2,
+      "cues": [
+        7,
+        23
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/cop-out.mp3",
+      "text": "What a cop-out.",
+      "recording": "mini",
+      "start": 766.9,
+      "end": 768.17,
+      "level": -12.2,
+      "cues": [
+        4,
+        5
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/model-trash.mp3",
+      "text": "This model’s trash.",
+      "recording": "astra",
+      "start": 2118.06,
+      "end": 2119.08,
+      "level": -14.2,
+      "cues": [
+        7
+      ]
+    },
+    {
+      "file": "sfx/custom/bijan-bowen/no-stupid.mp3",
+      "text": "No! Stupid!",
+      "recording": "qwen",
+      "start": 732.71,
+      "end": 734.06,
+      "level": -12.2,
+      "cues": [
+        6
       ]
     }
   ]

@@ -9,7 +9,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const ASSETS = path.resolve(here, '../assets');
 const MIME: Record<string, string> = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json',
-  '.bin': 'application/octet-stream', '.json': 'application/json',
+  '.bin': 'application/octet-stream', '.json': 'application/json', '.html': 'text/html; charset=utf-8', '.mp3': 'audio/mpeg',
 };
 
 /** Serves ../assets read-only at /assets (404 when missing, so the client can fall back to placeholders). */

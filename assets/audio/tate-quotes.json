@@ -24,6 +24,11 @@
       "title": "Andrew Tate exposes the biggest PSYOP",
       "source": "https://api.substack.com/api/v1/audio/upload/2daa49ef-ecdf-4cd1-8868-2d8a946671d7/src",
       "page": "https://substack.cobratate.com/p/andrew-tate-exposes-the-biggest-psyop"
+    },
+    "deadbeat": {
+      "title": "NO SUCH THING AS A DEADBEAT DAD",
+      "page": "https://substack.cobratate.com/p/no-such-thing-as-a-deadbeat-dad",
+      "source": "https://api.substack.com/api/v1/audio/upload/b85bb648-cea1-49e4-a7c5-47d6a1b3544a/src"
     }
   },
   "takes": [
@@ -73,13 +78,22 @@
       "level": -13.9
     },
     {
-      "cue": 2,
-      "file": "sfx/custom/top-g/recordings/pretty-flower.mp3",
-      "text": "What a pretty flower.",
-      "recording": "awareness",
-      "start": 180.83,
-      "end": 181.94,
-      "level": -13.9
+      "file": "sfx/custom/top-g/recordings/family-hates-you.mp3",
+      "text": "Nobody likes you. Your family hates you.",
+      "recording": "learning",
+      "start": 11.48,
+      "end": 13.6,
+      "level": -13.9,
+      "cue": 2
+    },
+    {
+      "file": "sfx/custom/top-g/recordings/fucking-idiot.mp3",
+      "text": "Turns out you’re a fucking idiot, actually.",
+      "recording": "deadbeat",
+      "start": 583.39,
+      "end": 585.75,
+      "level": -13.9,
+      "cue": 2
     },
     {
       "cue": 3,
@@ -91,13 +105,13 @@
       "level": -12.2
     },
     {
-      "cue": 3,
-      "file": "sfx/custom/top-g/recordings/dog-chase.mp3",
-      "text": "A dog is chasing me.",
-      "recording": "awareness",
-      "start": 287.28,
-      "end": 288.434,
-      "level": -12.2
+      "file": "sfx/custom/top-g/recordings/fucking-losers.mp3",
+      "text": "You fucking losers.",
+      "recording": "adventures",
+      "start": 120.285,
+      "end": 121.56,
+      "level": -12.2,
+      "cue": 3
     },
     {
       "cue": 4,
@@ -119,21 +133,21 @@
     },
     {
       "cue": 5,
-      "file": "sfx/custom/top-g/recordings/think-about-it.mp3",
-      "text": "Think about it.",
-      "recording": "reuniting",
-      "start": 311.37,
-      "end": 311.95,
-      "level": -12.2
-    },
-    {
-      "cue": 5,
       "file": "sfx/custom/top-g/recordings/house-on-fire.mp3",
       "text": "Shit, my house is on fire.",
       "recording": "awareness",
       "start": 375.005,
       "end": 376.51,
       "level": -12.2
+    },
+    {
+      "file": "sfx/custom/top-g/recordings/shut-up.mp3",
+      "text": "Shut up.",
+      "recording": "deadbeat",
+      "start": 593.54,
+      "end": 594.15,
+      "level": -12.2,
+      "cue": 5
     },
     {
       "cue": 6,
@@ -172,13 +186,22 @@
       "level": -14.2
     },
     {
-      "cue": 7,
-      "file": "sfx/custom/top-g/recordings/rehumanize.mp3",
-      "text": "I’m gonna re-humanize humanity. Just me.",
-      "recording": "reuniting",
-      "start": 530.32,
-      "end": 533.96,
-      "level": -14.2
+      "file": "sfx/custom/top-g/recordings/watching-porn.mp3",
+      "text": "You’re lonely. You’re by yourself. You’re watching porn.",
+      "recording": "learning",
+      "start": 6.07,
+      "end": 9.04,
+      "level": -14.2,
+      "cue": 7
+    },
+    {
+      "file": "sfx/custom/top-g/recordings/fucking-coward.mp3",
+      "text": "You have to stop living your life like a fucking coward.",
+      "recording": "adventures",
+      "start": 344.89,
+      "end": 347.88,
+      "level": -14.2,
+      "cue": 7
     },
     {
       "cue": 12,
