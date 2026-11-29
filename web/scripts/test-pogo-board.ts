@@ -93,9 +93,9 @@ for (const over of [false, true]) {
   assert.equal(world.data.st[firstMine], 1);
 }
 // The last arena tick follows the winner's character cue and any hop left at the verdict.
-const nativeTails = [209, 219, 208, 211, 211, 228, 211, 220];
+const resultTails = [209, 219, 208, 211, 226, 228, 211, 220];
 for (const variant of tilePainter.variants!) {
-  for (const [char, tail] of nativeTails.entries()) {
+  for (const [char, tail] of resultTails.entries()) {
     const w = createWorld(tilePainter, [{ slot: 0, char, name: 'Winner', bot: false }], [], 83, variant.id);
     assert.equal(pogoResultWindowTicks(w, undefined), 120);
     assert.equal(pogoResultWindowTicks(w, 0, char), tail + 1);

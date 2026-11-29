@@ -11,7 +11,7 @@ export const CHARACTERS = [
   { id: 'elon-musk', name: 'Elon Musk', discId: 2, rigId: 3, portrait: 'portraits/elon-musk.png', hud: 'hud/elon-musk-ps1.png' },
   { id: 'tiny', name: 'Tiny', discId: 5 },
   { id: 'dingodile', name: 'Dingodile', discId: 7 },
-  { id: 'cortex', name: 'Cortex', discId: 3 },
+  { id: 'scam-altman', name: 'Scam Altman', discId: 3, portrait: 'portraits/scam-altman.png', hud: 'hud/scam-altman-ps1.png' },
   { id: 'bijan-bowen', name: 'Bijan Bowen', discId: 4, rigId: 3, portrait: 'portraits/bijan-bowen.png', hud: 'hud/bijan-bowen-ps1.png' },
   // The original asset key for Rilla Roo is 'koala'. Koala Kong used 'rilla' and now hosts Top G.
   { id: 'koala', name: 'Rilla Roo', discId: 8 },
@@ -32,7 +32,7 @@ export function rigFamily(char: number, family: number = DISC_CHARACTER[char] ??
 
 /** Individual versus speaks the name at tick 31, then "wins", then the character reaction. */
 export const WINNER_NAME_FRAME = 31;
-const customNameTicks: Readonly<Record<string, number>> = { 'elon-musk': 35, 'top-g': 36, 'bijan-bowen': 44 };
+const customNameTicks: Readonly<Record<string, number>> = { 'scam-altman': 42, 'elon-musk': 35, 'top-g': 36, 'bijan-bowen': 44 };
 export function winnerCheerFrame(char: number) {
   const id = CHARACTERS[char]?.id;
   const stockWait = [25, 24, 27, 24, 24, 24, 27, 27][(DISC_CHARACTER[char] ?? 1) - 1];
@@ -58,7 +58,7 @@ export function identifyLook(look: Look): SavedLook {
   return { ...look, characterId: CHARACTERS[look.char]?.id };
 }
 
-const replacedIds: Readonly<Record<string, string>> = { coco: 'elon-musk', brio: 'bijan-bowen', rilla: 'top-g' };
+const replacedIds: Readonly<Record<string, string>> = { coco: 'elon-musk', cortex: 'scam-altman', brio: 'bijan-bowen', rilla: 'top-g' };
 
 export function sanitizeLook(l: unknown): Look {
   const o = (l ?? {}) as Partial<SavedLook>;

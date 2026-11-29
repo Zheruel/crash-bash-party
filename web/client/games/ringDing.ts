@@ -272,7 +272,7 @@ export function createRingDingView(): ClientMiniGame {
   }
 
   /** FUN_8008900c: Cortex's and Brio's attack flashes part 1 of 0986 / 0984 at marker 0x40, additive and camera-facing. */
-  const ATTACK_GLOW: Record<string, number> = { cortex: 986, brio: 984 };
+  const ATTACK_GLOW: Record<string, number> = { 'scam-altman': 986, brio: 984 };
   const attackGlows = new Map<number, THREE.Object3D>();
   const glowAt = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   function updateAttackGlow(slot: number, frame: number | undefined, b: Body, face: number, camera: THREE.Camera) {

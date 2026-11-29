@@ -15,8 +15,8 @@ assert.equal(RD_INTRO_GONG, 80);
 assert.deepEqual(RD_INTRO_TARGETS[99], { phase: 1188, th: 747, tx: 2570, tz: 1148, tyaw: 750, troll: 1500, gcd: 71 });
 assert.deepEqual(initial.data.ord[0], [2, 0, 3, 1]);
 // L28 requests the reset 122 frames after the cup cue, or on frame 120 of a draw.
-assert.equal(dragonCupFrame(4), 90); // Cortex
-assert.equal(dragonResultFrames(false, 4), 212);
+assert.equal(dragonCupFrame(4), 105); // Includes the Scam Altman name call.
+assert.equal(dragonResultFrames(false, 4), 227);
 assert.equal(dragonResultFrames(true, 4), 120);
 const beforeResult = JSON.stringify(initial);
 createDragonDropResult(initial, undefined).advance(120);

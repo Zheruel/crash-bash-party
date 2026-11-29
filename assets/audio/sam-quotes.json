@@ -1,0 +1,156 @@
+{
+  "recordings": {
+    "lex419": {
+      "title": "Lex Fridman Podcast #419 — Sam Altman",
+      "page": "https://lexfridman.com/sam-altman-2/",
+      "source": "https://content.blubrry.com/takeituneasy/lex_ai_sam_altman_2.mp3",
+      "transcript": "https://lexfridman.com/sam-altman-2-transcript/"
+    }
+  },
+  "takes": [
+    {
+      "file": "sfx/custom/scam-altman/rules.mp3",
+      "text": "It’s like, “This guy doesn’t follow the rules.”",
+      "recording": "lex419",
+      "start": 6618.07,
+      "end": 6619.96,
+      "level": -14.0,
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/sucks.mp3",
+      "text": "I think it kind of sucks.",
+      "recording": "lex419",
+      "start": 3111.94,
+      "end": 3113.24,
+      "level": -14.0,
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/who-cares.mp3",
+      "text": "Why does anyone care about that?",
+      "recording": "lex419",
+      "start": 6593.46,
+      "end": 6595.53,
+      "level": -14.0,
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/trying.mp3",
+      "text": "They’re trying.",
+      "recording": "lex419",
+      "start": 5706.66,
+      "end": 5707.43,
+      "level": -14.0,
+      "cues": [
+        2
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/dangerous.mp3",
+      "text": "This seems really dangerous.",
+      "recording": "lex419",
+      "start": 6622.0,
+      "end": 6623.0,
+      "level": -14.0,
+      "cues": [
+        3
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/why.mp3",
+      "text": "Why?",
+      "recording": "lex419",
+      "start": 5940.19,
+      "end": 5940.89,
+      "level": -14.0,
+      "cues": [
+        4
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/scary.mp3",
+      "text": "Very scary.",
+      "recording": "lex419",
+      "start": 7100.06,
+      "end": 7100.72,
+      "level": -14.0,
+      "cues": [
+        5
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/not-ready.mp3",
+      "text": "We are not ready to talk about that.",
+      "recording": "lex419",
+      "start": 4202.04,
+      "end": 4203.53,
+      "level": -14.0,
+      "cues": [
+        6
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/paid.mp3",
+      "text": "People have got to get paid.",
+      "recording": "lex419",
+      "start": 2859.69,
+      "end": 2860.92,
+      "level": -14.0,
+      "cues": [
+        7
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/secret-facility.mp3",
+      "text": "I would love to have a secret nuclear facility.",
+      "recording": "lex419",
+      "start": 4181.02,
+      "end": 4182.83,
+      "level": -14.0,
+      "cues": [
+        7
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/cooler.mp3",
+      "text": "That’s cooler.",
+      "recording": "lex419",
+      "start": 5190.75,
+      "end": 5191.42,
+      "level": -14.0,
+      "cues": [
+        7,
+        27
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/for-sure.mp3",
+      "text": "For sure.",
+      "recording": "lex419",
+      "start": 2394.76,
+      "end": 2395.4,
+      "level": -14.0,
+      "cues": [
+        25
+      ]
+    },
+    {
+      "file": "sfx/custom/scam-altman/totally.mp3",
+      "text": "Totally.",
+      "recording": "lex419",
+      "start": 6148.16,
+      "end": 6148.89,
+      "level": -14.0,
+      "cues": [
+        26
+      ]
+    }
+  ]
+}

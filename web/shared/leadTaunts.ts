@@ -1,5 +1,6 @@
 import bijan from '../../assets/audio/bijan-quotes.json';
 import elon from '../../assets/audio/elon-quotes.json';
+import sam from '../../assets/audio/sam-quotes.json';
 import tate from '../../assets/audio/tate-quotes.json';
 import type { World } from './types';
 
@@ -7,6 +8,7 @@ const cueFiles = (bank: { cues: number[]; file: string }[]) =>
   bank.filter(take => take.cues.includes(2)).map(take => take.file);
 
 export const leadLines: Readonly<Record<string, readonly string[]>> = {
+  'scam-altman': cueFiles(sam.takes),
   'bijan-bowen': cueFiles(bijan.takes), 'elon-musk': cueFiles(elon.takes), 'top-g': cueFiles(tate.takes),
 };
 

@@ -5,6 +5,7 @@
 // assets/audio/voices.json {families, ids} and pitch.json from the VABs. Proofs: docs/audio.md.
 import elonQuotes from '../../../assets/audio/elon-quotes.json';
 import bijanQuotes from '../../../assets/audio/bijan-quotes.json';
+import samQuotes from '../../../assets/audio/sam-quotes.json';
 import tateQuotes from '../../../assets/audio/tate-quotes.json';
 import { leadLines } from '../../shared/leadTaunts';
 import { sfx, sfxRate } from './sound';
@@ -47,6 +48,7 @@ function recordedCues(id: string, takes: { cues: number[]; file: string }[]): Cu
   return bank;
 }
 const customBanks: Partial<Record<string, CueBank>> = {
+  'scam-altman': recordedCues('scam-altman', samQuotes.takes),
   'top-g': recordedCues('top-g', tateQuotes.takes),
   'bijan-bowen': recordedCues('bijan-bowen', bijanQuotes.takes),
   'elon-musk': recordedCues('elon-musk', elonQuotes.takes),

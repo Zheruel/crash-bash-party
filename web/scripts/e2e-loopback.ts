@@ -646,6 +646,7 @@ await step();
 ok('host config applied, guest config ignored', A.c.room!.totalRounds === 3 && A.c.room!.botLevel === 2);
 const savedSelections = [
   [{ char: 1, characterId: 'coco' }, 1, 'elon-musk', 2],
+  [{ char: 4, characterId: 'cortex' }, 4, 'scam-altman', 3],
   [{ char: 5, characterId: 'brio' }, 5, 'bijan-bowen', 4],
   [{ char: 7, characterId: 'rilla' }, 7, 'top-g', 6],
   [{ char: 8 }, 7, 'top-g', 6],

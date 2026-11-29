@@ -11,6 +11,7 @@ assets/portraits/*
 !assets/portraits/top-g.png
 !assets/portraits/bijan-bowen.png
 !assets/portraits/elon-musk.png
+!assets/portraits/scam-altman.png
 web/test-results/
 local-backup/
 tools/emu/*.png

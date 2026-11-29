@@ -386,7 +386,7 @@ export function createCrateTossView(): ClientMiniGame {
    * for five updates. The attack state FUN_8008900c flashes it through the same table, drawn additive (onFootSpinGlow).
    * The engine hides it at the start of every player update, so it shows only in these states.
    */
-  const GLOW_MODEL: Record<string, number> = { cortex: 986, brio: 984 };
+  const GLOW_MODEL: Record<string, number> = { 'scam-altman': 986, brio: 984 };
   const PICKUP_GLOW = [[80, 48], [56, 48], [24, 32], [16, 16], [8, 10], [10, 10], [16, 8], [10, 10], [8, 16], [10, 10], [16, 8],
     [10, 10], [8, 16], [10, 10], [16, 8], [10, 10], [8, 16], [10, 10], [16, 8], [10, 10], [8, 16], [10, 10]];
   const glows = new Map<string, THREE.Object3D>();

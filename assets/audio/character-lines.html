@@ -16,13 +16,13 @@
     button[aria-pressed=true]::before { content: '■'; }
     small { display: block; color: #c0c0cf; }
     a { color: #ffcf78; }
-    nav { display: flex; gap: 1.5rem; }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
   </style>
 </head>
 <body>
   <main>
     <h1>Character voice lines</h1>
-    <nav aria-label="Characters"><a href="#bijan">Bijan Bowen</a><a href="#tate">Top G</a><a href="#elon">Elon Musk</a></nav>
+    <nav aria-label="Characters"><a href="#bijan">Bijan Bowen</a><a href="#tate">Top G</a><a href="#elon">Elon Musk</a><a href="#sam">Scam Altman</a></nav>
     <p role="status"></p>
   </main>
   <script type="module">
@@ -70,7 +70,7 @@
       }
       list.append(item);
     }
-    for (const [key, name, folder] of [['bijan','Bijan Bowen','bijan-bowen'],['tate','Top G','top-g'],['elon','Elon Musk','elon-musk']]) {
+    for (const [key, name, folder] of [['bijan','Bijan Bowen','bijan-bowen'],['tate','Top G','top-g'],['elon','Elon Musk','elon-musk'],['sam','Scam Altman','scam-altman']]) {
       const h = document.createElement('h2');
       h.id = key;
       h.textContent = name;
