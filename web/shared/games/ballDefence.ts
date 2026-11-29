@@ -123,7 +123,7 @@ interface Pl {
   kcd: number; // kick cooldown (0x8009d592)
   kpen: number; // kick penalty (0x8009d594)
   kfr: number; // frames into the kick swing (0x8009d596)
-  st: number; // 0x1c idle, 0x1d move, 0x1e taunt, 0x1f kick, 0x21 catch, 0x22 win, 0x24 dying, 0x25 gone
+  st: number; // 0x1c idle, 0x1d move, 0x1f kick, 0x21 catch, 0x22 win, 0x24 dying, 0x25 gone
   stateAt: number;
   pilot?: BallistixPilot;
   character: number;
@@ -159,6 +159,7 @@ interface BallistixCpu {
   lapse: number;
   catchT: number;
   wait: number;
+  guardAt?: number; // CPU decisions apply on the next pad read.
   nextPad?: InputState;
 }
 interface Ball {
@@ -749,6 +750,10 @@ function spit(w: World, d: Data, m: Mach) {
 export const ballistixSlidesHorizontally = (slot: number) => slot === 0 || slot === 1;
 /** Clip lengths of idle gesture 0x1b. */
 const IDLE_POSE_TICKS = [0, 109, 41, 60, 56, 46, 60, 31, 75];
+// The native idle break also times shared stage RNG draws (serves, bumpers and shield pickups).
+// CPU ships guard the goal in their normal idle pose during that interval.
+const CPU_GUARD = 0x26;
+const GUARD_TICKS = [0, 52, 49, 52, 50, 42, 42, 61, 40];
 const BEACH_WIN_VOICE_TICKS = [90, 24, 23, 26, 23, 23, 23, 26, 26];
 
 /** FUN_800b8a68 is the CPU; the kick cooldown +0x66 / penalty +0x68 count down in the seat update. */
@@ -821,7 +826,8 @@ function playerFrame(w: World, d: Data, p: number, inp: InputState, cpu = d.pl[p
   const pilot = pl.pilot ??= seatedPilot(Math.max(0, d.f - 1 - pl.stateAt));
   const steering = dirv ? pl.vel : 0;
   // The idle callback runs before the catch, kick and movement transitions.
-  if (previous === 0x1c) idleFrame(w, d, pl);
+  const startGuard = cpu && previous === 0x1c && pl.beachCpu?.guardAt === d.f;
+  if (previous === 0x1c && !startGuard) idleFrame(w, d, pl);
   if (pl.st === 0x1f) {
     kickUpdate(w, d, p);
   } else if (pl.st === 0x21) {
@@ -841,13 +847,19 @@ function playerFrame(w: World, d: Data, p: number, inp: InputState, cpu = d.pl[p
     // then a 30-tick announcer pause before the result flag.
     d.beachResultAt = d.f + 63 + BEACH_WIN_VOICE_TICKS[pl.character];
   } else {
-    pl.st = pl.vel !== 0 ? 0x1d : 0x1c;
+    const guarding = cpu && previous === CPU_GUARD && d.f - pl.stateAt < GUARD_TICKS[pl.character];
+    pl.st = pl.vel !== 0 ? 0x1d : guarding ? CPU_GUARD : 0x1c;
+    if (startGuard) {
+      rnd(w, 3); // The ship callback uses this draw before the next entity update.
+      pl.st = CPU_GUARD;
+    }
     if (edgeB) { pl.st = 0x21; pl.hold = 0x96; pl.kfr = 0; }
     else if (edgeA) {
       if (pl.kcd === 0) { pl.st = 0x1f; pl.kfr = 0; pl.kpen = Math.min(pl.kpen + 0x1e, 0x5a); pl.kcd = pl.kpen; emit(w, 'kick', pl.x / BD_U, -pl.z / BD_U, p, 1); emit(w, 'sfx', pl.x / BD_U, -pl.z / BD_U, p, 1, KICK_SFX[p]); }
     }
   }
-  stepPilot(pilot, pl.character, p, steering, previous, pl.st, pl.idleAt >= 0);
+  stepPilot(pilot, pl.character, p, steering, previous === CPU_GUARD ? 0x1c : previous,
+    pl.st === CPU_GUARD ? 0x1c : pl.st, pl.idleAt >= 0);
   if (pl.st !== previous) {
     pl.stateAt = d.f;
     pl.idleAt = -1;
@@ -1764,7 +1776,11 @@ function ballistixCpuPad(w: World, d: Data, slot: number): InputState {
       break;
     case 5:
       if (threat) state.mode = 3;
-      else if (state.wait === 0) state.mode = 1; // Pick the next defensive position.
+      else if (state.wait === 0) { state.guardAt = d.f + 1; state.mode = 0x15; }
+      break;
+    case 0x15: // Holding the goal never prevents the CPU from defending an incoming ball.
+      if (threat) state.mode = 3;
+      else if (pl.st !== CPU_GUARD) state.mode = 1;
       break;
     default:
       state.roamX = lateralX ? draw(1024) - 512 : pl.x;

@@ -56,9 +56,12 @@ for (const stage of stages) {
     assert.equal(roam.pl.beachCpu!.mode, 4);
     const wait = fixture(stage, level, 5);
     assert.ok(!wait.step().c);
-    assert.equal(wait.pl.beachCpu!.mode, 1);
     wait.step();
-    assert.equal(wait.pl.beachCpu!.mode, 4);
+    assert.equal(wait.pl.beachCpu!.mode, 1);
+    assert.equal(wait.pl.pilot!.script, 0x19);
+    assert.ok(!wait.w.ev.some(event => event.k === 'taunt'));
+    stepWorld(wait.w, game, [{ ...IDLE, a: true }, IDLE, IDLE, IDLE]);
+    assert.equal(wait.pl.st, 0x1f, 'a human taking over can kick immediately');
 
     if (stage === 'nballism') {
       const shield = fixture(stage, level);
