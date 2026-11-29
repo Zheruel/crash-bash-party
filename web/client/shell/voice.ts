@@ -38,9 +38,6 @@ const engineOf = (char: number) => ENGINE[((char % CHARACTERS.length) + CHARACTE
 
 // Custom rigs use Cortex's scripts. Recorded lines override voiced cues while the bank supplies foley.
 type CueBank = Partial<Record<number, string[]>>;
-const tateCues: CueBank = { 1: ['sfx/custom/top-g/name.mp3'] };
-for (const take of tateQuotes.takes) (tateCues[take.cue] ??= []).push(take.file);
-
 function recordedCues(id: string, takes: { cues: number[]; file: string }[]): CueBank {
   const bank: CueBank = { 1: [`sfx/custom/${id}/name.mp3`] };
   for (const take of takes) {
@@ -49,20 +46,22 @@ function recordedCues(id: string, takes: { cues: number[]; file: string }[]): Cu
   return bank;
 }
 const customBanks: Partial<Record<string, CueBank>> = {
-  'top-g': tateCues,
+  'top-g': recordedCues('top-g', tateQuotes.takes),
   'bijan-bowen': recordedCues('bijan-bowen', bijanQuotes.takes),
   'elon-musk': recordedCues('elon-musk', elonQuotes.takes),
 };
 const customBank = (char: number) => customBanks[CHARACTERS[char]?.id];
 
-// Let each taunt and round-win line play once before it can come up again.
+// Shuffle taunts, wins and Tate’s Matrix complaints without repeating a take until all have played.
 const rotations = new Map<string[], { remaining: string[]; last?: string }>();
 
 function customCue(char: number, n: number): string | undefined {
-  const files = customBank(char)?.[n];
+  // The four native hit IDs share a rotation, including stages that request only the first ID.
+  const matrix = CHARACTERS[char]?.id === 'top-g' && n >= 3 && n <= 6;
+  const files = customBank(char)?.[matrix ? 3 : n];
   if (!files?.length) return undefined;
   if (files.length === 1) return files[0];
-  if (n !== 2 && n !== 7) return files[Math.floor(Math.random() * files.length)];
+  if (!matrix && n !== 2 && n !== 7) return files[Math.floor(Math.random() * files.length)];
 
   let rotation = rotations.get(files);
   if (!rotation) {
@@ -113,6 +112,13 @@ export function hitVoice(family: VoiceFamily, char: number | undefined, vol = VO
     return;
   }
   playVoiceId(family, HIT[engineOf(char)][take], vol, onHandle);
+}
+
+/** Play Tate’s hit complaint on his seat’s voice handle. Other fighters use the stage’s original sound. */
+export function matrixHit(family: VoiceFamily, char: number | undefined, slot: number, play?: PlayCue) {
+  if (char == null || CHARACTERS[char]?.id !== 'top-g') return false;
+  hitVoice(family, char, VOICE_VOL, 0, play, undefined, slot);
+  return true;
 }
 
 /** voice block (id / 0x32) of a character = the block its hit ids sit in */

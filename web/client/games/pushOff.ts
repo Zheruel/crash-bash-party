@@ -12,7 +12,7 @@ import type { Body, GameEvent, World } from '../../shared/types';
 import { createCharacter } from '../characters';
 import { ASSET_BASE, charEntry, getCatalog, ModelInstance, type ModelRef } from '../crash';
 import { sfx, sfxRate } from '../shell/sound';
-import { charVoice, VOICE_VOL, voiceBlock, winnerCheerFrame, winnerVoice } from '../shell/voice';
+import { charVoice, matrixHit, VOICE_VOL, voiceBlock, winnerCheerFrame, winnerVoice } from '../shell/voice';
 import { arenaClockSprites, hudFace, hudTex, SLOT_X, type HudSprite } from '../ui/ps1hud';
 import type { ActorParts } from './kit';
 import { catalogInstance, Kit, nativeCharScale, preloadCatalogFor } from './kit';
@@ -611,6 +611,7 @@ export function createPushOffView(): ClientMiniGame {
           if (!ctx.seats.some((seat) => seat && voiceBlock(seat.look.char) === block)) break;
           // Cortex's bank holds the on-foot dash voice as n 0x1c; Top G records it as n 0x1a like the stock roster
           const n = e.v % 0x32;
+          if (n >= 3 && n <= 6 && matrixHit('b', char, e.s)) break;
           charVoice('b', char, n === 0x1c ? 0x1a : n, 0, VOICE_VOL, e.v);
           break;
         }
@@ -646,7 +647,10 @@ export function createPushOffView(): ClientMiniGame {
         }
         case 'skipOut': worldFx?.play(403, 5, e.x, e.y ?? 0, e.z); break; // FUN_800b5910: each rider it puts out
         case 'bomb': audio?.play(0x454); break; // bomb or zap handed on
-        case 'boom': audio?.play(0x453); break;
+        case 'boom':
+          audio?.play(0x453);
+          matrixHit('b', char, e.s);
+          break;
         case 'pillar': // FUN_800c0888: 0x46a + rand(3) and three chunks (0x1604)
           audio?.play(0x46a + e.v);
           pfx?.pillar(px, 0, pz, Math.max(0, e.o));

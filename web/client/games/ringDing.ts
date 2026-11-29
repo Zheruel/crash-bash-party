@@ -6,7 +6,7 @@ import { createRingDingOpening, createRingDingResult, ddBalloonBob, ddHeldItem, 
 import type { Body, GameEvent } from '../../shared/types';
 import { getCatalog } from '../crash';
 import { sfx, sfxRate } from '../shell/sound';
-import { charVoice, VOICE_VOL } from '../shell/voice';
+import { charVoice, matrixHit, VOICE_VOL } from '../shell/voice';
 import { discStereo } from '../shell/discStereo';
 import { CHARACTERS, DISC_CHARACTER } from '../../shared/look';
 import { onFootSpinGlow } from '../../shared/games/onFoot';
@@ -171,6 +171,8 @@ export function createRingDingView(): ClientMiniGame {
     const engine = look === undefined ? 1 : DISC_CHARACTER[look] ?? 1;
     const handle = HANDLE_CUES.has(cue) && !(cue === 0xe && engine === 8);
     const stereo: [number, number] | undefined = HANDLE_CUES.has(cue) || !at ? undefined : stereoAt(...at);
+    if (cue === 3 && matrixHit('c', look, slot, (file, volume, rate) =>
+      sfx.startSample(file, null, volume, rate, 0, stereo)?.stop)) return;
     charVoice('c', look, cue, 0, VOICE_VOL, undefined, (file, volume, rate) => {
       if (handle) voiceHandles.get(slot)?.();
       const stop = sfx.startSample(file, null, volume, rate, 0, stereo)?.stop;

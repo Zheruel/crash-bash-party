@@ -177,6 +177,7 @@ export function createKegKaboomView(): ClientMiniGame {
     const origin: [number, number, number] = [Math.round(e.x * KK_S), Math.round(-(e.y ?? 0) * KK_S), Math.round(-e.z * KK_S)];
     const sample = sfx.startSample(file, null, volume, rate, 0, discStereo(soundCamera, ...origin));
     if (sample) tails.set(sample, origin);
+    return sample?.stop;
   }
 
   function playAt(e: GameEvent, n: number, id: number) {

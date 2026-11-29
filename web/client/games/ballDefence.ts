@@ -15,7 +15,7 @@ const SHIP_SCALE = 4;
 const OWN_ACTION = (id: number) => (id >= 1409 && id <= 1412) || (id >= 1459 && id <= 1462);
 const BALL_REST_Y = 96 / BD_U;
 import { sfx, sfxRate } from '../shell/sound';
-import { charVoice, winnerVoice } from '../shell/voice';
+import { charVoice, matrixHit, winnerVoice } from '../shell/voice';
 import { BallistixAudio, BD_BANK, BD_FULL } from './ballDefenceAudio';
 import { BallistixResult, ballistixResultEntry } from './ballDefenceResult';
 import type { ActorParts } from './kit';
@@ -1200,6 +1200,9 @@ export function createBallDefenceView(): ClientMiniGame {
           else audio.queue(e);
           break;
         }
+        case 'goal':
+          matrixHit('a2', ctx.seats[e.s]?.look.char, e.s, audio && camera ? audio.voiceAt(camera, e) : undefined);
+          break;
         case 'taunt':
           // FUN_800b68c8 passes the ship's position: block * 0x32 + 7, or the roster's own line.
           if (audio && camera) charVoice('a2', ctx.seats[e.s]?.look.char, 2, 0, BD_FULL, e.o, audio.voiceAt(camera, e));

@@ -6,7 +6,7 @@ import type { Body, GameEvent } from '../../shared/types';
 import { ASSET_BASE, getCatalog } from '../crash';
 import type { BlobShadow } from '../fx';
 import { sfx, sfxRate } from '../shell/sound';
-import { charVoice, hitVoice, spinVoice, tauntVoice, winnerVoice } from '../shell/voice';
+import { charVoice, hitVoice, matrixHit, spinVoice, tauntVoice, winnerVoice } from '../shell/voice';
 import { discStereo } from '../shell/discStereo';
 import { poseTicks } from './playerPose';
 import { createCharacter } from '../characters';
@@ -746,8 +746,9 @@ export function createCrateTossView(): ClientMiniGame {
           // FUN_800c0bac flattens the holder to 1/16 height once the weight reaches the floor.
           if (crushed && deadAge >= CT_WEIGHT_DROP) a.pivot.scale.y /= 16;
           updateWeightDrop(b.slot, crushed ? deadAge : undefined, b.x, b.z);
-          if (crushed && deadAge === CT_WEIGHT_DROP && spiritCue.get(b.slot) !== -CT_WEIGHT_DROP) {
+          if (crushed && deadAge >= CT_WEIGHT_DROP && deadAge < spiritAt && spiritCue.get(b.slot) !== -CT_WEIGHT_DROP) {
             spiritCue.set(b.slot, -CT_WEIGHT_DROP);
+            matrixHit('c', kit.look(b.slot).char, b.slot);
             playId(0x455);
           }
           // FUN_800c0de4 / 800898ec: the spirit rises when script 0x13 (or the weight's countdown) ends.

@@ -32,7 +32,8 @@ def scenarios():
     quotes = json.loads((AUDIO / 'tate-quotes.json').read_text())
     takes = {}
     for take in quotes['takes']:
-        takes.setdefault(take['cue'], []).append(take)
+        for cue in take['cues']:
+            takes.setdefault(cue, []).append(take)
     rows = []
 
     def cut(cue, index=0):
