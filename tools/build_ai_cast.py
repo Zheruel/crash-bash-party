@@ -19,7 +19,7 @@ from custom_character_assets import Shape, add_group_clips, gouraud
 from custom_rider_roles import Keys, UPRIGHT
 from custom_rider_variants import DONORS, body_vertices, build
 from top_g_ground import ground_clips, podium_shrug
-from jensen_leather import jacket as jensen_jacket, sleeve as jensen_sleeve
+from jensen_leather import hand as jensen_hand, jacket as jensen_jacket, sleeve as jensen_sleeve
 
 
 @dataclass(frozen=True)
@@ -270,13 +270,16 @@ def costume(model,f):
             else:
                 lower.rings(f.shirt,[(-.223,.053,.053,.009,0),(-.182,.063,.064,.006,0),
                              (-.077,.072,.075,0,0),(.021,.058,.065,0,0)])
-        hand_top=.022 if f.id=='potato' else -.215
-        lower.rings(f.skin,[(-.315,.038,.027,.025,0),(-.273,.051,.035,.026,0),(-.237,.049,.036,.02,0),
-                       (-.214,.044,.035,.01,0),(hand_top+.001,.052,.05,0,0)])
-        for i,length in enumerate([.028,.035,.031,.020]):
-            x=(i-1.5)*.019*sign
-            lower.rings(f.skin,[(-.306-length,.008,.009,.028,x),(-.304,.011,.012,.024,x),(-.288,.012,.014,.02,x)],7)
-        lower.rings(f.skin,[(-.303,.012,.013,.039,-sign*.049),(-.264,.019,.018,.04,-sign*.045),(-.245,.016,.018,.027,-sign*.035)],8)
+        if f.id=='jensen-hoard':
+            jensen_hand(lower,f.skin,sign)
+        else:
+            hand_top=.022 if f.id=='potato' else -.215
+            lower.rings(f.skin,[(-.315,.038,.027,.025,0),(-.273,.051,.035,.026,0),(-.237,.049,.036,.02,0),
+                           (-.214,.044,.035,.01,0),(hand_top+.001,.052,.05,0,0)])
+            for i,length in enumerate([.028,.035,.031,.020]):
+                x=(i-1.5)*.019*sign
+                lower.rings(f.skin,[(-.306-length,.008,.009,.028,x),(-.304,.011,.012,.024,x),(-.288,.012,.014,.02,x)],7)
+            lower.rings(f.skin,[(-.303,.012,.013,.039,-sign*.049),(-.264,.019,.018,.04,-sign*.045),(-.245,.016,.018,.027,-sign*.035)],8)
         garment('Shoulder'+label,shoulder); garment('Elbow'+label,lower)
         mesh('Hip'+label,f.pants,[(-.306,.062,.073,0,0),(-.18,.077,.086,0,0),(-.063,.088,.097,0,0),(.043,.088,.099,0,0)])
         knee=Shape()
@@ -303,7 +306,7 @@ RIDER_TARGETS = {
     'potato': ((37,165,75),(77,-27,82)),
     'tibo': ((136,65,95),(143,73,100)),
     'dario-asmodeus': ((-57,0,103),(-31,-6,102)),
-    'jensen-hoard': ((133,-16,22),(134,-15,20)),
+    'jensen-hoard': ((99,-13,48),(94,-12,40)),
 }
 
 
@@ -311,18 +314,17 @@ def build_companions(f):
     art=ASSETS.parent/'designs'/f.id/'victory-heads.webp'
     with TemporaryDirectory() as tmp:
         portraits=[]
-        for row,(name,height) in enumerate([('PlumPortrait',.334),('ChampagnePortrait',.363)]):
+        for row,(name,height) in enumerate([('PlumPortrait',.358),('ChampagnePortrait',.380)]):
             strip=Path(tmp)/f'{name}.png'
             atlas=Path(tmp)/f'{name}-uv.png'
-            # The contact sheet has a clear green gutter between the two turnarounds.
-            offset,rows=((0,361),(361,439))[row]
-            subprocess.run(['magick',str(art),'-crop',f'1200x{rows}+0+{offset}','+repage',str(strip)],check=True)
+            subprocess.run(['magick',str(art),'-crop','1x2@','+repage',
+                            '-delete',str(1-row),str(strip)],check=True)
             face,_=head_mesh(replace(f,face_height=height),atlas,strip)
             face.uvs=[(u,(v+row)/2) for u,v in face.uvs]
             portraits.append((name,atlas,face))
         atlas=Path(tmp)/'portraits.png'
         subprocess.run(['magick',*[str(at) for _,at,_ in portraits],'-append',str(atlas)],check=True)
-        models=Model(atlas,'Victory guests','tools/build_ai_cast.py',texture_size=512)
+        models=Model(atlas,'Victory guests','tools/build_ai_cast.py',texture_size=768)
     models.doc['nodes']=[dict(name=name) for name,_,_ in portraits]
     models.doc['scenes']=[dict(nodes=[0,1])]
     models.nodes={name:i for i,(name,_,_) in enumerate(portraits)}
@@ -372,10 +374,10 @@ def build_fighter(f):
     victory=gesture
     if f.id=='jensen-hoard':
         # His forearms drape over the companions' outside shoulders throughout the loop.
-        victory={'ShoulderR':[(14,0,-85),(13,0,-88),(10,0,-91),(11,0,-89),(14,0,-85)],
-                 'ShoulderL':[(12,0,85),(11,0,88),(9,0,90),(10,0,88),(12,0,85)],
-                 'ElbowR':[(-44,-8,16)]*5,'ElbowL':[(-43,8,-18)]*5,
-                 'Head':[(-6,1,-2),(-8,5,-3),(-5,9,-2),(-3,4,-1),(-6,1,-2)]}
+        victory={'ShoulderR':[(-3,-18,-81),(-2,-19,-81),(-1,-19,-82),(-2,-18,-81),(-3,-18,-81)],
+                 'ShoulderL':[(-3,23,80),(-2,23,80),(-3,22,81),(-4,23,80),(-3,23,80)],
+                 'ElbowR':[(-70,90,-3)]*5,'ElbowL':[(-74,-95,5)]*5,
+                 'Head':[(-4,1,-2),(-6,5,-3),(-5,8,-2),(-3,4,-1),(-4,1,-2)]}
     model.doc['animations']=ground_clips(model,model.clip('idle',[0,10,21,31],idle),
            model.clip('win',[0,7,16,37,47],gesture),model.clip('taunt',[0,6,14,29,39],gesture))
     add_group_clips(model.doc,model.data,model.accessor)
@@ -396,9 +398,10 @@ def build_fighter(f):
         head=GESTURES[f.id][-1]
         for t,blend in [(0,0),(.15,.1),(.38,1),(.77,.92),(1,.94)]:
             def hand(target):
-                start=(125,-20,12) if f.id=='jensen-hoard' else (23,-163,24)
+                start=(target[0]+2,target[1]-3,target[2]-1) if f.id=='jensen-hoard' else (23,-163,24)
                 return ('S',tuple(a+blend*(b-a) for a,b in zip(start,target)))
-            track(t,handL=hand(left),handR=hand(right),elbowL=(1,-.55,0),elbowR=(1,-.55,0),
+            elbow=(1,-.23,-1.2) if f.id=='jensen-hoard' else (1,-.55,0)
+            track(t,handL=hand(left),handR=hand(right),elbowL=elbow,elbowR=elbow,
                   head=tuple(blend*v for v in head),chest=(-4*blend,3*blend,0),gripL=0,gripR=0)
         return dict(name=f.gesture,frames=np.arange(48),n=48,loop=False,smooth=1,
                     grip=0,upright=UPRIGHT.get(donor,0),**track.tracks)

@@ -125,7 +125,16 @@ Nothing was listened to by a human.
 
 ## Announcer
 
-* The parody opening uses the original [title shout](../assets/audio/sfx/0273/4.mp3) followed by a custom “Artificial Belligerence!” call. The studio calls use the same stage-announcer synthesis pipeline. The music runs on the music bus and carries into the menu. See the [intro and roster notes](parody.md).
+The 39 custom announcer calls share one voice reference made from the NTSC disc recordings of “Coco”, “Cortex”, “Tiny” and “Wins”. The builder trims the four samples, separates them with 75 ms pauses and supplies that audio and its transcript to the pinned Qwen3-TTS Base checkpoint. Every take passes through the same equalizer, tempo, compressor and 12 kHz mono mastering pass. The source paths, phonetic spellings, seeds and original batch positions are in the [announcer generator](../tools/generate_stage_voices.py).
+
+| Heard in the game | Recording and rebuild |
+| --- | --- |
+| Character selection and the winner's name | Eight roster calls under `assets/audio/sfx/custom/<fighter>/name.mp3`. Run `python tools/generate_stage_voices.py --group names`. Per-name wait times in `web/shared/look.ts` leave room before “Wins”. |
+| Wheel landing and the round introduction | Twenty-eight arena names under `assets/audio/sfx/custom/stages/`, keyed to the variant in the game registry. Run `python tools/generate_stage_voices.py --group stages`. |
+| Opening credits and subtitle | “Unsupervised Interactive Studios”, “Overcommit” and “Artificial Belligerence” in `tools/intro/`. Run `python tools/generate_stage_voices.py --group intro`, then rebuild the [opening movie](parody.md). The title shout between the last two calls is the original [Crash Bash recording](../assets/audio/sfx/0273/4.mp3). |
+| Countdown and round results | The game plays the original NTSC recordings of “Three”, “Two”, “One”, “Go”, “Tie” and “Wins”. The party podium uses the original crowd cheer. The winning fighter's subsequent reaction comes from that fighter's voice bank. |
+
+To regenerate all 39 custom takes, run `python tools/generate_stage_voices.py --group all` with the Apple Silicon dependencies listed in the script, then rebuild the opening movie. The client loads the mastered recordings directly.
 * Banks 0276 (menus), 0277 (adventure), 0278 (versus) share ids 0x190-0x195 (menu blips), 0x19b-0x19f (horn, cup jingles) and
   0x1a4-0x1a7 = "one", "two", "three", "GO". 0277 adds 0x1b8-0x1bb "you", "win", "lose", "time up"; 0278 adds 0x1ae "team", 0x1af
   "tie" (the draw call), 0x1b0 "wins", 0x1b1, 0x1b2. Transcribed with faster-whisper; there is no other speech in them.

@@ -37,7 +37,7 @@ export function rigFamily(char: number, family: number = DISC_CHARACTER[char] ??
 export const WINNER_NAME_FRAME = 31;
 const customNameTicks: Readonly<Record<string, number>> = {
   potato: 28, tibo: 39, 'dario-asmodeus': 51, 'jensen-hoard': 35,
-  'scam-altman': 42, 'elon-musk': 35, 'top-g': 33, 'bijan-bowen': 44,
+  'scam-altman': 50, 'elon-musk': 36, 'top-g': 33, 'bijan-bowen': 44,
 };
 export function winnerCheerFrame(char: number) {
   const id = CHARACTERS[char]?.id;

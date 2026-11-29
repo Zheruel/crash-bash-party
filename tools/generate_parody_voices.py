@@ -1,6 +1,6 @@
 """Render the scripted arcade voices on Apple Silicon with the generate_stage_voices environment.
 
-Use --announcer for the scripted roster and Top G name calls. To rebuild a character, pass its
+Use --announcer for the roster name calls. To rebuild a character, pass its
 manifest key and the public interview audio identified in recordings.parody.
 The manifest stores the reference excerpt and the spoken text for each clip.
 """
@@ -10,9 +10,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-from generate_stage_voices import AUDIO, MODEL, REVISION, TRANSCRIPT, encode, load_model, make_reference, mx, np, write
-
-NAMES = {'potato': 'Potato!', 'tibo': 'Tee-bo!', 'dario-asmodeus': 'Dario Asmodeus!', 'jensen-hoard': 'Jensen Hung!'}
+from generate_stage_voices import AUDIO, MODEL, REVISION, generate, load_model, mx, np, write
 
 
 def master(take, output):
@@ -24,7 +22,7 @@ def master(take, output):
                     str(output)], check=True)
 
 
-def render(model, batch, language, reference, transcript, temp, announcer=False, seed=53):
+def render(model, batch, language, reference, transcript, temp, seed=53):
     mx.random.seed(seed)
     for result in model.batch_generate([text for _, text in batch], lang_code=language,
                                        ref_audio=str(reference), ref_text=transcript,
@@ -33,10 +31,7 @@ def render(model, batch, language, reference, transcript, temp, announcer=False,
         dest.parent.mkdir(parents=True, exist_ok=True)
         take = temp / 'take.wav'
         write(take, np.array(result.audio, dtype=np.float32), result.sample_rate)
-        if announcer:
-            encode(take, dest)
-        else:
-            master(take, dest)
+        master(take, dest)
         print(dest.name, flush=True)
 
 
@@ -50,22 +45,13 @@ def main():
     args = parser.parse_args()
     if not args.announcer and not (args.key and args.source):
         parser.error('Choose --announcer or supply --key and --source.')
+    if args.announcer:
+        generate("names")
+        return
     model = load_model(MODEL, revision=REVISION)
     with TemporaryDirectory() as path:
         temp = Path(path)
         reference = temp / 'reference.wav'
-        if args.announcer:
-            make_reference(reference)
-            batch = [(AUDIO/'sfx/custom'/key/'name.mp3', text) for key, text in NAMES.items()]
-            render(model, batch, 'english', reference, TRANSCRIPT, temp, True, seed=5)
-            # This two-syllable read keeps Tibo's French pronunciation in the English announcer bank.
-            render(model, [(AUDIO/'sfx/custom/tibo/name.mp3', 'Tee bow!')],
-                   'english', reference, TRANSCRIPT, temp, True, seed=31)
-            render(model, [(AUDIO/'sfx/custom/jensen-hoard/name.mp3', NAMES['jensen-hoard'])],
-                   'english', reference, TRANSCRIPT, temp, True, seed=38)
-            render(model, [(AUDIO/'sfx/custom/top-g/name.mp3', 'Top G!')],
-                   'english', reference, TRANSCRIPT, temp, True, seed=15)
-            return
         bank = json.loads((AUDIO/f'{args.key}-quotes.json').read_text())
         meta = bank['recordings']['parody']
         ref = meta['reference']

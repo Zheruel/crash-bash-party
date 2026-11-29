@@ -28,6 +28,8 @@ Bijan Bowen joined the playable roster with his green “influencer status” sw
 | Dario Asmodeus (Dario Amodei) | Dingodile | A cardigan-clad treasurer who pockets the arena coins and calls it alignment. |
 | Jensen Hung (Jensen Huang) | Rilla Roo | Celebrates with a lit Cuban cigar and an arm around each of his two dates. |
 
+The victory group pairs an original blonde character with a stylized Alice Huang. Her face, dark hair and coral top follow the published [Reuters/CTI image carried by ABC News](https://www.abc.net.au/news/2026-11-14/how-nvidia-scandal-could-undermine-ai-boom-verrender/107382722).
+
 See the [in-engine roster close-ups](../designs/party/playable-roster.jpg) and [Jensen’s Jungle Bash win](../designs/jensen-hoard/victory.mp4).
 
 The [soundboard](../assets/audio/character-lines.html) labels scripted parody and original recordings for each take. Scam Altman draws from both. Each synthetic voice’s manifest identifies its reference interview. The announcer has a separate voice.

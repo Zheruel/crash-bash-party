@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Render the arena announcer calls from the original disc announcer calls.
+"""Render the roster, arena and opening calls from the NTSC game announcer.
 
 On Apple Silicon, use mlx-audio==0.6.6, mlx==0.32.4, NumPy and ffmpeg with
 libmp3lame. Cache the Qwen3-TTS checkpoint and install the web dependencies
 to read the stage registry.
 """
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -93,10 +94,70 @@ def encode(take: Path, output: Path):
     print(f"{output.name}: {len(samples) / DISC_RATE:.2f}s", flush=True)
 
 
-def generate():
+def stage_calls(render):
     roster = stages()
     out = AUDIO / "sfx/custom/stages"
-    out.mkdir(exist_ok=True, parents=True)
+
+    def stage_batch(batch, **kwargs):
+        render([(out / f"{key}.mp3" if key else None, line) for key, line in batch], **kwargs)
+
+    for start in range(0, len(roster), 7):
+        stage_batch([
+            (stage["key"], spoken_name(stage["name"])) for stage in roster[start:start + 7]
+        ], seed=5, max_tokens=60, temperature=0.65)
+
+    # Keep the take order from the pronunciation pass. Batch position affects sampling.
+    stage_batch([
+        (None, "N, Ballism!"),
+        (None, "En. Ball-ism!"),
+        (None, "En Ball izm!"),
+        (None, "Drain, Bash!"),
+        ("crateToss_drain", "DRAIN BASH!"),
+    ], seed=31, max_tokens=44, temperature=0.55)
+    # Pick the clearest pronunciation from the two recorded batches.
+    retakes = [
+        (None, "Scam Altman!"), (None, "En ball ism!"), ("crateToss_jungle", "Jungle Bash!"),
+        ("kegKaboom", "Keg Kaboom!"), ("pushOff_polar", "Polar Panic!"),
+        ("pushOff_tilt", "Tilt Panic!"), ("tilePainter_agogo", "Pogo a go go!"),
+    ]
+    for seed, chosen in [(15, {"pushOff_tilt", "tilePainter_agogo"}),
+                         (38, {"crateToss_jungle", "kegKaboom", "pushOff_polar"})]:
+        stage_batch([(key if key in chosen else None, line) for key, line in retakes],
+                    seed=seed, max_tokens=65, temperature=.60)
+    stage_batch([(None, "N! Ballism!"), (None, "N. Ball ism!"), (None, "N! Ball ism!"),
+                 (None, "Enn. Ballism!"), (None, "En! Ball-ism!"),
+                 ("ballDefence_nballism", "N. Ballism!")],
+                seed=32, max_tokens=65, temperature=.62)
+
+
+def roster_calls(render):
+    root = AUDIO / "sfx/custom"
+    # Keep the original batch composition: Potato and Dario were approved in this batch.
+    # The other slots are discarded; their final solo performances are below.
+    render([(root / "potato/name.mp3", "Potato!"), (None, "Tee-bo!"),
+            (root / "dario-asmodeus/name.mp3", "Dario Asmodeus!"), (None, "Jensen Hoard!")],
+           seed=5, max_tokens=100, temperature=.62)
+    for key, text, seed in [("tibo", "Tee bow!", 31), ("jensen-hoard", "Jensen Hung!", 38),
+                            ("top-g", "Top G!", 15)]:
+        render([(root / key / "name.mp3", text)], seed=seed, max_tokens=100, temperature=.62)
+    for key, text in [("bijan-bowen", "Bee-zhahn Bowen!"), ("elon-musk", "Elon Musk!")]:
+        render([(root / key / "name.mp3", text)], seed=5, max_tokens=60, temperature=.6)
+    render([(None, "Scam. Altman!"), (None, "Scam Alt-man!"), (None, "Scam Alt Mann!"),
+            (root / "scam-altman/name.mp3", "Scam Ault-man!"),
+            (None, "Scam Allt Mann!"), (None, "Scam Alt Man!")],
+           seed=32, max_tokens=65, temperature=.62)
+
+
+def intro_calls(render):
+    root = Path(__file__).resolve().parent / "intro"
+    render([(root / "unsupervised.mp3", "Unsupervised Interactive Studios!"),
+            (root / "overcommit.mp3", "Overcommit!"),
+            (root / "artificial-belligerence.mp3", "Artificial Belligerence!")],
+           seed=5, max_tokens=100, temperature=.62)
+
+
+def generate(group="stages"):
+    groups = {"stages": stage_calls, "names": roster_calls, "intro": intro_calls}
     with TemporaryDirectory() as temp:
         reference, take = (Path(temp) / name for name in ("reference.wav", "take.wav"))
         make_reference(reference)
@@ -109,38 +170,17 @@ def generate():
                 ref_audio=str(reference), ref_text=TRANSCRIPT,
                 max_tokens=max_tokens, temperature=temperature,
             ):
-                key, _ = batch[result.sequence_idx]
-                if key is not None:
+                dest, _ = batch[result.sequence_idx]
+                if dest is not None:
+                    dest.parent.mkdir(parents=True, exist_ok=True)
                     write(take, np.array(result.audio, dtype=np.float32), result.sample_rate)
-                    encode(take, out / f"{key}.mp3")
+                    encode(take, dest)
 
-        for start in range(0, len(roster), 7):
-            render([
-                (stage["key"], spoken_name(stage["name"])) for stage in roster[start:start + 7]
-            ], seed=5, max_tokens=60, temperature=0.65)
-
-        # Keep the take order from the pronunciation pass. Batch position affects sampling.
-        render([
-            (None, "N, Ballism!"),
-            (None, "En. Ball-ism!"),
-            (None, "En Ball izm!"),
-            (None, "Drain, Bash!"),
-            ("crateToss_drain", "DRAIN BASH!"),
-        ], seed=31, max_tokens=44, temperature=0.55)
-        render([
-            (None, "Dreyn Bash!"),
-            ("tilePainter_agogo", "Pogo, a go-go!"),
-            (None, "POGO A GO-GO!"),
-            (None, "Pogo agogo!"),
-        ], seed=31, max_tokens=44, temperature=0.55)
-        render([
-            (None, "Enn! BAL-lizm!"),
-            (None, "EN, BAL-lizm!"),
-            (None, "En: Ballism!"),
-            ("ballDefence_nballism", "N! Ball-ism!"),
-            (None, "N-BALLISM!"),
-        ], seed=43, max_tokens=44, temperature=0.55)
+        for build in (groups.values() if group == "all" else [groups[group]]):
+            build(render)
 
 
 if __name__ == "__main__":
-    generate()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--group", choices=["stages", "names", "intro", "all"], default="stages")
+    generate(parser.parse_args().group)
