@@ -75,11 +75,16 @@ def ground_clips(model, idle, win, taunt):
             (elbows[i], [-36, -52, -62, -48]),
         ]:
             run[joint] = [(angles[(k + 2 * i) % 4], 0, 0) for k in range(5)]
+    # Counter the chest yaw to keep his gaze on the lane as the arms pump.
+    run[head] = [(-7, 5, -1), (-9, 1, 0), (-7, -5, 1), (-9, -1, 0), (-7, 5, -1)]
     clip('run', [0, 0.14, 0.28, 0.42, 0.56], run)
     clip(
         'action',
         [0, 0.16, 0.28, 0.44, 0.67],
         {
+            hips: [Z, (2, -7, 1), (-2, 9, -2), (0, 5, -1), Z],
+            head: [Z, (-2, 13, -2), (-4, -16, 3), (-3, -9, 2), Z],
+            knees[0]: [Z, (12, 0, 0), (3, 0, 0), (6, 0, 0), Z],
             chest: [Z, (3, -24, 5), (11, 27, -8), (9, 19, -5), Z],
             arms[0]: [Z, (-41, -18, -22), (-94, -4, -8), (-88, 0, -9), Z],
             elbows[0]: [Z, (-86, 0, 0), (-5, 0, 0), (-10, 0, 0), Z],

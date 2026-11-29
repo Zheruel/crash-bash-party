@@ -21,15 +21,14 @@ PODIUM = 9112
 PORTRAIT = ASSETS / 'portraits/top-g.png'
 PORTRAIT_SIZE = 1254
 
-SKIN = 'c58970'
+SKIN = 'e6a36f'
 BEARD = '41332f'
-BLAZER = '858289'
-LAPEL = '97949a'
-SEAM = '5b5963'
-SHIRT = '1d2028'
-PANTS = '32323a'
+SHIRT = '292830'
+HEM = '353039'
+PANTS = '653c32'
 SHOES = '25232a'
-SILVER = 'c6c5c9'
+SILVER = 'cdc9be'
+GOLD = 'cfaa6a'
 Z = (0, 0, 0)
 
 
@@ -117,7 +116,10 @@ def head():
     def register(u, v, depth):
         return ((u-628)*.00096, .616-(v-30)*.000817, depth)
 
-    samples = rim + relief
+    # Register the amber frames, nose, mouth and shorter beard to the updated portrait.
+    old_y = (30, 205, 348, 452, 506, 581, 620, 670, 743)
+    new_y = (28, 205, 349, 451, 494, 570, 600, 646, 714)
+    samples = [(u, float(np.interp(v, old_y, new_y)), depth) for u, v, depth in rim + relief]
     points = [register(*p) for p in samples]
     uv = [(u/PORTRAIT_SIZE, v/PORTRAIT_SIZE) for u,v,_ in samples]
     face = Shape()
@@ -128,88 +130,226 @@ def head():
 
     skull = Shape()
     outline = points[:len(rim)]
-    mid = [(x*.97, .33+(y-.33)*.97, -.103 if y>.21 else -.061) for x,y,z in outline]
-    rear = [(x*.70, .34+(y-.34)*.84, -.171 if y>.21 else -.113) for x,y,z in outline]
-    nape = [(x*.40, .34+(y-.34)*.72, -.193 if y>.23 else -.147) for x,y,z in outline]
-    for i, a in enumerate(outline):
-        j = (i+1) % len(outline)
-        b = outline[j]
-        # The beard wraps across the sides of the jaw and ends below the ears.
-        color = BEARD if (a[1]+b[1])/2 < .197 else 'c58a6d'
-        skull.polygon(color, a, b, mid[j], mid[i])
-        skull.polygon('ad765d', mid[i], mid[j], rear[j], rear[i])
-        skull.polygon('ad785e', rear[i], rear[j], nape[j], nape[i])
-    skull.polygon('ae795f', *nape)
+    # Round the occiput into the nape. The back of the jaw rises below the ears,
+    # while the crown rolls continuously into the rear of the skull.
+    # The portrait already contains its light. Sample its rim and continue that
+    # colour around the cranium instead of putting a second light on the seam.
+    atlas = np.frombuffer(subprocess.check_output([
+        'magick', str(PORTRAIT), '-background', '#ce8555', '-alpha', 'remove',
+        '-depth', '8', 'rgb:-',
+    ]), dtype=np.uint8).reshape(PORTRAIT_SIZE,PORTRAIT_SIZE,3)
+    painted = Shape(baked_colors=True)
+    def skin_sample(u,v):
+        return atlas[round(v)-2:round(v)+3,round(u)-2:round(u)+3].mean(axis=(0,1))/255
+    rim_colors = [skin_sample(628+(u-628)*.96, 360+(v-360)*.97) for u,v,_ in samples[:len(rim)]]
+    previous, previous_colors = outline, rim_colors
+    for angle in (9, 24, 45, 65, 80, 90):
+        sn, cs = math.sin(math.radians(angle)), math.cos(math.radians(angle))
+        ring = [(x*cs, .335+(y-.335)*cs + max(0,.24-y)*sn*.24,
+                 z*cs - (.214 if y>.23 else .168)*sn) for x,y,z in outline]
+        colors = []
+        for (x,y,z), old in zip(outline,rim_colors):
+            # Warm scalp above the ear. Blend the sideburn into the lower nape.
+            scalp = np.array([.85,.54,.32]) * (.63+.28*(y/.62)-.30*x+.11*cs)
+            weight = sn**1.3 * (.6 if y<.23 else .95)
+            colors.append(old*(1-weight) + scalp*weight)
+        for i in range(len(ring)):
+            j=(i+1)%len(ring)
+            if angle == 9:
+                u,v,_=samples[i]
+                uj,vj,_=samples[j]
+                def inside(px,py):
+                    return ((628+(px-628)*.96)/PORTRAIT_SIZE,(360+(py-360)*.97)/PORTRAIT_SIZE)
+                face.polygon('ffffff',previous[i],previous[j],ring[j],ring[i],
+                             uv=(uv[i],uv[j],inside(uj,vj),inside(u,v)))
+                continue
+            for coords,tints in [
+                ((previous[i],previous[j],ring[j]),(previous_colors[i],previous_colors[j],colors[j])),
+                ((previous[i],ring[j],ring[i]),(previous_colors[i],colors[j],colors[i])),
+            ]:
+                count=len(painted.colors)
+                painted.polygon('ffffff',*coords)
+                if len(painted.colors)>count:
+                    painted.colors[count:]=[tuple(tint) for tint in tints]
+        previous,previous_colors=ring,colors
+
+    # A real lens plane projects in front of each cheek. Use the same UVs as the
+    # painted face so raising the glasses off the face does not double the frame.
+    lens_rim = [(652,367),(661,350),(684,344),(783,344),(799,350),
+                (804,362),(800,423),(792,443),(779,450),(678,450),(665,442)]
     for side in (-1, 1):
-        # Use a separate ear shell so it still has a silhouette in profile.
-        skull.rings('d19478', [(.226,.025,.036,.014,side*.185), (.250,.039,.046,.01,side*.212),
-                               (.369,.05,.046,.004,side*.216), (.392,.022,.027,.001,side*.208)], 6)
-        ear = [(side*x,y,z) for x,y,z in ((.201,.253,.051),(.247,.304,.041),(.230,.361,.051),(.196,.334,.052))]
-        skull.polygon('9d644f', *ear if side > 0 else ear[::-1])
-        temple = [(side*x,y,z) for x,y,z in ((.214,.365,.01),(.221,.365,.01),(.194,.352,.074),(.183,.351,.075))]
-        skull.polygon(SILVER, *temple if side > 0 else temple[::-1])
-    return skull, face
+        def lens_pixel(u,v):
+            return (u if side>0 else 1256-u, v)
+        def lens_point(u,v,offset=0):
+            px,py=lens_pixel(u,v)
+            depth=.231 - .105*((u-652)/152)**1.55 + .007*(1-abs(v-392)/64)
+            return register(px,py,depth+offset)
+        border = [lens_point(u,v) for u,v in lens_rim]
+        inner_pixels = [(730+(u-730)*.95,397+(v-397)*.93) for u,v in lens_rim]
+        inner = [lens_point(u,v,.001) for u,v in inner_pixels]
+        center = lens_point(730,397,.004)
+        def tex(u,v):
+            px,py=lens_pixel(u,v)
+            return px/PORTRAIT_SIZE,py/PORTRAIT_SIZE
+        for i, (u,v) in enumerate(inner_pixels):
+            j=(i+1)%len(inner)
+            skull.polygon('ffcc79',border[i],border[j],inner[j],inner[i])
+            deep = lambda p: (p[0],p[1],p[2]-.009)
+            skull.polygon('80522f',border[i],deep(border[i]),deep(border[j]),border[j])
+            face.polygon('ffffff',center,inner[i],inner[j],uv=(tex(730,397),tex(u,v),tex(*inner_pixels[j])))
+        # Long temple arm with a hinge and a hooked earpiece, visible in profile.
+        for x0,y0,z0,x1,y1,z1 in [
+                (.168,.344,.133,.200,.349,.074),(.200,.349,.074,.224,.359,-.023),
+                (.224,.359,-.023,.225,.345,-.050)]:
+            skull.polygon(GOLD,(side*x0,y0,z0),(side*x1,y1,z1),
+                          (side*x1,y1+.005,z1),(side*x0,y0+.005,z0))
+        # The helix is a swept rim around the recessed concha, rather than a block on either side.
+        ear_outline=[(.388,.006),(.375,-.023),(.341,-.039),(.277,-.026),
+                     (.246,-.001),(.250,.020),(.284,.039),(.338,.042),(.370,.031)]
+        ear_width = (.208,.218,.228,.221,.199,.201,.218,.230,.222)
+        ear_edge=[(side*x,y,z) for x,(y,z) in zip(ear_width,ear_outline)]
+        bowl=[(side*.216,.318+(y-.318)*.70,.005+(z-.005)*.59) for y,z in ear_outline]
+        for i in range(len(ear_edge)):
+            j=(i+1)%len(ear_edge)
+            y,z=ear_outline[i]; yj,zj=ear_outline[j]
+            skull.polygon('d68c5c',(side*.181,y,z),(side*.181,yj,zj),ear_edge[j],ear_edge[i])
+            skull.polygon('f5ac72',ear_edge[i],ear_edge[j],bowl[j],bowl[i])
+            skull.polygon('cb865e',bowl[i],bowl[j],(side*.202,.316,.005))
+        skull.polygon('f1ab78',(side*.226,.346,.019),(side*.222,.322,.006),
+                      (side*.220,.293,.005),(side*.215,.310,.017))
+        skull.polygon('e8a473',(side*.216,.308,.031),(side*.224,.322,.028),(side*.221,.318,.012))
+    skull.stripe('ffd18b',.005,(-.024,.349,.234),(.024,.349,.234))
+    # Carry the throat texture under the chin and sweep the nape back into
+    # the skull. The bottom section stays inside the shirt through head turns.
+    neck_rows = [
+        # height, half-width, front and back depth, portrait scanline
+        (-.072, .071, .052, -.078, 797),
+        (.012, .103, .068, -.121, 786),
+        (.061, .114, .074, -.125, 771),
+        (.104, .109, .088, -.117, 751),
+        (.164, .119, .101, -.138, 731),
+        (.241, .116, .077, -.168, 720),
+        (.292, .091, .044, -.171, 720),
+    ]
+    neck_sections = []
+    for y, width, front, back, scanline in neck_rows:
+        section = []
+        for i in range(16):
+            angle = i * math.tau / 16
+            side, forward = math.sin(angle), math.cos(angle)
+            z = (front + back + (front - back) * forward) / 2
+            # The throat runs from the forward edge of the collar to the
+            # underside of the chin. Keep beard pixels off the nape.
+            u = 628 + (133 if forward >= 0 else 110) * side
+            v = scanline + max(0, -forward) * (765 - scanline)
+            section.append(((width * side, y, z), (u / PORTRAIT_SIZE, v / PORTRAIT_SIZE)))
+        neck_sections.append(section)
+    for row, (lower, upper) in enumerate(zip(neck_sections, neck_sections[1:])):
+        for i in range(len(lower)):
+            j = (i + 1) % len(lower)
+            points, texcoords = zip(lower[i], lower[j], upper[j], upper[i])
+            # The face texture contains the beard's shadow, but its neck
+            # highlight needs to fall off toward the underside of the jaw.
+            light = round(178 - 4 * row + 10 * math.cos((i+.5)*math.tau/16))
+            face.polygon(f'{light:02x}' * 3, *points, uv=texcoords)
+    for surface in (skull, painted, face):
+        surface.positions = [(x*.96, -.032+(y-.05)*.92, .012+z*.96) for x,y,z in surface.positions]
+    return skull, painted, face
 
 
 def build_body(model):
     waist = Shape()
-    waist.rings(PANTS, [(-.078,.183,.118,0,0), (.035,.192,.133,0,0), (.094,.162,.115,0,0)])
+    waist.rings(PANTS, [(-.078,.183,.118,0,0), (.007,.154,.102,0,0), (.044,.129,.087,0,0)])
     model.mesh('Hips', waist)
 
     torso = Shape()
-    torso.rings(BLAZER, [(-.032,.185,.115,0,0), (.05,.189,.140,0,0), (.25,.229,.160,.001,0),
-                        (.425,.287,.164,0,0), (.481,.267,.142,-.008,0), (.546,.103,.097,0,0)])
-    torso.rings(SKIN, [(.46,.103,.091,.019,0), (.609,.092,.089,.02,0), (.657,.081,.076,.018,0)])
-    shirt = [(-.035,.121,.120),(.08,.103,.148),(.242,.079,.162),(.35,.095,.169),(.46,.104,.148)]
-    for (y0,x0,z0),(y1,x1,z1) in zip(shirt,shirt[1:]):
-        torso.polygon(SHIRT, (-x0,y0,z0),(x0,y0,z0),(x1,y1,z1),(-x1,y1,z1))
-    torso.polygon(SHIRT, (-.104,.46,.148), (.104,.46,.148), (.089,.512,.118),
-                  (.06,.492,.137), (0,.484,.144), (-.06,.492,.137), (-.089,.512,.118))
-    for side in (-1, 1):
-        def panel(color, points):
-            corners = [(side*x,y,z) for x,y,z in points]
-            torso.polygon(color, *corners if side > 0 else corners[::-1])
-        panel(SEAM, [(.092,.472,.139),(.175,.462,.130),(.139,.412,.156),(.065,.231,.168)])
-        panel(LAPEL, [(.096,.537,.112),(.173,.473,.132),(.133,.441,.145),(.101,.478,.145)])
-        panel(LAPEL, [(.117,.440,.154),(.164,.426,.15),(.093,.276,.169),(.074,.249,.168)])
-        panel('77747c', [(.117,.151,.143),(.203,.143,.110),(.2,.117,.109),(.115,.126,.139)])
-        torso.stripe(SEAM, .009, (side*.118,.15,.147), (side*.205,.141,.113))
-    torso.stripe('55535c', .008, (.151,.341,.143), (.213,.326,.113))
-    torso.disc('4d4a52', .089, .148, .153, .012)
-
-    # A small silver knight on the lapel nods to his family's chess background.
-    knight = [(.110,.390,.163),(.137,.387,.158),(.134,.394,.159),(.126,.398,.164),
-              (.136,.413,.162),(.131,.427,.158),(.122,.431,.163),(.121,.425,.164),
-              (.110,.421,.168),(.104,.412,.17),(.112,.409,.169),(.123,.416,.165),
-              (.115,.397,.165)]
-    for indices in ((0,1,2,3,12),(3,4,5,6,7,12),(7,8,9,10,11,12)):
-        torso.polygon(SILVER, *(knight[i] for i in indices))
+    # The shirt follows the ribcage into the waist. Its crew neck sits against the neck on all sides.
+    torso_sections = []
+    for y, width, depth, offset, cleft in [
+        (-.059,.198,.14,0,.0), (.048,.185,.137,0,.0), (.15,.198,.145,0,.0),
+        (.26,.248,.157,.001,.005), (.32,.278,.171,.006,.015),
+        (.374,.292,.189,.009,.019), (.434,.301,.162,0,.011),
+        (.475,.263,.145,-.010,.003), (.508,.191,.131,-.011,0),
+        (.528,.145,.112,-.010,0), (.536,.126,.104,-.010,0),
+        (.539,.115,.098,-.010,0)
+    ]:
+        section = []
+        for i in range(16):
+            angle = i*math.tau/16
+            x = width*math.sin(angle)
+            z = depth*math.cos(angle)+offset
+            if math.cos(angle)>0:
+                z -= cleft*max(0,1-abs(x)/.12)
+            # Lower at the hollow of the throat, higher over the trapezius.
+            collar_rise = max(0, y-.434) * (.20-.21*math.cos(angle))
+            section.append((x,y+collar_rise,z))
+        torso_sections.append(section)
+    torso.loft([SHIRT]*16,torso_sections[:-2])
+    torso.loft([HEM]*16,torso_sections[-3:])
+    torso.rings(HEM, [(-.060,.200,.143,0,0), (-.038,.198,.146,0,0)], 10)
     model.mesh('Jacket', torso)
     model.mesh('Head', *head())
 
     for side, label in [(-1, 'R'), (1, 'L')]:
         arm = Shape()
-        arm.rings(BLAZER, [(-.246,.077,.079,0,side*.044), (-.155,.089,.091,0,side*.04),
-                          (-.035,.107,.106,0,side*.022), (.045,.085,.089,0,0)])
+        arm.rings(SKIN, [(-.26,.077,.074,.003,side*.045), (-.207,.09,.084,.008,side*.049),
+                         (-.146,.103,.093,.009,side*.045), (-.077,.091,.089,0,side*.033)])
+        arm.rings(SHIRT, [(-.132,.103,.099,.002,side*.041), (-.052,.117,.112,0,side*.029),
+                          (.027,.105,.103,0,side*.010), (.056,.075,.079,0,0)])
+        arm.rings(HEM, [(-.139,.104,.099,.002,side*.041), (-.126,.105,.101,.002,side*.041)])
+        if label == 'R':
+            # Wrap the net motif over the faceted bicep. Sample the same
+            # octagon as the skin so no strokes float off the arm in profile.
+            def ink_point(u,v):
+                y=-.145-.088*v
+                rows=[(-.26,.077,.074,.003,.045),(-.207,.09,.084,.008,.049),(-.146,.103,.093,.009,.045),(-.077,.091,.089,0,.033)]
+                rx,rz,cz,cx=(np.interp(y,[r[0] for r in rows],[r[k] for r in rows]) for k in range(1,5))
+                theta=math.radians(-10+u*111+(v-.5)*17)
+                edge=theta/(math.tau/8)-.5
+                a=(math.floor(edge)+.5)*math.tau/8
+                f=edge-math.floor(edge)
+                dx=(1-f)*math.sin(a)+f*math.sin(a+math.tau/8)
+                dz=(1-f)*math.cos(a)+f*math.cos(a+math.tau/8)
+                return side*(cx+dx*(rx+.0018)),y,cz+dz*(rz+.0018)
+            for direction in (-1,1):
+                for start in np.linspace(-.8,1.8,11):
+                    for row in range(8):
+                        v0,v1=row/8,(row+1)/8
+                        u0,u1=start+direction*v0*.52,start+direction*v1*.52
+                        if not (0<u0<1 and 0<u1<1): continue
+                        w=.012
+                        arm.polygon('70573d',ink_point(u0-w,v0),ink_point(u0+w,v0),
+                                    ink_point(u1+w,v1),ink_point(u1-w,v1))
         model.mesh('Shoulder'+label, arm)
 
         forearm = Shape()
-        forearm.rings(BLAZER, [(-.229,.057,.064,.029,0), (-.166,.067,.071,.023,side*.005),
-                               (-.065,.085,.079,.008,0), (.036,.079,.078,0,0)])
-        forearm.rings(SEAM, [(-.231,.057,.065,.029,0), (-.217,.060,.068,.026,0)])
-        forearm.rings(SKIN, [(-.333,.053,.055,.064,0), (-.291,.072,.078,.052,0),
-                            (-.249,.069,.071,.043,0), (-.209,.05,.053,.027,0)])
-        forearm.rings('cd947d', [(-.307,.025,.035,.095,-side*.039), (-.274,.036,.038,.085,-side*.043),
-                                (-.241,.028,.032,.066,-side*.032)], 6)
-        for i in (-1, 0, 1):
-            x = i*.019
-            forearm.stripe('9a6351', .003, (x,-.303,.119),(x,-.324,.117))
-        for y, z in ((-.203,.091),(-.182,.091)):
-            forearm.disc('4c4850', side*.031, y, z, .008)
+        forearm.rings(SKIN, [(-.235,.055,.060,.032,0), (-.174,.066,.07,.024,side*.004),
+                             (-.083,.084,.078,.016,side*.009), (-.03,.084,.078,.008,side*.005),
+                             (.035,.074,.074,0,0)])
+        if label == 'R':
+            forearm.rings('474047', [(-.222,.060,.064,.031,0), (-.19,.066,.069,.027,0)])
+            forearm.disc(SILVER, -.017, -.204, .098, .029)
+            forearm.disc('e6d8ad', -.017, -.204, .100, .020)
+            forearm.stripe('544b49', .0035, (-.017,-.204,.102), (-.007,-.194,.102))
+            forearm.polygon('665447', (.020,-.178,.094), (.037,-.138,.099), (.040,-.116,.099),
+                            (.033,-.099,.099), (.014,-.078,.101), (.027,-.105,.101),
+                            (.028,-.129,.100))
+        # Compact palm and curled fingers share the existing grip joint. Stagger
+        # the knuckles so the fingertip pose and steering wheel read in profile.
+        forearm.rings(SKIN, [(-.300,.054,.046,.065,0),(-.279,.069,.056,.059,0),
+                             (-.248,.065,.058,.047,0),(-.218,.053,.054,.032,0)])
+        for digit, length in enumerate((.051,.058,.054,.043)):
+            x=side*(digit-1.5)*.029
+            forearm.rings('e6a36f', [(-.28-length,.012,.022,.087,x*.90),
+                                    (-.278-length*.62,.016,.027,.085,x),
+                                    (-.282,.017,.029,.071,x)],6)
+        forearm.rings('dfa175', [(-.303,.020,.024,.099,-side*.038),(-.284,.029,.032,.094,-side*.050),
+                                (-.249,.028,.033,.068,-side*.047)],6)
         model.mesh('Elbow'+label, forearm)
 
         thigh = Shape()
-        thigh.rings(PANTS, [(-.296,.081,.082,0,0), (-.155,.102,.102,-.006,0), (.028,.111,.115,0,0)])
+        thigh.rings(PANTS, [(-.296,.081,.084,0,0), (-.18,.095,.099,-.006,0), (-.09,.105,.109,.0,0), (.011,.097,.107,0,0)])
+        thigh.stripe('795046',.005,(side*.055,-.045,.088),(side*.079,-.110,.067))
         model.mesh('Hip'+label, thigh)
         calf = Shape()
         calf.rings(PANTS, [(-.286,.079,.081,-.004,0), (-.194,.069,.078,-.014,0),
@@ -226,8 +366,8 @@ def build_character():
     geometry = copy.deepcopy(model)
     # Match the fingertip diamond from the reference while the player idles.
     composure = {
-        'Jacket': [Z,(-1,0,0),(-2,0,0),(-1,0,0),Z],
-        'Head': [Z,(-1,-2,0),(-2,0,0),(-1,2,0),Z],
+        'Jacket': [(-1,-5,0),(-2,-6,-1),(-3,-5,-1),(-2,-4,0),(-1,-5,0)],
+        'Head': [(-3,5,0),(-3,3,1),(-4,5,1),(-2,7,0),(-3,5,0)],
         'ShoulderR': [(-22,3,9),(-23,3,9),(-24,3,9),(-23,3,9),(-22,3,9)],
         'ShoulderL': [(-22,-3,-9),(-23,-3,-9),(-24,-3,-9),(-23,-3,-9),(-22,-3,-9)],
         'ElbowR': [(-12,3,37),(-12,3,37),(-14,3,37),(-12,3,37),(-12,3,37)],
@@ -237,6 +377,8 @@ def build_character():
     # Raise both fists into a compact kickboxing guard before the salute.
     guard = (-36,0,-23), (-43,0,22), (-113,0,5), (-104,0,-10)
     victory = {
+        'Hips': [Z,(3,3,-2),(-2,-3,1),(-1,-4,2),(-2,-3,1)],
+        'KneeR': [Z,(10,0,0),(3,0,0),(2,0,0),(3,0,0)],
         'Jacket': [Z, (9,-8,0), (-5,9,5), (-8,8,5), (-5,9,5)],
         'Head': [Z, (8,6,0), (-6,1,-6), (-9,-5,-3), (-6,1,-6)],
         'ShoulderR': [Z, guard[0], (-22,0,-110), (-29,0,-126), (-22,0,-110)],
@@ -249,8 +391,8 @@ def build_character():
     taunt = model.clip('taunt', [0, 6, 13, 21, 31, 39], {
         'Jacket': [Z, (1,3,-1), (6,4,-4), (5,7,-4), (2,2,-1), Z],
         'Head': [Z, (-3,0,0), (10,-7,4), (-3,-3,2), (-1,3,0), Z],
-        'ShoulderR': [Z, (-60,-8,-18), (-136,0,12), (-143,0,14), (-42,-5,-15), Z],
-        'ElbowR': [Z, (-52,0,-12), (-16,0,0), (-15,0,0), (-48,0,-15), Z],
+        'ShoulderR': [Z, (-60,-8,-18), (-97,1,-1), (-108,3,2), (-42,-5,-15), Z],
+        'ElbowR': [Z, (-52,0,-12), (-83,-1,13), (-77,1,11), (-48,0,-15), Z],
     })
     model.doc['animations'].extend(ground_clips(model, idle, win, taunt))
     for clip in on_foot_groups(model, composure):

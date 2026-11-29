@@ -1,4 +1,4 @@
-# Crash Bash Party
+# Crash Bash: Artificial Belligerence
 
 Crash Bash online with friends, in the browser. Pick a character, make a room, send the link, and play through the real Crash Bash mini-games — empty seats are filled by bots.
 
@@ -9,6 +9,8 @@ Crash Bash online with friends, in the browser. Pick a character, make a room, s
 - Match settings offer Points Party (4/3/2/1 points per round) or Cup Battle (first to 2–7 cups on one stage, with draws replayed). The host can pick any of the 28 stages.
 
 Move with the arrow keys. Rest your left hand on **Z / X / C / V** for stage actions. Space also performs the main action, and **Q / E** handle turret aim. The rules show each stage’s bindings. Press **Esc** during a round and open **Controls** to see them again. WASD with J / K / L / H and I / O also works. Touchscreens use the on-screen stick and buttons. Hosts can enable custom physics in the lobby with Party Twists.
+
+The [parody production notes](docs/parody.md) cover the boot sequence and the next custom fighters.
 
 ## Develop
 

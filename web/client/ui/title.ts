@@ -16,11 +16,14 @@ const store = {
   get(): Profile {
     try {
       const o = JSON.parse(localStorage.getItem('cbp-profile') ?? '{}');
-      const ch = Number(o.look?.char) || 0;
+      const saved = CHARACTERS.findIndex(character => character.id === o.characterId);
+      // Unversioned saves used slot 9 for Top G before the roster was reduced.
+      const legacy = Number(o.look?.char) || 0;
+      const ch = saved >= 0 ? saved : legacy === 9 ? CHARACTERS.findIndex(character => character.id === 'top-g') : legacy;
       return { name: String(o.name ?? ''), look: sanitizeLook({ char: ch, color: Number(o.look?.color) }) };
     } catch { return { name: '', look: { char: PICKABLE[Math.floor(Math.random() * PICKABLE.length)], color: Math.floor(Math.random() * 8) } }; }
   },
-  set(p: Profile) { try { localStorage.setItem('cbp-profile', JSON.stringify(p)); } catch { /* ignore */ } },
+  set(p: Profile) { try { localStorage.setItem('cbp-profile', JSON.stringify({ ...p, characterId: CHARACTERS[p.look.char]?.id })); } catch { /* ignore */ } },
 };
 
 export class TitleScreen {
@@ -50,7 +53,7 @@ export class TitleScreen {
     this.el.querySelector<HTMLDialogElement>('dialog[open]')?.close();
     this.el.classList.remove('hidden');
     this.el.innerHTML = `
-      <div class="brand"><img class="logo" src="${LOGO}" alt="Crash Party Bash"></div>
+      <div class="brand"><img class="logo" src="${LOGO}" alt="Crash Bash: Artificial Belligerence"></div>
       <div class="hero-caption" aria-hidden="true"><strong class="gt wh"></strong></div>
       <section class="setup" aria-label="Party setup">
         <div id="pickerhost"></div>

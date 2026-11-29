@@ -125,7 +125,7 @@ Nothing was listened to by a human.
 
 ## Announcer
 
-* The “Crash Party Bash!” call keeps “Crash!” and “Bash!” from the disc’s [title shout](../assets/audio/sfx/0273/4.mp3). The middle “Party!” is a custom announcer take generated with that shout as its voice reference. The title music plays on the music bus underneath the three-word reveal and rises to menu level when the intro finishes or is skipped.
+* The parody opening uses the original [title shout](../assets/audio/sfx/0273/4.mp3) followed by a custom “Artificial Belligerence!” call. The studio calls use the same stage-announcer synthesis pipeline. The music runs on the music bus and carries into the menu. See the [intro and roster notes](parody.md).
 * Banks 0276 (menus), 0277 (adventure), 0278 (versus) share ids 0x190-0x195 (menu blips), 0x19b-0x19f (horn, cup jingles) and
   0x1a4-0x1a7 = "one", "two", "three", "GO". 0277 adds 0x1b8-0x1bb "you", "win", "lose", "time up"; 0278 adds 0x1ae "team", 0x1af
   "tie" (the draw call), 0x1b0 "wins", 0x1b1, 0x1b2. Transcribed with faster-whisper; there is no other speech in them.

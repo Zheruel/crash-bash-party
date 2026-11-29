@@ -103,7 +103,7 @@ class GltfBuffer:
 
     def primitive(self, shape, material):
         textured = bool(shape.uvs)
-        colors = shape.colors if textured else gouraud(list(zip(shape.positions, shape.normals, shape.colors)))
+        colors = shape.colors if textured or shape.baked_colors else gouraud(list(zip(shape.positions, shape.normals, shape.colors)))
         arrays = [shape.positions, shape.normals, colors]
         attributes = [('POSITION', 3), ('NORMAL', 3), ('COLOR_0', 3)]
         if textured:
@@ -136,7 +136,8 @@ class GltfBuffer:
 
 
 class Shape:
-    def __init__(self):
+    def __init__(self, *, baked_colors=False):
+        self.baked_colors = baked_colors
         self.positions, self.normals, self.colors = [], [], []
         self.uvs = []
 

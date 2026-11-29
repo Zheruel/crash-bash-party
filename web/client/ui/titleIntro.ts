@@ -9,7 +9,10 @@ export function titleIntro(host: HTMLElement, menuPad: MenuPad) {
   const screen = document.createElement('dialog');
   screen.className = 'splash';
   screen.id = 'splash';
-  screen.setAttribute('aria-label', 'Crash Party Bash');
+  screen.setAttribute('aria-label', 'Crash Bash: Artificial Belligerence');
+  const presenter = document.createElement('span');
+  presenter.className = 'intro-presenter';
+  presenter.textContent = 'The Last Remaining Angel Investor';
   const art = document.createElement('img');
   art.src = poster;
   art.alt = '';
@@ -17,7 +20,7 @@ export function titleIntro(host: HTMLElement, menuPad: MenuPad) {
   video.preload = 'auto';
   video.playsInline = true;
   video.disablePictureInPicture = true;
-  video.setAttribute('aria-label', 'The announcer shouts “Crash Party Bash!” as the title appears.');
+  video.setAttribute('aria-label', 'The Last Remaining Angel Investor presents Unsupervised Interactive Studios and Overcommit. The announcer calls “Crash Bash! Artificial Belligerence!” before the training vortex.');
   video.src = film;
   const status = document.createElement('span');
   status.className = 'intro-prompt gt or';
@@ -27,7 +30,7 @@ export function titleIntro(host: HTMLElement, menuPad: MenuPad) {
   action.className = 'intro-prompt mi';
   action.type = 'button';
   action.hidden = true;
-  screen.append(art, video, status, action);
+  screen.append(presenter, art, video, status, action);
   host.append(screen);
   screen.showModal();
   screen.oncancel = e => e.preventDefault();

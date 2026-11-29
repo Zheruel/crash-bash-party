@@ -81,12 +81,12 @@ class Keys:
 HANG = ('S', (14, -200, 18))        # arm hanging loose
 FLAIL_UP = ('S', (70, 120, 20))
 FLAIL_OUT = ('S', (150, 20, -20))
-TEMPLE = ('H', (50, 140, 70))       # tipping the aviators
-MOUTH = ('H', (14, 54, 104))        # cigar at the lips
+TEMPLE = ('H', (67, 80, 47))        # outer hinge of the amber glasses
+MOUTH = ('H', (14, 40, 108))        # cigar at the lips
 CIGAR_OUT = ('S', (44, -70, 92))
 BICEP = ('S', (58, 98, 6))          # double-biceps fist beside the head
 POINT = ('S', (-16, 18, 230))       # arm straight out at the camera
-GUARD = ('H', (44, 52, 96))         # fist at the jaw
+GUARD = ('H', (44, 38, 100))         # fist at the jaw
 
 ELBOW_OUT = (1, -.25, -.15)
 ELBOW_FWD = (1, -.5, .45)
@@ -115,18 +115,18 @@ def top_g(role, k, hands):
             k(0, handL=('S', (44, -170, 4)), handR=('S', (44, -170, 4)), elbowL=ELBOW_WIDE, elbowR=ELBOW_WIDE)
             k(.5, handL=('S', (48, -165, 10)), handR=('S', (48, -165, 10)))
         elif reins and long:
-            # One hand off the grip to tip the aviators.
+            # One hand off the grip to tip the amber glasses.
             grips(k, .2, right=1); grips(k, .3, right=0); grips(k, .6, right=0); grips(k, .72, right=1)
-            k(.3, handR=TEMPLE, elbowR=ELBOW_FWD); k(.45, handR=TEMPLE); k(.6, handR=('H', (54, 150, 64)))
+            k(.3, handR=TEMPLE, elbowR=ELBOW_FWD); k(.45, handR=TEMPLE); k(.6, handR=('H', (72, 87, 44)))
             k(.4, head=(4, -6, 0)); k(.58, head=(-14, 4, 0))
         else:
             k(0, elbowL=ELBOW_WIDE, elbowR=ELBOW_WIDE)
     elif role in ('drive', 'fly'):
-        # Upright, elbows flared wide, head bobbing on the beat.
-        k(0, chest=(-4, 0, 0), head=(-10, 0, 0), elbowL=ELBOW_WIDE, elbowR=ELBOW_WIDE)
-        k.wave('head', (8, 0, 0), 2)
-        k.wave('chest', (0, 8, 4), 1, .25)
-        k.wave('lift', (0, 3, 0), 2)
+        # Brace over the controls. The head counters the shoulder roll while the hands stay planted.
+        k(0, chest=(6, 0, 0), head=(-7, 0, 0), elbowL=ELBOW_TUCK, elbowR=ELBOW_TUCK)
+        k.wave('head', (2, -3, -2), 1, .25)
+        k.wave('chest', (1, 6, 3), 1, .25)
+        k.wave('lift', (0, 1.8, 0), 2)
         if role == 'fly':
             k.wave('head', (0, -12, 0), 1, .25)
     elif role == 'push':
@@ -157,7 +157,7 @@ def top_g(role, k, hands):
             k(.14, handL=GUARD, handR=GUARD, elbowL=ELBOW_TUCK, elbowR=ELBOW_TUCK)
             k(.5, handL=GUARD, handR=GUARD)
             k(.66, handL=('S', (40, -150, 10)), handR=TEMPLE, elbowL=ELBOW_WIDE, elbowR=ELBOW_FWD)
-            k(.8, handR=('H', (54, 150, 64)))
+            k(.8, handR=('H', (72, 87, 44)))
             if free:
                 k(1, handL=('S', (44, -170, 4)), handR=('S', (44, -170, 4)), elbowR=ELBOW_WIDE)
             else:
@@ -277,7 +277,7 @@ def top_g_win(k):
     k(.7, handR=CIGAR_OUT, head=(-24, 0, 0))
     # 74..100%: sets the aviators and rolls the shoulders.
     k(.76, handR=TEMPLE, head=(2, 0, 0), chest=(-6, 0, 0))
-    k(.84, handR=('H', (54, 150, 64)), head=(-14, 0, 0))
+    k(.84, handR=('H', (72, 87, 44)), head=(-14, 0, 0))
     k(.9, handR=rest, elbowR=ELBOW_WIDE, chest=(-8, 6, 5))
     k(.95, chest=(-8, -6, -5))
     k(1, handL=rest, handR=rest, chest=(-6, 0, 0), head=(-12, 0, 0))

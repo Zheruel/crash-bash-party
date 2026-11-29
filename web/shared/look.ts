@@ -7,24 +7,24 @@ export interface Look {
 
 /** Crash Bash roster (models come from assets/catalog.json, keyed by id). */
 export const CHARACTERS = [
-  { id: 'crash', name: 'Crash' },
-  { id: 'coco', name: 'Coco' },
-  { id: 'tiny', name: 'Tiny' },
-  { id: 'dingodile', name: 'Dingodile' },
-  { id: 'cortex', name: 'Cortex' },
-  { id: 'brio', name: 'N. Brio' },
+  { id: 'crash', name: 'Crash', discId: 1 },
+  { id: 'coco', name: 'Coco', discId: 2 },
+  { id: 'tiny', name: 'Tiny', discId: 5 },
+  { id: 'dingodile', name: 'Dingodile', discId: 7 },
+  { id: 'cortex', name: 'Cortex', discId: 3 },
+  { id: 'brio', name: 'N. Brio', discId: 4 },
   // The ids are asset keys from before the two were told apart: `koala` is the disc's Rilla Roo (engine 8, model 978,
   // the ape in striped trunks) and `rilla` its Koala Kong (engine 6, model 976, the grey koala). Proof: docs/audio.md.
-  { id: 'koala', name: 'Rilla Roo' },
-  { id: 'rilla', name: 'Koala Kong' },
-  { id: 'top-g', name: 'Top G', portrait: 'portraits/top-g.png', hud: 'hud/top-g-ps1.png' },
+  { id: 'koala', name: 'Rilla Roo', discId: 8 },
+  { id: 'rilla', name: 'Koala Kong', discId: 6 },
+  { id: 'top-g', name: 'Top G', discId: 3, portrait: 'portraits/top-g.png', hud: 'hud/top-g-ps1.png' },
 ] as const;
 
 /**
  * Roster index to disc character (1 Crash, 2 Coco, 3 Cortex, 4 Brio, 5 Tiny, 6 Koala Kong, 7 Dingodile, 8 Rilla Roo)
  * for movement, animation and voice tables. Top G uses Cortex.
  */
-export const DISC_CHARACTER = [1, 2, 5, 7, 3, 4, 8, 6, 3] as const;
+export const DISC_CHARACTER = CHARACTERS.map(character => character.discId);
 
 /** Individual versus speaks the name at tick 31, then "wins", then the character reaction. */
 export const WINNER_NAME_FRAME = 31;

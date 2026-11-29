@@ -300,15 +300,10 @@ body.podstrip .winner-slot { bottom: auto; top: calc(14px + var(--safe-t, 0px));
 .toast { position: absolute; left: 50%; bottom: calc(80px + var(--safe-b)); transform: translateX(-50%); z-index: 60; background: var(--panel); border: 2px solid var(--gold); color: var(--cream); padding: 7px 16px 6px; max-width: min(92vw, 520px); text-align: center; box-shadow: 0 0 0 1px #000; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
 .splash {
   position: fixed; inset: 0; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none;
-  padding: 0; border: 0; overflow: hidden; background: #080215; color: white; pointer-events: auto;
+  padding: 0; border: 0; overflow: hidden; background: black; color: white; pointer-events: auto;
 }
 .splash::backdrop { background: #080215; }
 .splash[open] { display: grid; place-items: center; isolation: isolate; }
-.splash::before {
-  content: ''; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(#10061c33, #08011644), url('./ui/img/title-sky.webp') center / cover;
-  image-rendering: pixelated;
-}
 .splash img, .splash video {
   grid-area: 1 / 1; width: min(100vw, 136vh); height: auto; aspect-ratio: 40 / 29;
   object-fit: contain; image-rendering: pixelated;
@@ -316,7 +311,9 @@ body.podstrip .winner-slot { bottom: auto; top: calc(14px + var(--safe-t, 0px));
   mask-composite: intersect;
 }
 .splash video { opacity: 0; }
-.splash.playing video { opacity: 1; }
+.splash .intro-presenter { grid-area: 1 / 1; text-align: center; font: bold clamp(16px, 3.8vw, 28px)/1.2 Arial, sans-serif; }
+.splash:not(.playing) img, .splash.playing .intro-presenter { visibility: hidden; }
+.splash.playing video { opacity: 1; mask-image: none; }
 .splash .intro-prompt {
   position: absolute; bottom: max(3vh, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
   font: 400 clamp(20px, 3.6vh, 34px)/1 var(--display); text-transform: uppercase; white-space: nowrap;
