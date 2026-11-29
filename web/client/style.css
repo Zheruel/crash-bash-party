@@ -304,24 +304,16 @@ body.podstrip .winner-slot { bottom: auto; top: calc(14px + var(--safe-t, 0px));
 }
 .splash::backdrop { background: #080215; }
 .splash[open] { display: grid; place-items: center; isolation: isolate; }
-.splash img, .splash video {
+.splash video {
   grid-area: 1 / 1; width: min(100vw, 136vh); height: auto; aspect-ratio: 40 / 29;
   object-fit: contain; image-rendering: pixelated;
-  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent), linear-gradient(to bottom, transparent, black 7%, black 93%, transparent);
-  mask-composite: intersect;
 }
-.splash video { opacity: 0; }
-.splash .intro-presenter { grid-area: 1 / 1; text-align: center; font: bold clamp(16px, 3.8vw, 28px)/1.2 Arial, sans-serif; }
-.splash:not(.playing) img, .splash.playing .intro-presenter { visibility: hidden; }
-.splash.playing video { opacity: 1; mask-image: none; }
-.splash .intro-prompt {
-  position: absolute; bottom: max(3vh, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-  font: 400 clamp(20px, 3.6vh, 34px)/1 var(--display); text-transform: uppercase; white-space: nowrap;
+.splash .intro-controls {
+  position: absolute; bottom: max(3vh, env(safe-area-inset-bottom)); right: max(2vw, env(safe-area-inset-right));
+  display: flex; align-items: center; gap: 8px; color: white;
 }
-.splash:not(.playing) .intro-prompt { bottom: max(3vh, calc(50% - 40vw - 55px)); }
-.splash button.intro-prompt { min-height: 44px; padding: 8px 30px; }
-.splash.playing button { left: auto; right: max(2vw, env(safe-area-inset-right)); transform: none; font-size: 17px; }
-@media (prefers-reduced-motion: reduce) { .splash.playing video { opacity: 0; } }
+.splash button { min-height: 44px; padding: 8px 16px; font-size: clamp(17px, 3vh, 26px); }
+.splash button[hidden] { display: none; }
 .soundpanel { position: absolute; right: 0; top: 50px; width: 230px; pointer-events: auto; z-index: 70; }
 .soundpanel .band h2 { font-size: 20px; }
 .soundpanel .pbody { display: grid; gap: 4px; padding: 8px 12px 12px; }

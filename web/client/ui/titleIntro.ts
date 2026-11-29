@@ -4,101 +4,107 @@ import { VOICE_VOL } from '../shell/voice';
 import film from './img/title-intro.mp4';
 import poster from './img/title-intro.webp';
 
-/** Warm the party title sequence while the roster loads. The menu takes over after the last frame. */
-export function titleIntro(host: HTMLElement, menuPad: MenuPad) {
+/** Play while the roster loads. Keep the dialog up until the menu can take focus. */
+export async function titleIntro(host: HTMLElement, menuPad: MenuPad) {
   const screen = document.createElement('dialog');
   screen.className = 'splash';
   screen.id = 'splash';
   screen.setAttribute('aria-label', 'Crash Bash: Artificial Belligerence');
-  const presenter = document.createElement('span');
-  presenter.className = 'intro-presenter';
-  presenter.textContent = 'The Last Remaining Angel Investor';
-  const art = document.createElement('img');
-  art.src = poster;
-  art.alt = '';
   const video = document.createElement('video');
-  video.preload = 'auto';
   video.playsInline = true;
   video.disablePictureInPicture = true;
-  video.setAttribute('aria-label', 'The Last Remaining Angel Investor presents Unsupervised Interactive Studios and Overcommit. The announcer calls “Crash Bash! Artificial Belligerence!” before the training vortex.');
-  video.src = film;
-  const status = document.createElement('span');
-  status.className = 'intro-prompt gt or';
-  status.setAttribute('role', 'status');
-  status.textContent = 'Loading';
+  video.poster = poster;
+  video.setAttribute('aria-label', 'Crash Bash: Artificial Belligerence opening film');
+  video.volume = sfx.effectVolume(VOICE_VOL);
+  const muted = sfx.muted || video.volume === 0;
+  video.muted = muted;
+
+  const controls = document.createElement('div');
+  controls.className = 'intro-controls';
   const action = document.createElement('button');
-  action.className = 'intro-prompt mi';
-  action.type = 'button';
-  action.hidden = true;
-  screen.append(presenter, art, video, status, action);
+  action.className = 'mi';
+  const skip = document.createElement('button');
+  skip.className = 'mi';
+  skip.textContent = 'Skip intro';
+  controls.append(action, skip);
+  screen.append(video, controls);
   host.append(screen);
   screen.showModal();
-  screen.oncancel = e => e.preventDefault();
 
-  return async () => {
-    video.volume = sfx.effectVolume(VOICE_VOL);
-    video.muted = sfx.muted || video.volume === 0;
-    status.remove();
-    action.hidden = false;
-    action.textContent = 'Skip intro';
-    action.focus({ preventScroll: true });
-    let timer = 0;
-    let poll = 0;
-    await new Promise<void>(finish => {
-      let waiting = false;
-      const watchForStall = () => {
-        clearTimeout(timer);
-        timer = window.setTimeout(finish, 8000);
-      };
-      const play = (gesture: boolean) => {
-        waiting = false;
-        action.textContent = 'Skip intro';
-        watchForStall();
-        void video.play().catch((error: DOMException) => {
-          if (error.name !== 'NotAllowedError') { finish(); return; }
-          if (gesture) {
-            // Some browsers accept gamepad input without granting audible autoplay.
-            video.muted = true;
-            void video.play().catch(finish);
-            return;
-          }
-          window.clearTimeout(timer);
-          waiting = true;
-          action.textContent = 'Press Start';
-        });
-      };
-      video.onplaying = () => {
-        clearTimeout(timer);
-        screen.classList.add('playing');
-        sfx.unlock();
-        sfx.music('title', 'intro');
-      };
-      video.onwaiting = watchForStall;
-      video.onended = video.onerror = () => finish();
-      screen.onclose = () => finish();
-      screen.oncancel = e => { e.preventDefault(); finish(); };
-      action.onclick = () => {
-        sfx.unlock();
-        if (waiting) play(true);
-        else finish();
-      };
-      const pad = (now: number) => {
-        menuPad.update(now, true);
-        poll = requestAnimationFrame(pad);
-      };
+  let timer = 0;
+  let poll = 0;
+  let finished = false;
+  let needsStart = true;
+  await new Promise<void>(resolve => {
+    const finish = () => { finished = true; resolve(); };
+    const watchdog = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(finish, 8000);
+    };
+    const prompt = () => {
+      clearTimeout(timer);
+      needsStart = true;
+      action.textContent = 'Play intro';
+      action.hidden = false;
+      action.focus({ preventScroll: true });
+    };
+    const play = async (gesture: boolean) => {
+      needsStart = false;
+      action.hidden = true;
+      skip.focus({ preventScroll: true });
+      watchdog();
+      try {
+        await video.play();
+      } catch (error) {
+        if (finished) return;
+        if (!(error instanceof DOMException) || error.name !== 'NotAllowedError') { finish(); return; }
+        if (gesture || video.muted) { prompt(); return; }
+        video.muted = true;
+        try { await video.play(); }
+        catch { if (!finished) prompt(); return; }
+      }
+      if (finished) return;
+      if (!gesture && !sfx.muted && (video.muted && !muted || sfx.vol.music > 0 && !navigator.userActivation?.hasBeenActive)) {
+        action.textContent = 'Enable sound';
+        action.hidden = false;
+      }
+      sfx.unlock();
+      sfx.music('title', 'intro');
+    };
+    action.onclick = () => {
+      sfx.unlock();
+      video.muted = muted;
+      if (needsStart) void play(true);
+      else { action.hidden = true; skip.focus(); }
+    };
+    skip.onclick = () => { sfx.unlock(); finish(); };
+    screen.oncancel = e => { e.preventDefault(); finish(); };
+    screen.onclose = finish;
+    video.onended = video.onerror = finish;
+    let position = 0;
+    video.ontimeupdate = () => {
+      if (!needsStart && video.currentTime > position) {
+        position = video.currentTime;
+        watchdog();
+      }
+    };
+    const pad = (now: number) => {
+      menuPad.update(now, true);
       poll = requestAnimationFrame(pad);
-      if (video.muted && !sfx.muted && sfx.vol.music > 0 && !navigator.userActivation?.hasBeenActive) {
-        waiting = true;
-        action.textContent = 'Press Start';
-      } else play(false);
-    });
-    cancelAnimationFrame(poll);
-    clearTimeout(timer);
-    video.onplaying = video.onwaiting = video.onended = video.onerror = null;
-    video.pause();
-    screen.close();
-    screen.remove();
-    video.removeAttribute('src');
-    video.load();
-  };
+    };
+    poll = requestAnimationFrame(pad);
+    video.preload = 'metadata';
+    video.src = film;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) prompt();
+    else void play(false);
+  });
+
+  cancelAnimationFrame(poll);
+  clearTimeout(timer);
+  video.onended = video.onerror = video.ontimeupdate = null;
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+  controls.textContent = 'Loading';
+  return () => { screen.close(); screen.remove(); };
 }

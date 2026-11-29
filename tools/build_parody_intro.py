@@ -21,7 +21,7 @@ OUT = ROOT / "web/client/ui/img"
 SIZE = (640, 464)
 FPS = 25
 # Cuts measured on the linked 40-second NTSC startup. The playable menu is the last shot.
-PUBLISHER, DEVELOPER, TITLE, LOADING, MENU = 14.6, 19.5, 23.5, 28.7, 35.2
+PUBLISHER, DEVELOPER, TITLE, LOADING, MENU = 3.6, 8.5, 12.5, 17.7, 24.2
 SUBTITLE = "ARTIFICIAL BELLIGERENCE"
 
 
@@ -406,7 +406,7 @@ def render():
                     im = Image.blend(
                         Image.new("RGB", SIZE), presenter, min(1, t / 0.48)
                     )
-                    if t > 8:
+                    if t > 1.5:
                         line(
                             im,
                             348,

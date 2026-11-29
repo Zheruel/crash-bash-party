@@ -126,20 +126,24 @@ export class App {
     watchKeyboardLayout(() => this.refreshControls());
     watchGamepads(() => this.refreshControls());
     this.stage.onResize = () => this.layoutTitle();
-    const playIntro = titleIntro(root, this.menuPad);
+    const intro = titleIntro(root, this.menuPad);
 
-    try { await Promise.race([document.fonts.load('400 40px "Crash Bash Menu"'), new Promise((r) => setTimeout(r, 3000))]); } catch { /* fallback serif */ }
+    const art = this.preload().catch(e => console.warn('preload failed', e));
     let waitingForArt = true;
-    const art = this.preload().then(() => {
+    void art.then(() => {
       if (!waitingForArt) this.refreshMenuArt();
-    }).catch(e => console.warn('preload failed', e));
-    await Promise.race([art, new Promise(r => setTimeout(r, 9000))]);
+    });
+    await Promise.all([
+      Promise.race([art, new Promise(r => setTimeout(r, 9000))]),
+      Promise.race([document.fonts.load('400 40px "Crash Bash Menu"').catch(() => {}), new Promise(r => setTimeout(r, 3000))]),
+    ]);
     waitingForArt = false;
     resetPropIcons();
 
     this.stage.register(this.showcase);
     this.stage.register(this.podium);
-    await playIntro();
+    const closeIntro = await intro;
+    closeIntro();
     sfx.unlock();
     this.goTitle(this.params.get('room')?.toUpperCase() ?? '');
     addEventListener('pointerdown', () => sfx.unlock(), { once: false });
